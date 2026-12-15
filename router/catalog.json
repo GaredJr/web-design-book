@@ -1,0 +1,923 @@
+{
+  "schema_version": 1,
+  "doc_count": 23,
+  "docs": [
+    {
+      "id": "foundation-color-materiality",
+      "title": "Color Systems, Surfaces & Tactile Materiality",
+      "path": "kb/01-foundations/color-surfaces-materiality.md",
+      "domain": "foundations",
+      "layer": "foundation",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 1074,
+      "principles_tokens_est": 723,
+      "requires": [],
+      "related": [
+        "eng-modern-css-materials",
+        "anti-pattern-ai-slop",
+        "ref-tactile-glass-hardware"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Defining color palettes, surface elevation, gradients, film grain texture, matte hardware surfaces, or frosted glass UI.",
+        "skip_when": "Focused purely on typography, grid layout, or motion timing curves.",
+        "core_thesis": "Perceptually uniform palettes and restrained physical materiality (subtle grain, directional light, specular glass rims) elevate flat digital screens without visual noise.",
+        "key_tradeoffs": "Frosted glass and layered shadows create tactile richness, but degrade legibility and GPU frame rates if stacked recklessly over busy imagery.",
+        "stop_reading_if": "You only need palette and surface judgment rather than the CSS implementation recipes in `modern-css-motion-and-materials`."
+      },
+      "headings": [
+        "Color Systems, Surfaces & Tactile Materiality",
+        "Core Principles",
+        "Perceptual Restraint (OKLCH Over Arbitrary Hex)",
+        "Atmospheric Gradients & Grain Over Flat Digital Glows",
+        "Tactile Glass & Matte Hardware Materiality",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "foundation-perf-a11y",
+      "title": "60fps Performance & Inclusive Accessibility",
+      "path": "kb/01-foundations/performance-accessibility.md",
+      "domain": "foundations",
+      "layer": "foundation",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 973,
+      "principles_tokens_est": 646,
+      "requires": [],
+      "related": [
+        "motion-choreography",
+        "eng-native-vs-library",
+        "workflow-design-review"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Planning or implementing any animated UI, scroll choreography, interactive canvas, WebGL scene, or contrast-sensitive overlay.",
+        "skip_when": "Making purely static copy edits with zero layout, color, or motion changes.",
+        "core_thesis": "A visually ambitious site running at 12 FPS or failing keyboard/contrast fundamentals is broken craft—performance and accessibility are design constraints, not afterthoughts.",
+        "key_tradeoffs": "Restricting motion to compositor properties and capping pixel ratios slightly limits raw shader extravagance, but guarantees crisp 60fps responsiveness across real laptops and phones.",
+        "stop_reading_if": "You only need the core invariants (`## Core Principles`) and already know reduced-motion and GPU budget patterns."
+      },
+      "headings": [
+        "60fps Performance & Inclusive Accessibility",
+        "Core Principles",
+        "The 16.7ms Frame Budget",
+        "Inclusive Accessibility as Craft",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "foundation-spacing-grids",
+      "title": "Spacing, Grids & Active Whitespace",
+      "path": "kb/01-foundations/spacing-grids-whitespace.md",
+      "domain": "foundations",
+      "layer": "foundation",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 957,
+      "principles_tokens_est": 558,
+      "requires": [],
+      "related": [
+        "foundation-hierarchy-composition",
+        "foundation-typography",
+        "anti-pattern-ai-slop"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Designing page rhythm, grid geometry, responsive containers, or fixing layouts that feel cramped or uniformly boxed in.",
+        "skip_when": "Adjusting isolated animation curves, shaders, or color contrast.",
+        "core_thesis": "Whitespace is an active structural separator—not empty leftover margin—allowing content to group cleanly without wrapping every element in a box.",
+        "key_tradeoffs": "Asymmetric and open editorial grids feel unmistakably custom, but require explicit track collapse rules on narrow screens to prevent orphan columns.",
+        "stop_reading_if": "You only need spacing rhythm and whitespace rules rather than CSS Grid/Subgrid patterns."
+      },
+      "headings": [
+        "Spacing, Grids & Active Whitespace",
+        "Core Principles",
+        "Whitespace as Structure (Proximity Over Borders)",
+        "Escaping Uniform Grid Monotony",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "foundation-typography",
+      "title": "Typography Systems & Scale Contrast",
+      "path": "kb/01-foundations/typography-systems.md",
+      "domain": "foundations",
+      "layer": "foundation",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 997,
+      "principles_tokens_est": 673,
+      "requires": [],
+      "related": [
+        "foundation-hierarchy-composition",
+        "foundation-spacing-grids",
+        "anti-pattern-copy-clutter"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Selecting typefaces, establishing scale ratios, calibrating line-height/tracking, or formatting numeric UI data.",
+        "skip_when": "Working strictly on shader math, color contrast, or motion easing curves with locked typography.",
+        "core_thesis": "Typographic authority comes from sharp scale contrast, disciplined measure, and optical tracking/leading calibration—not font count or decorative labels.",
+        "key_tradeoffs": "Expressive condensed or high-contrast display serifs inject instant editorial character, but collapse legibility if pushed down into dense body copy or small controls.",
+        "stop_reading_if": "You only need pairing, scale, and `tabular-nums` principles without CSS token formulas."
+      },
+      "headings": [
+        "Typography Systems & Scale Contrast",
+        "Core Principles",
+        "Contrast & Pairing Discipline",
+        "Measure, Leading & Tracking Calibration",
+        "Numeric Precision (`tabular-nums`)",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "foundation-hierarchy-composition",
+      "title": "Visual Hierarchy & Frame-Breaking Composition",
+      "path": "kb/01-foundations/visual-hierarchy-composition.md",
+      "domain": "foundations",
+      "layer": "foundation",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 1086,
+      "principles_tokens_est": 756,
+      "requires": [],
+      "related": [
+        "foundation-typography",
+        "foundation-spacing-grids",
+        "art-direction-originality"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Structuring any viewport, hero, landing page, or workspace so attention flows unmistakably without generic horizontal box stacks.",
+        "skip_when": "Performing an isolated CSS color, easing, or spacing tweak on an already-locked composition.",
+        "core_thesis": "Strong hierarchy establishes one unmistakable focal anchor per viewport and breaks rectangular monotony only when doing so clarifies meaning or spatial depth.",
+        "key_tradeoffs": "Frame-breaking overlaps and asymmetric grids create immediate visual memorability, but demand disciplined responsive collapse so mobile scanning never tangles.",
+        "stop_reading_if": "You only need universal hierarchy rules (`## Core Principles`) and already know your CSS Grid/layering technique."
+      },
+      "headings": [
+        "Visual Hierarchy & Frame-Breaking Composition",
+        "Core Principles",
+        "One Primary Anchor Per Viewport",
+        "Escaping the Horizontal Rectangle Stack",
+        "Optical Alignment Over Mathematical Stubbornness",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "art-direction-axes-brief",
+      "title": "Art-Direction Axes & Creative Brief Calibration",
+      "path": "kb/02-art-direction/axes-and-creative-brief.md",
+      "domain": "art-direction",
+      "layer": "art-direction",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 922,
+      "principles_tokens_est": 655,
+      "requires": [
+        "workflow-design-process"
+      ],
+      "related": [
+        "art-direction-originality",
+        "archetype-marketing-product",
+        "archetype-saas-dashboard"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Locking the creative direction of any component or full site before writing layout or styling code.",
+        "skip_when": "Executing a Tier 0 micro-polish inside an already-established design system.",
+        "core_thesis": "Calibrating six explicit axes prevents aesthetic lock-in and lets the same KB produce either Linear-grade restraint or Resn-grade expressiveness with equal craft.",
+        "key_tradeoffs": "Writing a 4-line axis lock upfront feels slower than jumping straight to HTML, but prevents generic template drift and mid-build identity crisis.",
+        "stop_reading_if": "You already have locked 1–10 coordinates and only need category archetype guidance."
+      },
+      "headings": [
+        "Art-Direction Axes & Creative Brief Calibration",
+        "Core Principles",
+        "Worked Calibration Profiles Across the Spectrum",
+        "Anti-Drift Guardrail",
+        "Implementation Patterns",
+        "60-Second Pre-Code Brief Template",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "art-direction-originality",
+      "title": "Originality & Visual-First Storytelling",
+      "path": "kb/02-art-direction/originality-and-visual-storytelling.md",
+      "domain": "art-direction",
+      "layer": "art-direction",
+      "applies_to": [
+        "marketing",
+        "portfolio",
+        "ecommerce",
+        "experimental",
+        "webgl"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 916,
+      "principles_tokens_est": 652,
+      "requires": [
+        "art-direction-axes-brief"
+      ],
+      "related": [
+        "foundation-hierarchy-composition",
+        "anti-pattern-copy-clutter",
+        "ref-frame-breaking-editorial"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Designing brand storytelling, hero sections, or content presentations that must feel genuinely original rather than template-assembled.",
+        "skip_when": "Building a strict operational tool or data table where familiar UI conventions outperform novelty.",
+        "core_thesis": "True originality comes from expressing the product's actual world through visual composition and physical metaphors—never from piling on trendy effects.",
+        "key_tradeoffs": "Bespoke visual metaphors and visual-first editing require stronger conceptual synthesis upfront, because you cannot hide behind filler paragraphs.",
+        "stop_reading_if": "You already have a concrete visual concept and only need layout or motion execution patterns."
+      },
+      "headings": [
+        "Originality & Visual-First Storytelling",
+        "Core Principles",
+        "Show Visually Before Explaining With Text",
+        "Physical & Conceptual Metaphors Over Generic Styling",
+        "Preventing Cross-Project Sameness",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "motion-easing-springs",
+      "title": "Easing Curves, Springs & Tactile Feedback",
+      "path": "kb/03-motion-interaction/easing-springs-tactility.md",
+      "domain": "motion-interaction",
+      "layer": "motion",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "micro",
+      "tokens_est": 845,
+      "principles_tokens_est": 595,
+      "requires": [],
+      "related": [
+        "motion-choreography",
+        "foundation-perf-a11y"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Selecting transition curves, spring parameters, hover/press states, or subtle cursor-responsive 3D parallax depth.",
+        "skip_when": "Architecting full-page scroll narratives or multi-step page transitions (`motion-choreography`).",
+        "core_thesis": "Natural interfaces never use linear or default `ease` curves—they pair fast, decisive starts with smooth settling and immediate tactile feedback on every pointer contact.",
+        "key_tradeoffs": "Bouncy springs feel playful on floating docks and toggles, but feel sloppy on serious editorial typography or dense tabular controls.",
+        "stop_reading_if": "You already have your curve tokens and hover rules."
+      },
+      "headings": [
+        "Easing Curves, Springs & Tactile Feedback",
+        "Core Principles",
+        "Purposeful Easing Over Browser Defaults",
+        "Tactile Hover, Press & Cursor Depth",
+        "Zero Teleports",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "motion-micro-details",
+      "title": "Genuine Craft Micro-Details vs. Superficial Clutter",
+      "path": "kb/03-motion-interaction/micro-details-vs-clutter.md",
+      "domain": "motion-interaction",
+      "layer": "motion",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "micro",
+      "tokens_est": 912,
+      "principles_tokens_est": 553,
+      "requires": [],
+      "related": [
+        "anti-pattern-copy-clutter",
+        "anti-pattern-ai-slop",
+        "foundation-color-materiality"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Polishing an interface to feel human-crafted and intentional rather than template-generated or artificially \"techy.\"",
+        "skip_when": "Still resolving coarse page architecture or layout hierarchy (`foundation-hierarchy-composition`).",
+        "core_thesis": "Real micro-detail lives in optical alignment, material finish, state continuity, and responsive feedback—never in decorative badges, random numbers, or pulsing dots.",
+        "key_tradeoffs": "Genuine craft details are subtle individually and take taste to refine, whereas fake HUD clutter looks loud in screenshots while cheapening trust in real use.",
+        "stop_reading_if": "You already know what decorative noise to remove (`anti-pattern-copy-clutter`)."
+      },
+      "headings": [
+        "Genuine Craft Micro-Details vs. Superficial Clutter",
+        "Core Principles",
+        "What Separates Real Craft from Fake Complexity",
+        "The \"Delete Test\" for Every Detail",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "motion-choreography",
+      "title": "Motion Choreography, Stagger & Living Interfaces",
+      "path": "kb/03-motion-interaction/motion-choreography.md",
+      "domain": "motion-interaction",
+      "layer": "motion",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 952,
+      "principles_tokens_est": 654,
+      "requires": [
+        "foundation-perf-a11y"
+      ],
+      "related": [
+        "motion-easing-springs",
+        "motion-micro-details",
+        "eng-modern-css-materials"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Orchestrating page entrances, scroll reveals, staggered lists, ambient motion, or live animated product previews.",
+        "skip_when": "Tuning a single hover transition or static layout spacing (`motion-easing-springs` is cheaper for micro tweaks).",
+        "core_thesis": "Choreographed motion sequences attention—leading with the focal statement, pausing briefly for emphasis, and keeping surfaces subtly alive without overwhelming the user.",
+        "key_tradeoffs": "Staggered and ambient animations create unmistakable polish, but slow timings (>700ms) or competing loops quickly turn exhausting and hurt usability.",
+        "stop_reading_if": "You already have the timing structure and only need easing curves or CSS scroll-driven syntax."
+      },
+      "headings": [
+        "Motion Choreography, Stagger & Living Interfaces",
+        "Core Principles",
+        "Sequence Attention (Never Load Everything Flat)",
+        "Subtle Ambient Life Without Chaos",
+        "Combining Multiple Motion Systems Cleanly",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "archetype-marketing-product",
+      "title": "Marketing & Product Flagship Websites",
+      "path": "kb/04-archetypes/marketing-product-landing.md",
+      "domain": "archetypes",
+      "layer": "archetype",
+      "applies_to": [
+        "marketing"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 756,
+      "principles_tokens_est": 523,
+      "requires": [
+        "art-direction-axes-brief",
+        "foundation-hierarchy-composition"
+      ],
+      "related": [
+        "motion-choreography",
+        "anti-pattern-ai-slop",
+        "eng-modern-css-materials"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Designing or reviewing a brand landing page, SaaS marketing site, or flagship product launch page.",
+        "skip_when": "Building an authenticated workspace, analytics dashboard, or isolated component (`archetype-saas-dashboard`).",
+        "core_thesis": "Exceptional marketing sites prove value immediately through a singular heroic visual or live interactive product preview—never via template card grids and filler eyebrows.",
+        "key_tradeoffs": "Editorial pacing and generous staging create strong brand authority, but require ruthless copy cutting so visitors understand the product and see the CTA within 5 seconds.",
+        "stop_reading_if": "You already calibrated the 6 axes and only need CSS/motion implementation modules."
+      },
+      "headings": [
+        "Marketing & Product Flagship Websites",
+        "Core Principles",
+        "Target Art-Direction Axis Ranges",
+        "Category Clichés to Refuse",
+        "Implementation Patterns",
+        "Hero & Section Pacing Deltas",
+        "Related"
+      ]
+    },
+    {
+      "id": "archetype-saas-dashboard",
+      "title": "SaaS Applications & Operational Dashboards",
+      "path": "kb/04-archetypes/saas-dashboard.md",
+      "domain": "archetypes",
+      "layer": "archetype",
+      "applies_to": [
+        "saas",
+        "dashboard"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 842,
+      "principles_tokens_est": 538,
+      "requires": [
+        "art-direction-axes-brief",
+        "foundation-hierarchy-composition"
+      ],
+      "related": [
+        "foundation-color-materiality",
+        "motion-easing-springs",
+        "anti-pattern-ai-slop"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Designing or auditing a web application, admin console, workflow workspace, or analytical dashboard.",
+        "skip_when": "Building a brand storytelling landing page, editorial portfolio, or immersive WebGL experience.",
+        "core_thesis": "Operational interfaces earn craft through instant scannability, matte tonal discipline, zero card-soup, and crisp micro-feedback—not ambient decoration or slow entrances.",
+        "key_tradeoffs": "High density and restrained motion prioritize daily operator speed over theatrical storytelling, while still permitting tactile material polish on navigation rails and focal summaries.",
+        "stop_reading_if": "You already have your workspace layout locked and only need `tabular-nums` or micro-easing specs."
+      },
+      "headings": [
+        "SaaS Applications & Operational Dashboards",
+        "Core Principles",
+        "Target Art-Direction Axis Ranges",
+        "Category Clichés to Refuse",
+        "Implementation Patterns",
+        "Surface, Navigation & Data Hierarchy Deltas",
+        "Related"
+      ]
+    },
+    {
+      "id": "eng-modern-css-materials",
+      "title": "Modern Native CSS Motion & Material Recipes",
+      "path": "kb/05-engineering/native/modern-css-motion-and-materials.md",
+      "domain": "engineering",
+      "layer": "engineering",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [
+        "native",
+        "css"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 900,
+      "principles_tokens_est": 315,
+      "requires": [
+        "foundation-color-materiality",
+        "foundation-perf-a11y"
+      ],
+      "related": [
+        "eng-native-vs-library",
+        "motion-easing-springs"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Implementing film grain, OKLCH horizon gradients, specular frosted glass, or native scroll-driven motion without adding JS dependencies.",
+        "skip_when": "Authoring conceptual art direction (`art-direction-axes-brief`) or using GSAP/Three.js shaders.",
+        "core_thesis": "Modern native CSS (`OKLCH`, inline SVG noise, directional specular rims, `@starting-style`, `animation-timeline`) delivers tactile materiality and fluid motion at zero JS cost.",
+        "key_tradeoffs": "Native scroll-driven timelines and `@starting-style` simplify code dramatically, but require `@supports` and `prefers-reduced-motion` progressive fallbacks.",
+        "stop_reading_if": "You only need the conceptual rules in `color-surfaces-materiality` and don't need CSS snippets."
+      },
+      "headings": [
+        "Modern Native CSS Motion & Material Recipes",
+        "Core Principles",
+        "Implementation Patterns",
+        "1. Subtle Monochrome Film Grain Overlay (Zero Image Assets)",
+        "2. Atmospheric Horizon Wash (OKLCH)",
+        "3. Specular Frosted Glass Panel",
+        "4. Progressive CSS Scroll Reveal (With Reduced-Motion Guard)",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "eng-native-vs-library",
+      "title": "Native Web APIs vs. Library Selection Matrix",
+      "path": "kb/05-engineering/native/native-vs-library-matrix.md",
+      "domain": "engineering",
+      "layer": "engineering",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [
+        "native",
+        "css",
+        "react",
+        "nextjs",
+        "astro",
+        "tailwind",
+        "motion",
+        "gsap",
+        "lenis",
+        "threejs",
+        "r3f"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 897,
+      "principles_tokens_est": 672,
+      "requires": [],
+      "related": [
+        "eng-modern-css-materials",
+        "foundation-perf-a11y",
+        "motion-choreography"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Choosing the frontend architecture, CSS strategy, animation runtime, or 3D stack at the start of a project.",
+        "skip_when": "Working inside a codebase with locked dependencies and looking only for CSS recipes (`eng-modern-css-materials`).",
+        "core_thesis": "Default to HTML, modern CSS, and native browser APIs; introduce libraries only when physics continuity, complex timelines, or 3D scenes genuinely earn the bundle cost.",
+        "key_tradeoffs": "Native APIs yield near-zero bundle weight and effortless 60fps compositor performance, whereas specialized libraries solve cross-DOM layout morphs and intricate choreography faster.",
+        "stop_reading_if": "You only need the decision matrix (`## Core Principles`) rather than integration caveats."
+      },
+      "headings": [
+        "Native Web APIs vs. Library Selection Matrix",
+        "Core Principles",
+        "Animation, Scroll & Rendering Decision Matrix",
+        "Framework Selection Gate",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "anti-pattern-copy-clutter",
+      "title": "Copy Bloat, Redundant Eyebrows & Fake Telemetry Clutter",
+      "path": "kb/06-anti-patterns/copy-and-label-clutter.md",
+      "domain": "anti-patterns",
+      "layer": "anti-pattern",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "micro",
+      "tokens_est": 728,
+      "principles_tokens_est": 558,
+      "requires": [],
+      "related": [
+        "anti-pattern-ai-slop",
+        "motion-micro-details",
+        "foundation-typography"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Reviewing headlines, eyebrows, badges, card descriptions, or micro-labels for AI-generated verbosity and fake sophistication.",
+        "skip_when": "Writing purely CSS/WebGL shader logic with no UI text.",
+        "core_thesis": "Visual presentation should carry meaning before copy arrives; redundant eyebrows, fake section numbers, and meaningless HUD badges signal synthetic design.",
+        "key_tradeoffs": "Deleting decorative labels and filler paragraphs demands sharper headlines and stronger visual demonstrations—there is nothing left to pad empty space.",
+        "stop_reading_if": "You already pruned non-essential text and only need typography scale rules."
+      },
+      "headings": [
+        "Copy Bloat, Redundant Eyebrows & Fake Telemetry Clutter",
+        "Core Principles",
+        "Symptom",
+        "Why It Fails",
+        "When It Actually Works",
+        "Implementation Patterns",
+        "Better Alternatives",
+        "Related"
+      ]
+    },
+    {
+      "id": "anti-pattern-ai-slop",
+      "title": "Gen-1 & Gen-2 AI Slop Visual & Motion Patterns",
+      "path": "kb/06-anti-patterns/gen1-gen2-ai-slop.md",
+      "domain": "anti-patterns",
+      "layer": "anti-pattern",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "micro",
+      "tokens_est": 726,
+      "principles_tokens_est": 570,
+      "requires": [],
+      "related": [
+        "anti-pattern-copy-clutter",
+        "foundation-color-materiality",
+        "workflow-design-review"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Auditing a layout, component, or animation system to strip recognizable AI-generated clichés before delivery.",
+        "skip_when": "You have already passed visual QA and need specific CSS implementation recipes.",
+        "core_thesis": "Avoiding AI slop requires catching both Gen-1 template rigidity (card-soup, neon glows) and Gen-2 synthetic polish (pulsing dots, unmotivated particles, scroll-jacking).",
+        "key_tradeoffs": "Stripping familiar decorative props exposes weak hierarchy immediately, forcing real compositional and typographic discipline.",
+        "stop_reading_if": "You have identified the symptom and need the replacement pattern in `## Implementation Patterns`."
+      },
+      "headings": [
+        "Gen-1 & Gen-2 AI Slop Visual & Motion Patterns",
+        "Core Principles",
+        "Symptom",
+        "Why It Fails",
+        "When It Actually Works",
+        "Implementation Patterns",
+        "Better Alternatives",
+        "Related"
+      ]
+    },
+    {
+      "id": "ref-frame-breaking-editorial",
+      "title": "Frame-Breaking Composition & Editorial Systems Cluster",
+      "path": "kb/07-references/frame-breaking-editorial-composition.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "marketing",
+        "portfolio",
+        "ecommerce",
+        "experimental"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 1137,
+      "principles_tokens_est": 788,
+      "requires": [],
+      "related": [
+        "foundation-hierarchy-composition",
+        "foundation-typography",
+        "art-direction-originality",
+        "archetype-marketing-product"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Exploring non-template hero layouts, diegetic framing, typographic tension, and vertical storytelling transitions for brand, editorial, or portfolio sites.",
+        "skip_when": "Designing utility dashboards or routine builds already covered by `visual-hierarchy-composition` and `originality-and-visual-storytelling`.",
+        "core_thesis": "Escaping AI-template sameness happens at the compositional silhouette level—diegetic apertures, boundary-crossing subjects, extreme typographic scale jumps, and cohesive structural grids.",
+        "key_tradeoffs": "High-concept compositions deliver instant memorability, but require strict mobile collapse rules and careful contrast control where elements cross boundaries.",
+        "stop_reading_if": "You already extracted the compositional idioms from `visual-hierarchy-composition` and `originality-and-visual-storytelling`."
+      },
+      "headings": [
+        "Frame-Breaking Composition & Editorial Systems Cluster",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
+      "id": "ref-tactile-glass-hardware",
+      "title": "Tactile Glass, Specular Refraction & Hardware UI Cluster",
+      "path": "kb/07-references/tactile-glass-and-hardware-ui.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "saas",
+        "dashboard",
+        "ecommerce"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 1037,
+      "principles_tokens_est": 751,
+      "requires": [],
+      "related": [
+        "foundation-color-materiality",
+        "motion-easing-springs",
+        "archetype-saas-dashboard"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Studying how physical hardware cues, anodized matte surfaces, and specular frosted glass elevate dashboards, docks, and product UIs.",
+        "skip_when": "Building routine workspaces where promoted patterns in `color-surfaces-materiality` and `saas-dashboard` already suffice.",
+        "core_thesis": "Tactile digital craft comes from coherent physical lighting—specular glass rim highlights, subtle tonal rail separation, and spring-coupled state transitions—never stacked shadow boxes.",
+        "key_tradeoffs": "Heavy refraction and soft-matte bevels look rich in controlled showcases, but must be rationed to key focal surfaces to keep text contrast high and GPU costs low.",
+        "stop_reading_if": "You already applied the material rules from `color-surfaces-materiality` and `saas-dashboard`."
+      },
+      "headings": [
+        "Tactile Glass, Specular Refraction & Hardware UI Cluster",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
+        "Motion & Tactile Behavior",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
+      "id": "ref-unslop-craft",
+      "title": "Unslop Before/After & Atmospheric Restraint Cluster",
+      "path": "kb/07-references/unslop-before-after-craft.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "marketing",
+        "saas"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 992,
+      "principles_tokens_est": 723,
+      "requires": [],
+      "related": [
+        "anti-pattern-ai-slop",
+        "anti-pattern-copy-clutter",
+        "foundation-color-materiality",
+        "motion-choreography"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Studying how subtle adjustments (removing redundant chrome, upgrading lighting/grain, choreographing preview motion) transform generic AI layouts into flagship product sites.",
+        "skip_when": "Executing routine builds where promoted rules in `01`–`06` already cover your task.",
+        "core_thesis": "The gap between \"AI template\" and \"crafted product flagship\" rarely requires reinventing layout—it comes from subtracting decorative noise while sharpening hierarchy, lighting texture, and living data motion.",
+        "key_tradeoffs": "Subtractive polish removes familiar visual crutches (borders, pill badges), exposing weak copy or flat imagery immediately.",
+        "stop_reading_if": "You only need the concrete anti-slop rules already promoted into `gen1-gen2-ai-slop` and `copy-and-label-clutter`."
+      },
+      "headings": [
+        "Unslop Before/After & Atmospheric Restraint Cluster",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
+        "Motion & Tactile Behavior",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
+      "id": "workflow-contributing",
+      "title": "Authoring, Maintenance & Anti-Entropy Standards",
+      "path": "workflows/contributing.md",
+      "domain": "workflows",
+      "layer": "workflow",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "micro",
+      "tokens_est": 641,
+      "principles_tokens_est": 463,
+      "requires": [],
+      "related": [
+        "workflow-reference-analysis"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Creating, splitting, updating, promoting, or deprecating any document in `kb/` or `workflows/`.",
+        "skip_when": "Consuming the knowledge base to build or review a website.",
+        "core_thesis": "Strict modularity, single-source-of-truth linking, and automated validation let the KB scale to hundreds of docs without increasing per-task token cost.",
+        "key_tradeoffs": "Enforcing metadata and size caps adds light authoring friction in exchange for deterministic O(1) retrieval.",
+        "stop_reading_if": "You already know the frontmatter schema and validation commands."
+      },
+      "headings": [
+        "Authoring, Maintenance & Anti-Entropy Standards",
+        "Core Principles",
+        "Implementation Patterns",
+        "Adding or Updating a Document",
+        "Related"
+      ]
+    },
+    {
+      "id": "workflow-design-process",
+      "title": "4-Step Design Judgment Loop & Art-Direction Axes",
+      "path": "workflows/design-process.md",
+      "domain": "workflows",
+      "layer": "workflow",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 908,
+      "principles_tokens_est": 678,
+      "requires": [],
+      "related": [
+        "workflow-design-review"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Starting any component, landing page, application interface, or flagship experience above Tier 0.",
+        "skip_when": "Making an isolated CSS bugfix or single-token tweak with locked layout and motion.",
+        "core_thesis": "Exceptional sites emerge from calibrating art direction before code and designing layout and motion as one unified system.",
+        "key_tradeoffs": "Spending 5 minutes locking axes and refusing clichés upfront prevents 80% of generic rewrites later.",
+        "stop_reading_if": "You already have a locked 6-axis creative brief and only need the review checklist."
+      },
+      "headings": [
+        "4-Step Design Judgment Loop & Art-Direction Axes",
+        "Core Principles",
+        "Phase A — Art-Direction Lock (Before Writing Code)",
+        "Phase B — Unified Layout & Motion Architecture",
+        "Implementation Patterns",
+        "Phase C — Craft, Copy Discipline & Micro-Detail Execution",
+        "Phase D — Adversarial Visual QA",
+        "Related"
+      ]
+    },
+    {
+      "id": "workflow-design-review",
+      "title": "Adversarial Visual QA & Critique Protocol",
+      "path": "workflows/design-review.md",
+      "domain": "workflows",
+      "layer": "workflow",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 772,
+      "principles_tokens_est": 580,
+      "requires": [
+        "workflow-design-process"
+      ],
+      "related": [],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Reviewing any generated or existing website, component, or prototype before delivery.",
+        "skip_when": "Still in Phase A conceptual briefing with no rendered output to inspect.",
+        "core_thesis": "Self-critique fails when agents summarize intent instead of inspecting rendered pixels, interaction timing, and AI-slop symptoms adversarially.",
+        "key_tradeoffs": "Running a real browser pass costs a few extra tool calls but catches clipping, jank, copy bloat, and generic tropes that code review misses.",
+        "stop_reading_if": "You have already completed browser inspection and are applying final targeted fixes."
+      },
+      "headings": [
+        "Adversarial Visual QA & Critique Protocol",
+        "Core Principles",
+        "The 5-Axis Critique Audit",
+        "Implementation Patterns",
+        "Browser Verification Gate (Mandatory Before Handoff)",
+        "Related"
+      ]
+    },
+    {
+      "id": "workflow-reference-analysis",
+      "title": "Reference Dissection & Knowledge Promotion Protocol",
+      "path": "workflows/reference-analysis.md",
+      "domain": "workflows",
+      "layer": "workflow",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 705,
+      "principles_tokens_est": 434,
+      "requires": [],
+      "related": [
+        "workflow-contributing"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Analyzing a user-provided website URL, screenshot, Pinterest reference, or interaction video.",
+        "skip_when": "Building a site from existing knowledge without adding new reference research.",
+        "core_thesis": "References must yield domain-neutral, transferable principles promoted into `kb/`—never surface-level style copying or uncurated reference graveyards.",
+        "key_tradeoffs": "Deep browser inspection and abstraction take more upfront thought, but compound permanently into every future build.",
+        "stop_reading_if": "You have already populated the teardown and are ready to promote insights into core modules."
+      },
+      "headings": [
+        "Reference Dissection & Knowledge Promotion Protocol",
+        "Core Principles",
+        "Evidence Discipline",
+        "Implementation Patterns",
+        "4-Step Teardown Workflow",
+        "Related"
+      ]
+    }
+  ]
+}

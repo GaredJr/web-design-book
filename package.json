@@ -1,0 +1,18 @@
+{
+  "name": "web-design-book",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Modular frontend design intelligence system for AI agents and Obsidian curation.",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "validate": "node tools/kb-cli.mjs validate",
+    "index": "node tools/kb-cli.mjs build-index",
+    "route": "node tools/kb-cli.mjs route",
+    "mcp": "node tools/kb-mcp.mjs",
+    "setup": "node tools/setup.mjs",
+    "test": "node tools/test.mjs"
+  }
+}

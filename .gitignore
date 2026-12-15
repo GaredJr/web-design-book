@@ -1,0 +1,17 @@
+# Local machine assets & evaluation artifacts
+.local/
+
+# Dependencies & build outputs
+node_modules/
+lab/**/node_modules/
+lab/**/dist/
+eval/node_modules/
+
+# Obsidian local workspace state
+.obsidian/workspace*.json
+.obsidian/cache
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,211 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { execFileSync, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+function runCli(args, cwd = REPO_ROOT) {
+  return execFileSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'kb-cli.mjs'), ...args], {
+    cwd,
+    encoding: 'utf8',
+  });
+}
+
+async function testMcpFromForeignDir() {
+  const child = spawn(process.execPath, [path.join(REPO_ROOT, 'tools', 'kb-mcp.mjs')], {
+    cwd: os.tmpdir(),
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+
+  let stderr = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (d) => {
+    stderr += d;
+  });
+
+  const pending = new Map();
+  let buf = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk) => {
+    buf += chunk;
+    let idx;
+    while ((idx = buf.indexOf('\n')) !== -1) {
+      const line = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 1);
+      if (!line) continue;
+      const msg = JSON.parse(line);
+      if (msg.id !== undefined && pending.has(msg.id)) {
+        const resolve = pending.get(msg.id);
+        pending.delete(msg.id);
+        resolve(msg);
+      }
+    }
+  });
+
+  const request = (id, method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`Timeout waiting for ${method}`)), 5000);
+      pending.set(id, (msg) => {
+        clearTimeout(timer);
+        resolve(msg);
+      });
+      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    });
+
+  const notify = (method, params = {}) => {
+    child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method, params })}\n`);
+  };
+
+  try {
+    const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
+    assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
+
+    notify('notifications/initialized');
+
+    const toolsList = await request(2, 'tools/list');
+    const toolNames = toolsList.result.tools.map((t) => t.name);
+    assert.deepEqual(toolNames, ['kb_route', 'kb_read', 'kb_search', 'kb_checklist']);
+
+    const routeRes = await request(3, 'tools/call', {
+      name: 'kb_route',
+      arguments: { task: 'design an operational SaaS dashboard', archetype: 'dashboard', budget: 'deep' },
+    });
+    assert.ok(!routeRes.result.isError);
+    const routed = JSON.parse(routeRes.result.content[0].text);
+    assert.ok(routed.docs.length >= 2);
+    assert.ok(routed.total_tokens_est <= routed.budget_cap);
+    assert.ok(routed.docs.some((d) => d.id === 'archetype-saas-dashboard'));
+    assert.ok(!routed.docs.some((d) => d.id === 'archetype-marketing-product'));
+
+    const readPrinciplesRes = await request(4, 'tools/call', {
+      name: 'kb_read',
+      arguments: { ids: ['foundation-hierarchy-composition'], mode: 'principles' },
+    });
+    assert.ok(!readPrinciplesRes.result.isError);
+    assert.ok(readPrinciplesRes.result.content[0].text.includes('## Core Principles'));
+    assert.ok(!readPrinciplesRes.result.content[0].text.includes('## Implementation Patterns'));
+
+    const readSummaryRes = await request(5, 'tools/call', {
+      name: 'kb_read',
+      arguments: { ids: ['anti-pattern-ai-slop'], mode: 'summary' },
+    });
+    assert.ok(!readSummaryRes.result.isError);
+    assert.ok(readSummaryRes.result.content[0].text.includes('Decision Header'));
+
+    const searchRes = await request(6, 'tools/call', {
+      name: 'kb_search',
+      arguments: { query: 'grain' },
+    });
+    assert.ok(!searchRes.result.isError);
+    const matches = JSON.parse(searchRes.result.content[0].text);
+    assert.ok(matches.some((m) => m.id === 'eng-modern-css-materials'));
+
+    const checklistRes = await request(7, 'tools/call', {
+      name: 'kb_checklist',
+      arguments: { phase: 'review', archetype: 'dashboard' },
+    });
+    assert.ok(!checklistRes.result.isError);
+    const checklist = JSON.parse(checklistRes.result.content[0].text);
+    assert.equal(checklist.phase, 'review');
+    assert.ok(checklist.items.length >= 4);
+
+    assert.equal(stderr.trim(), '', `Expected empty MCP stderr, got: ${stderr}`);
+  } finally {
+    child.stdin.end();
+    await new Promise((resolve) => child.on('close', resolve));
+  }
+}
+
+async function runTests() {
+  console.log('1. Testing build-index and validate...');
+  runCli(['build-index']);
+  const valOut = runCli(['validate']);
+  assert.ok(valOut.includes('Validated 23 documents.'), `Unexpected validate output:\n${valOut}`);
+  assert.ok(valOut.includes('0 errors, 0 broken links.'), `Unexpected validate output:\n${valOut}`);
+  assert.ok(!valOut.includes('Warnings ('), `Unexpected warnings:\n${valOut}`);
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'catalog.json')));
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'INDEX.md')));
+
+  const catalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'catalog.json'), 'utf8'));
+  assert.equal(catalog.doc_count, 23);
+
+  console.log('2. Testing Tier 0 (micro), Tier 1 (standard), and Tier 2 (deep) routing + archetype isolation...');
+  const microRoute = JSON.parse(
+    runCli(['route', '--task', 'fix button hover easing and remove pulsing dot', '--budget', 'micro', '--json'])
+  );
+  assert.ok(microRoute.total_tokens_est <= 1200, `Micro exceeded 1200 tok: ${microRoute.total_tokens_est}`);
+  assert.ok(
+    microRoute.docs.some((d) => d.id.startsWith('motion-') || d.id.startsWith('anti-pattern-')),
+    'Expected motion or anti-pattern doc for micro polish'
+  );
+  assert.ok(!microRoute.docs.some((d) => d.layer === 'reference'), 'Routine micro route must exclude references');
+
+  const standardRoute = JSON.parse(
+    runCli([
+      'route',
+      '--task',
+      'build hero scroll reveal with frosted glass',
+      '--stack',
+      'native,css',
+      '--budget',
+      'standard',
+      '--json',
+    ])
+  );
+  assert.ok(standardRoute.total_tokens_est <= 3500, `Standard exceeded 3500 tok: ${standardRoute.total_tokens_est}`);
+  assert.ok(
+    standardRoute.docs.some((d) => d.id === 'eng-modern-css-materials' || d.id === 'motion-choreography'),
+    'Expected native css or motion choreography doc'
+  );
+
+  const dashRoute = JSON.parse(
+    runCli(['route', '--task', 'build analytics dashboard', '--archetype', 'dashboard', '--budget', 'deep', '--json'])
+  );
+  assert.ok(dashRoute.total_tokens_est <= 7000, `Deep exceeded 7000 tok: ${dashRoute.total_tokens_est}`);
+  assert.ok(dashRoute.docs.some((d) => d.id === 'archetype-saas-dashboard'));
+  assert.ok(!dashRoute.docs.some((d) => d.id === 'archetype-marketing-product'));
+
+  const mktRoute = JSON.parse(
+    runCli(['route', '--task', 'build SaaS product landing page', '--archetype', 'marketing', '--budget', 'deep', '--json'])
+  );
+  assert.ok(mktRoute.total_tokens_est <= 7000, `Deep exceeded 7000 tok: ${mktRoute.total_tokens_est}`);
+  assert.ok(mktRoute.docs.some((d) => d.id === 'archetype-marketing-product'));
+  assert.ok(!mktRoute.docs.some((d) => d.id === 'archetype-saas-dashboard'));
+
+  console.log('3. Testing CLI read slices and search...');
+  const summarySlice = runCli(['read', 'workflow-design-process', '--mode', 'summary']);
+  assert.ok(summarySlice.includes('Decision Header'));
+  assert.ok(!summarySlice.includes('## Implementation Patterns'));
+
+  const principlesSlice = runCli(['read', 'foundation-typography', '--mode', 'principles']);
+  assert.ok(principlesSlice.includes('## Core Principles'));
+  assert.ok(!principlesSlice.includes('## Implementation Patterns'));
+
+  const searchJson = JSON.parse(runCli(['search', 'teardown', '--json']));
+  assert.ok(searchJson.some((d) => d.id === 'workflow-reference-analysis'));
+
+  console.log('4. Testing cross-repo stdio MCP server from os.tmpdir()...');
+  await testMcpFromForeignDir();
+
+  console.log('5. Testing setup.mjs --dry-run...');
+  const setupOut = execFileSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'setup.mjs')], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+  });
+  assert.ok(setupOut.includes('DRY-RUN'));
+  assert.ok(setupOut.includes('Antigravity Global Skill'));
+  assert.ok(setupOut.includes('Codex MCP Config'));
+
+  console.log('All Phase 0 + Phase 1 checks passed.');
+}
+
+runTests().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

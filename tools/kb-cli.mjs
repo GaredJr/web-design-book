@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+import {
+  buildIndexes,
+  getDocById,
+  routeTask,
+  searchCorpus,
+  sliceDocument,
+  validateCorpus,
+} from './lib/kb-core.mjs';
+
+function parseArgs(argv) {
+  const positional = [];
+  const flags = {};
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg.startsWith('--')) {
+      const key = arg.slice(2);
+      const next = argv[i + 1];
+      if (!next || next.startsWith('--')) {
+        flags[key] = true;
+      } else {
+        flags[key] = next;
+        i += 1;
+      }
+    } else {
+      positional.push(arg);
+    }
+  }
+  return { positional, flags };
+}
+
+function printHelp() {
+  console.log(`Usage: node tools/kb-cli.mjs <command> [options]
+
+Commands:
+  validate [--fix-tokens]                 Validate frontmatter, links, token budgets, media hygiene
+  build-index                             Regenerate router/catalog.json and router/INDEX.md
+  route [--task <t>] [--archetype <a>] [--stack <s1,s2>] [--budget micro|standard|deep] [--json]
+  read <id...> [--mode summary|principles|full]
+  search <query> [--domain <d>] [--layer <l>] [--json]`);
+}
+
+function main() {
+  const [command, ...rest] = process.argv.slice(2);
+  if (!command || command === '--help' || command === '-h') {
+    printHelp();
+    process.exit(0);
+  }
+
+  const { positional, flags } = parseArgs(rest);
+
+  if (command === 'validate') {
+    const result = validateCorpus({ fixTokens: Boolean(flags['fix-tokens']) });
+    console.log(`Validated ${result.docCount} documents.`);
+    if (result.warnings.length > 0) {
+      console.log(`\nWarnings (${result.warnings.length}):`);
+      for (const w of result.warnings) console.log(`  - ${w}`);
+    }
+    if (result.errors.length > 0) {
+      console.error(`\nErrors (${result.errors.length}):`);
+      for (const e of result.errors) console.error(`  - ${e}`);
+      process.exit(1);
+    }
+    console.log('0 errors, 0 broken links.');
+    process.exit(0);
+  }
+
+  if (command === 'build-index') {
+    const catalog = buildIndexes();
+    console.log(`Built router/catalog.json and router/INDEX.md (${catalog.doc_count} docs).`);
+    process.exit(0);
+  }
+
+  if (command === 'route') {
+    const result = routeTask({
+      task: typeof flags.task === 'string' ? flags.task : positional.join(' '),
+      archetype: typeof flags.archetype === 'string' ? flags.archetype : '',
+      stack: typeof flags.stack === 'string' ? flags.stack : '',
+      budget: typeof flags.budget === 'string' ? flags.budget : 'standard',
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      console.log(
+        `Route (${result.budget}, cap ${result.budget_cap} tok, est ${result.total_tokens_est} tok):`
+      );
+      for (const d of result.docs) {
+        console.log(`  - ${d.id} [${d.recommended_mode}, ~${d.tokens_est} tok] -> ${d.path} (${d.reason})`);
+      }
+    }
+    process.exit(0);
+  }
+
+  if (command === 'read') {
+    const ids = positional;
+    if (ids.length === 0) {
+      console.error('Error: provide one or more document IDs to read.');
+      process.exit(1);
+    }
+    const mode = typeof flags.mode === 'string' ? flags.mode : 'full';
+    const outputs = [];
+    for (const id of ids) {
+      const doc = getDocById(id);
+      if (!doc) {
+        console.error(`Error: document id "${id}" not found.`);
+        process.exit(1);
+      }
+      outputs.push(sliceDocument(doc, mode));
+    }
+    console.log(outputs.join('\n---\n\n'));
+    process.exit(0);
+  }
+
+  if (command === 'search') {
+    const query = positional.join(' ') || (typeof flags.query === 'string' ? flags.query : '');
+    const results = searchCorpus({
+      query,
+      domain: typeof flags.domain === 'string' ? flags.domain : '',
+      layer: typeof flags.layer === 'string' ? flags.layer : '',
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(results, null, 2));
+    } else {
+      console.log(`Found ${results.length} matches:`);
+      for (const r of results) {
+        console.log(`  - ${r.id} (${r.domain}/${r.budget_tier}, ~${r.tokens_est} tok): ${r.title}`);
+      }
+    }
+    process.exit(0);
+  }
+
+  console.error(`Unknown command: ${command}`);
+  printHelp();
+  process.exit(1);
+}
+
+main();
