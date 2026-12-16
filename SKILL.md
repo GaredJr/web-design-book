@@ -27,4 +27,4 @@ Follow strict 2-hop Markdown retrieval starting from this repository root:
 - Reference dissection: [workflows/reference-analysis.md](./workflows/reference-analysis.md)
 - KB maintenance: [workflows/contributing.md](./workflows/contributing.md)
 
-Never read `lab/` or `eval/` during normal project builds.
+Never read `lab/` or `eval/` during normal project builds. Treat KB code snippets as structural examples only—derive typography, color palette, layout proportions, and visual centerpiece medium freshly for each project brief rather than copying example values or falling back to generic dashboard defaults on brand sites.

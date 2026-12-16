@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 997
+tokens_est: 1129
 requires: []
 related: [foundation-hierarchy-composition, foundation-spacing-grids, anti-pattern-copy-clutter]
 status: validated
@@ -26,7 +26,8 @@ last_verified: 2026-12-16
 
 ### Contrast & Pairing Discipline
 - **Maximum Two Families:** One crisp functional sans/grotesque handles UI, labels, and body prose; an optional second voice (high-contrast editorial serif, compressed display, or technical mono) carries headlines or deliberate tabular metadata.
-- **Voice Contrast Inside One Family:** High-craft interfaces often achieve editorial tension within a single headline by pairing upright grotesque text with an italic serif emphasis word (or contrasting weight/opacity across clauses) instead of adding extra colors or underlines.
+- **Calibrate Voice to Physicality:** Do not default expressive brand, product, or editorial sites to generic corporate UI sans (`Google Sans`, `Inter`) at uniform `500` weight; choose a distinctive display voice (editorial serif, narrow grotesque, or geometric industrial face) matching the subject's world.
+- **Single-Family Architectural Authority & Anti-Cliché Pairing:** You do not need two fonts to create drama. One well-chosen grotesque family spanning giant cropped poster headings down to crisp `14px` UI rows creates effortless authority with zero font bloat. Treat the exhausted AI luxury cliché (`Space Grotesk` or `Inter` paired with italic `Instrument Serif` spans inside every `<h1>` plus monospace garnish) as an instant AI tell—pair typefaces only when grounded in distinct brand history.
 - **Scale Ratio Tension:** Avoid timid 1.15x–1.25x jumps between body copy and hero display type. Pair comfortable `15px–17px` body copy with decisive display headers (`clamp(2.5rem, 5vw, 5.5rem)`) so hierarchy reads effortlessly at a glance.
 
 ### Measure, Leading & Tracking Calibration

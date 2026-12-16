@@ -11,3 +11,9 @@
    - **Setup:** Browser/device conditions and minimal steps to run.
    - **Measured Result:** Frame times (FPS), UX feel, browser support, or failure modes.
    - **KB Promotion:** Link to the `kb/` or `workflows/` doc updated with the distilled insight.
+
+## Active Experiments & Promotion Log
+
+- `lab/01-css-scroll-vs-raf-parallax/` — Native `animation-timeline: view()` vs. `rAF` parallax (`241.4` avg FPS, `4.3ms` p95, `0` axe violations) → promoted to `kb/03-motion-interaction/scroll-choreography.md`.
+- `lab/02-webgl-shader-dpr-budget/` — WebGL2 FBM shader `dpr <= 2` & `octaves = 4` budget (`240.7` avg FPS, `4.3ms` p95, `0` axe violations) → promoted to `kb/05-engineering/native/webgl-canvas-and-shaders.md`.
+- `lab/03-view-transitions-and-glass/` — `document.startViewTransition()` + `>= 72%` specular glass (`241.0` avg FPS, `0` axe violations) → promoted to `kb/03-motion-interaction/page-and-layout-transitions.md`.

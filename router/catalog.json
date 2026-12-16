@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "doc_count": 23,
+  "doc_count": 43,
   "docs": [
     {
       "id": "foundation-color-materiality",
@@ -13,8 +13,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1074,
-      "principles_tokens_est": 723,
+      "tokens_est": 1091,
+      "principles_tokens_est": 741,
       "requires": [],
       "related": [
         "eng-modern-css-materials",
@@ -52,8 +52,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 973,
-      "principles_tokens_est": 646,
+      "tokens_est": 1229,
+      "principles_tokens_est": 902,
       "requires": [],
       "related": [
         "motion-choreography",
@@ -90,8 +90,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 957,
-      "principles_tokens_est": 558,
+      "tokens_est": 987,
+      "principles_tokens_est": 589,
       "requires": [],
       "related": [
         "foundation-hierarchy-composition",
@@ -128,8 +128,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 997,
-      "principles_tokens_est": 673,
+      "tokens_est": 1129,
+      "principles_tokens_est": 805,
       "requires": [],
       "related": [
         "foundation-hierarchy-composition",
@@ -167,8 +167,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1086,
-      "principles_tokens_est": 756,
+      "tokens_est": 1144,
+      "principles_tokens_est": 814,
       "requires": [],
       "related": [
         "foundation-typography",
@@ -251,14 +251,15 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 916,
-      "principles_tokens_est": 652,
+      "tokens_est": 882,
+      "principles_tokens_est": 619,
       "requires": [
         "art-direction-axes-brief"
       ],
       "related": [
         "foundation-hierarchy-composition",
         "anti-pattern-copy-clutter",
+        "anti-pattern-clean-ai",
         "ref-frame-breaking-editorial"
       ],
       "status": "validated",
@@ -275,7 +276,54 @@
         "Core Principles",
         "Show Visually Before Explaining With Text",
         "Physical & Conceptual Metaphors Over Generic Styling",
-        "Preventing Cross-Project Sameness",
+        "Escaping Sameness & Generic AI-Demo Skeletons",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "motion-ambient-cursor",
+      "title": "Continuous Ambient Motion & Cursor-Responsive Craft",
+      "path": "kb/03-motion-interaction/ambient-procedural-and-cursor.md",
+      "domain": "motion-interaction",
+      "layer": "motion",
+      "applies_to": [
+        "marketing",
+        "portfolio",
+        "experimental",
+        "webgl"
+      ],
+      "stack": [
+        "native",
+        "css",
+        "webgl"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 861,
+      "principles_tokens_est": 557,
+      "requires": [
+        "foundation-perf-a11y"
+      ],
+      "related": [
+        "motion-choreography",
+        "eng-native-webgl-shaders",
+        "anti-pattern-ai-slop"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Adding subtle living background motion, localized optical/cursor reveals, or bounded pointer parallax to heroes and interactive showcases.",
+        "skip_when": "Building dense data workspaces or mobile-first utility flows where continuous motion distracts focus.",
+        "core_thesis": "Ambient and pointer-driven motion should make a surface feel quietly alive—like natural light or water—never hijacking the cursor or sprinkling random particles over readable copy.",
+        "key_tradeoffs": "Continuous subtle shaders and pointer tracking create rich atmospheric presence, but burn battery and drop frames if not strictly bounded and paused when hidden.",
+        "stop_reading_if": "You already decided the ambient mechanic and need WebGL/Canvas implementation code (`webgl-canvas-and-shaders`)."
+      },
+      "headings": [
+        "Continuous Ambient Motion & Cursor-Responsive Craft",
+        "Core Principles",
+        "Subtle Living Atmosphere vs. Visual Noise",
+        "Cursor-Responsive Craft Without Gimmicks",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",
         "Related"
@@ -368,7 +416,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 952,
+      "tokens_est": 1013,
       "principles_tokens_est": 654,
       "requires": [
         "foundation-perf-a11y"
@@ -395,6 +443,141 @@
         "Combining Multiple Motion Systems Cleanly",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "motion-page-layout-transitions",
+      "title": "Page, Route & Shared-Element Layout Transitions",
+      "path": "kb/03-motion-interaction/page-and-layout-transitions.md",
+      "domain": "motion-interaction",
+      "layer": "motion",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [
+        "native",
+        "css",
+        "motion",
+        "astro"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 892,
+      "principles_tokens_est": 544,
+      "requires": [
+        "motion-easing-springs"
+      ],
+      "related": [
+        "eng-stack-motion",
+        "eng-stack-react-next-astro",
+        "archetype-portfolio-studio"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Transitioning between pages, expanding project cards into detail views, switching tabs, or opening drawers/modals.",
+        "skip_when": "Tuning static layout grids or continuous scroll-scrubbed parallax (`motion-scroll-choreography`).",
+        "core_thesis": "Transitions exist to preserve spatial orientation—showing *where* an element came from and *where* it went in `180–450ms` without teleporting or blocking navigation.",
+        "key_tradeoffs": "Shared-element morphs (`view-transition-name` or `layoutId`) feel extraordinarily cohesive, but introduce aspect-ratio stretch artifacts if mismatched image shapes aren't handled carefully.",
+        "stop_reading_if": "You already know the continuity rule and need `motion/react` `layoutId` specifics (`motion-react`)."
+      },
+      "headings": [
+        "Page, Route & Shared-Element Layout Transitions",
+        "Core Principles",
+        "Spatial Continuity Without Friction",
+        "Preventing Morph Artifacts",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "motion-scroll-choreography",
+      "title": "Scroll-Driven Choreography & Narrative Pacing",
+      "path": "kb/03-motion-interaction/scroll-choreography.md",
+      "domain": "motion-interaction",
+      "layer": "motion",
+      "applies_to": [
+        "marketing",
+        "portfolio",
+        "ecommerce",
+        "experimental",
+        "webgl"
+      ],
+      "stack": [
+        "native",
+        "css",
+        "gsap",
+        "lenis"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 828,
+      "principles_tokens_est": 537,
+      "requires": [
+        "foundation-perf-a11y"
+      ],
+      "related": [
+        "motion-choreography",
+        "eng-stack-gsap-lenis",
+        "eng-modern-css-materials"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Coupling section reveals, sticky chapter sequences, parallax depth, or shader progress directly to vertical scroll.",
+        "skip_when": "Building an operational SaaS dashboard or isolated micro-interaction where scroll animations slow task flow.",
+        "core_thesis": "Great scroll choreography rewards user agency with continuous, proportional visual response—never hijacking wheel inertia or locking visitors inside slow animations.",
+        "key_tradeoffs": "Scroll-linked pinning and scrub timelines create cinematic storytelling on editorial sites, but easily break sticky offsets, keyboard jumping, and mobile touch ergonomics if overused.",
+        "stop_reading_if": "You already chose your scroll narrative structure and only need GSAP/Lenis or CSS `animation-timeline` syntax."
+      },
+      "headings": [
+        "Scroll-Driven Choreography & Narrative Pacing",
+        "Core Principles",
+        "Proportional Agency Over Scroll-Jacking",
+        "Pacing Sticky Narrative Chapters",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "archetype-ecommerce-showcase",
+      "title": "Tactile E-Commerce & Product Showcases",
+      "path": "kb/04-archetypes/ecommerce-showcase.md",
+      "domain": "archetypes",
+      "layer": "archetype",
+      "applies_to": [
+        "ecommerce"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 757,
+      "principles_tokens_est": 510,
+      "requires": [
+        "art-direction-axes-brief",
+        "foundation-color-materiality"
+      ],
+      "related": [
+        "foundation-hierarchy-composition",
+        "motion-easing-springs",
+        "ref-teenage-engineering-tactility"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Designing a flagship product drop, brand storefront, hardware/apparel showcase, or interactive configurator.",
+        "skip_when": "Building an internal admin console or dense B2B analytics workspace (`archetype-saas-dashboard`).",
+        "core_thesis": "Great commerce blends editorial desire with zero-friction selection—materiality and visual anatomy build conviction while pricing, variants, and bag feedback stay instantaneous.",
+        "key_tradeoffs": "Full-bleed atmospheric lookbooks create strong brand equity, but must never obscure size/color availability, `tabular-nums` pricing, or fast mobile add-to-bag ergonomics.",
+        "stop_reading_if": "You already have the storefront structure and only need spring feedback or CSS material recipes."
+      },
+      "headings": [
+        "Tactile E-Commerce & Product Showcases",
+        "Core Principles",
+        "Target Art-Direction Axis Ranges",
+        "Category Clichés to Refuse",
+        "Implementation Patterns",
+        "Product Staging, Variant & Bag Deltas",
         "Related"
       ]
     },
@@ -440,6 +623,47 @@
       ]
     },
     {
+      "id": "archetype-portfolio-studio",
+      "title": "Portfolios & Creative Studio Showcases",
+      "path": "kb/04-archetypes/portfolio-studio.md",
+      "domain": "archetypes",
+      "layer": "archetype",
+      "applies_to": [
+        "portfolio"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 765,
+      "principles_tokens_est": 501,
+      "requires": [
+        "art-direction-axes-brief",
+        "foundation-hierarchy-composition"
+      ],
+      "related": [
+        "art-direction-originality",
+        "motion-scroll-choreography",
+        "motion-page-layout-transitions"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Designing or reviewing a designer, developer, architect, or creative studio portfolio.",
+        "skip_when": "Building an operational dashboard, transactional store, or routine component (`archetype-saas-dashboard`).",
+        "core_thesis": "A portfolio's layout, typographic pacing, and motion continuity *are* the primary proof of taste—replace Dribbble card grids and agency fluff with curated staging and fluid project inspection.",
+        "key_tradeoffs": "High editorial expressiveness and generous whitespace create instant authority, but require ruthless pruning of case-study text so visitors scan work effortlessly.",
+        "stop_reading_if": "You already locked the 6 axes and only need transition or scroll mechanics."
+      },
+      "headings": [
+        "Portfolios & Creative Studio Showcases",
+        "Core Principles",
+        "Target Art-Direction Axis Ranges",
+        "Category Clichés to Refuse",
+        "Implementation Patterns",
+        "Layout, Navigation & Interaction Deltas",
+        "Related"
+      ]
+    },
+    {
       "id": "archetype-saas-dashboard",
       "title": "SaaS Applications & Operational Dashboards",
       "path": "kb/04-archetypes/saas-dashboard.md",
@@ -451,7 +675,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 842,
+      "tokens_est": 877,
       "principles_tokens_est": 538,
       "requires": [
         "art-direction-axes-brief",
@@ -482,6 +706,48 @@
       ]
     },
     {
+      "id": "archetype-webgl-immersive",
+      "title": "Immersive WebGL & Experimental Experiences",
+      "path": "kb/04-archetypes/webgl-immersive.md",
+      "domain": "archetypes",
+      "layer": "archetype",
+      "applies_to": [
+        "webgl",
+        "experimental"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 861,
+      "principles_tokens_est": 534,
+      "requires": [
+        "art-direction-axes-brief",
+        "foundation-perf-a11y"
+      ],
+      "related": [
+        "eng-native-webgl-shaders",
+        "motion-ambient-cursor",
+        "ref-active-theory-resn-webgl"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Building an interactive WebGL/Canvas storytelling experience, spatial product exhibition, or expressive experimental microsite.",
+        "skip_when": "Building routine SaaS dashboards, standard marketing pages, or forms where 3D adds overhead without narrative value.",
+        "core_thesis": "Expressive real-time graphics earn their keep only when locked to 60fps, anchored by razor-sharp HTML typography, and backed by instant progressive entry and reduced-motion fallbacks.",
+        "key_tradeoffs": "Full-bleed shaders and camera choreography create unforgettable immersion, but punish poor asset discipline, resize flicker, and low-contrast floating text immediately.",
+        "stop_reading_if": "You already locked your 3D art direction and need shader/R3F code patterns (`webgl-canvas-and-shaders` or `threejs-and-r3f`)."
+      },
+      "headings": [
+        "Immersive WebGL & Experimental Experiences",
+        "Core Principles",
+        "Target Art-Direction Axis Ranges",
+        "Category Clichés to Refuse",
+        "Implementation Patterns",
+        "Full-Bleed Canvas + HTML Overlay Architecture",
+        "Related"
+      ]
+    },
+    {
       "id": "eng-modern-css-materials",
       "title": "Modern Native CSS Motion & Material Recipes",
       "path": "kb/05-engineering/native/modern-css-motion-and-materials.md",
@@ -495,7 +761,7 @@
         "css"
       ],
       "budget_tier": "standard",
-      "tokens_est": 900,
+      "tokens_est": 1011,
       "principles_tokens_est": 315,
       "requires": [
         "foundation-color-materiality",
@@ -519,7 +785,7 @@
         "Core Principles",
         "Implementation Patterns",
         "1. Subtle Monochrome Film Grain Overlay (Zero Image Assets)",
-        "2. Atmospheric Horizon Wash (OKLCH)",
+        "2. Atmospheric Horizon Wash (Parameterized OKLCH)",
         "3. Specular Frosted Glass Panel",
         "4. Progressive CSS Scroll Reveal (With Reduced-Motion Guard)",
         "Tradeoffs & Boundaries",
@@ -577,6 +843,303 @@
       ]
     },
     {
+      "id": "eng-native-webgl-shaders",
+      "title": "Native WebGL, Canvas 2D & Procedural Shaders",
+      "path": "kb/05-engineering/native/webgl-canvas-and-shaders.md",
+      "domain": "engineering",
+      "layer": "engineering",
+      "applies_to": [
+        "webgl",
+        "experimental",
+        "marketing",
+        "portfolio"
+      ],
+      "stack": [
+        "native",
+        "webgl",
+        "canvas",
+        "glsl"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 985,
+      "principles_tokens_est": 416,
+      "requires": [
+        "foundation-perf-a11y"
+      ],
+      "related": [
+        "archetype-webgl-immersive",
+        "motion-ambient-cursor",
+        "eng-stack-three-r3f"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Rendering procedural fluid gradients, topographic waves, grain fields, or full-bleed atmospheric canvases without pulling in Three.js.",
+        "skip_when": "Building standard DOM/CSS UI or full 3D mesh scenes requiring PBR lighting and OrbitControls (`threejs-and-r3f`).",
+        "core_thesis": "A full-screen quad fragment shader or disciplined Canvas 2D loop delivers rich organic materiality in under 3KB of zero-dependency JS at a locked 60fps.",
+        "key_tradeoffs": "Raw WebGL avoids library bundle weight and shader compilation overhead, but leaves matrix math, multi-mesh culling, and post-processing pipelines to you.",
+        "stop_reading_if": "You only need performance caps (`dpr <= 2`, pause rules) and already know WebGL/Canvas setup."
+      },
+      "headings": [
+        "Native WebGL, Canvas 2D & Procedural Shaders",
+        "Core Principles",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "eng-stack-gsap-lenis",
+      "title": "GSAP, ScrollTrigger & Lenis Integration",
+      "path": "kb/05-engineering/stack/gsap-and-lenis.md",
+      "domain": "engineering",
+      "layer": "engineering",
+      "applies_to": [
+        "marketing",
+        "portfolio",
+        "ecommerce",
+        "experimental",
+        "webgl"
+      ],
+      "stack": [
+        "gsap",
+        "lenis"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 752,
+      "principles_tokens_est": 442,
+      "requires": [
+        "motion-scroll-choreography"
+      ],
+      "related": [
+        "eng-native-vs-library",
+        "ref-locomotive-scroll"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Building complex multi-stage pinned timelines, SVG path scrubs, or editorial smooth-scroll narratives powered by GSAP and/or Lenis.",
+        "skip_when": "Building dashboards, forms, or simple reveals where native CSS `animation-timeline` suffices (`native-vs-library-matrix`).",
+        "core_thesis": "Always scope GSAP animations with `gsap.matchMedia()` for responsive + reduced-motion teardown, synchronize Lenis on GSAP's ticker, and ban inertial scroll hijacking from utility workspaces.",
+        "key_tradeoffs": "GSAP + Lenis deliver unmatched editorial timeline control and silky scroll feel, but add bundle weight and break nested scroll containers if configured carelessly.",
+        "stop_reading_if": "You already have ScrollTrigger + Lenis ticker sync wired cleanly."
+      },
+      "headings": [
+        "GSAP, ScrollTrigger & Lenis Integration",
+        "Core Principles",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "eng-stack-motion",
+      "title": "Motion (Framer Motion) Idioms for React",
+      "path": "kb/05-engineering/stack/motion-react.md",
+      "domain": "engineering",
+      "layer": "engineering",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [
+        "motion",
+        "react"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 790,
+      "principles_tokens_est": 424,
+      "requires": [
+        "motion-easing-springs",
+        "foundation-perf-a11y"
+      ],
+      "related": [
+        "motion-page-layout-transitions",
+        "eng-stack-react-next-astro"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Implementing spring-driven layout morphs, shared `layoutId` active pills, `AnimatePresence` exits, or scroll-linked `MotionValue` transforms in React.",
+        "skip_when": "Working in vanilla HTML/JS, Astro without React islands, or simple CSS hover states (`native-vs-library-matrix`).",
+        "core_thesis": "`motion/react` shines at spring physics and cross-component `layoutId` continuity—keep heavy timelines off React state using `MotionValue` and wrap apps in `<MotionConfig reducedMotion=\"user\">`.",
+        "key_tradeoffs": "Importing the full `motion` component costs ~30KB+ unless paired with `LazyMotion`, so reserve it where layout springs or exit unmounts actually earn it.",
+        "stop_reading_if": "You already know `layoutId`, `AnimatePresence`, and `LazyMotion` patterns."
+      },
+      "headings": [
+        "Motion (Framer Motion) Idioms for React",
+        "Core Principles",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "eng-stack-react-next-astro",
+      "title": "React, Next.js & Astro Frontend Architecture",
+      "path": "kb/05-engineering/stack/react-nextjs-astro.md",
+      "domain": "engineering",
+      "layer": "engineering",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [
+        "react",
+        "nextjs",
+        "astro"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 742,
+      "principles_tokens_est": 490,
+      "requires": [
+        "eng-native-vs-library"
+      ],
+      "related": [
+        "eng-stack-motion",
+        "eng-stack-tailwind",
+        "motion-page-layout-transitions"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Building a site or web app in React, Next.js, or Astro and deciding server vs. client boundaries, routing transitions, and animation state safety.",
+        "skip_when": "Authoring pure HTML/CSS/JS deliverables or tuning isolated visual styling.",
+        "core_thesis": "Ship HTML and CSS by default, hydrate only interactive islands, and never drive scroll or pointer animations through React `useState` re-renders.",
+        "key_tradeoffs": "Server-first rendering and Astro islands slash JS bundles and LCP, while React client trees excel at stateful dashboards and shared-element transitions when kept strictly decoupled from 60fps loops.",
+        "stop_reading_if": "You already structured your server/client split and only need `motion/react` or `R3F` patterns."
+      },
+      "headings": [
+        "React, Next.js & Astro Frontend Architecture",
+        "Core Principles",
+        "Match Framework to Content Cadence",
+        "Zero-Re-Render 60fps Rule in React",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "eng-stack-tailwind",
+      "title": "Tailwind CSS Craft, OKLCH Tokens & Anti-Default Discipline",
+      "path": "kb/05-engineering/stack/tailwind-craft-tokens.md",
+      "domain": "engineering",
+      "layer": "engineering",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [
+        "tailwind",
+        "css"
+      ],
+      "budget_tier": "micro",
+      "tokens_est": 711,
+      "principles_tokens_est": 403,
+      "requires": [],
+      "related": [
+        "foundation-color-materiality",
+        "eng-stack-react-next-astro",
+        "foundation-typography",
+        "anti-pattern-ai-slop"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Styling a Tailwind CSS project so it looks bespoke and human-crafted rather than default Tailwind slate/indigo template output.",
+        "skip_when": "Writing vanilla CSS without Tailwind or tuning 3D shaders.",
+        "core_thesis": "Default Tailwind utility habits (`bg-slate-900 rounded-xl shadow-lg p-6`) produce instant Gen-1 AI slop—override palette, easing, and type tokens upfront in `@theme` and replace stacked cards with hairlines.",
+        "key_tradeoffs": "Defining project-specific CSS tokens takes 3 minutes upfront, but eliminates repetitive class soup and keeps every surface cohesive.",
+        "stop_reading_if": "You already configured custom `@theme` tokens and only need layout or motion rules."
+      },
+      "headings": [
+        "Tailwind CSS Craft, OKLCH Tokens & Anti-Default Discipline",
+        "Core Principles",
+        "Break Default Tailwind Reflexes",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "eng-stack-three-r3f",
+      "title": "Three.js & React Three Fiber (R3F) Craft Patterns",
+      "path": "kb/05-engineering/stack/threejs-and-r3f.md",
+      "domain": "engineering",
+      "layer": "engineering",
+      "applies_to": [
+        "webgl",
+        "experimental",
+        "portfolio",
+        "ecommerce"
+      ],
+      "stack": [
+        "threejs",
+        "r3f"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 775,
+      "principles_tokens_est": 477,
+      "requires": [
+        "foundation-perf-a11y",
+        "eng-native-webgl-shaders"
+      ],
+      "related": [
+        "archetype-webgl-immersive",
+        "ref-active-theory-resn-webgl"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Building interactive 3D scenes, spatial product showcases, or shader-driven worlds with Three.js or React Three Fiber.",
+        "skip_when": "A 2D canvas, CSS 3D transform, or lightweight single-quad shader suffices (`webgl-canvas-and-shaders`).",
+        "core_thesis": "Great R3F apps mount one full-bleed `dpr={[1, 2]}` canvas under floating HTML overlays, interpolate cameras smoothly with immediate user-drag cancellation, and strictly budget GPU passes for 60fps.",
+        "key_tradeoffs": "R3F integrates declarative React UI with Three.js cleanly, but triggers costly re-renders or memory leaks if per-frame mutations touch React state or skip disposal.",
+        "stop_reading_if": "You already have your `<Canvas>` architecture, smooth camera flight, and `frameloop` budget set."
+      },
+      "headings": [
+        "Three.js & React Three Fiber (R3F) Craft Patterns",
+        "Core Principles",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "anti-pattern-clean-ai",
+      "title": "Gen-3 Clean-AI Slop & Template Homogenization",
+      "path": "kb/06-anti-patterns/clean-ai-template-trap.md",
+      "domain": "anti-patterns",
+      "layer": "anti-pattern",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "micro",
+      "tokens_est": 881,
+      "principles_tokens_est": 637,
+      "requires": [],
+      "related": [
+        "anti-pattern-ai-slop",
+        "anti-pattern-copy-clutter",
+        "art-direction-originality",
+        "foundation-hierarchy-composition"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Reviewing or building any website to catch Gen-3 AI tells: synthetic punctuation, cliché font pairings, crude SVG schematics, floating pill navs, and generic 4-band demo templates.",
+        "skip_when": "Auditing only Gen-1/Gen-2 visual bloat (`gen1-gen2-ai-slop`) or isolated headline verbosity (`copy-and-label-clutter`).",
+        "core_thesis": "Clean AI slop hides behind predictable punctuation tics, stock luxury font mixes, alternating preset-chart sections, and simplistic schematics instead of genuine visual invention.",
+        "key_tradeoffs": "Dropping stock widgets and safe font bundles forces real composition, scroll choreography, or product-native interaction, but removes every giveaway of AI authorship.",
+        "stop_reading_if": "You already eliminated all Gen-3 Clean-AI tells below."
+      },
+      "headings": [
+        "Gen-3 Clean-AI Slop & Template Homogenization",
+        "Core Principles",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
       "id": "anti-pattern-copy-clutter",
       "title": "Copy Bloat, Redundant Eyebrows & Fake Telemetry Clutter",
       "path": "kb/06-anti-patterns/copy-and-label-clutter.md",
@@ -587,8 +1150,8 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 728,
-      "principles_tokens_est": 558,
+      "tokens_est": 813,
+      "principles_tokens_est": 643,
       "requires": [],
       "related": [
         "anti-pattern-ai-slop",
@@ -655,6 +1218,49 @@
       ]
     },
     {
+      "id": "ref-active-theory-resn-webgl",
+      "title": "Active Theory & Resn — Expressive WebGL Storytelling & 60fps Craft",
+      "path": "kb/07-references/active-theory-resn-webgl-storytelling.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "webgl",
+        "experimental",
+        "portfolio"
+      ],
+      "stack": [
+        "threejs",
+        "webgl"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 898,
+      "principles_tokens_est": 666,
+      "requires": [],
+      "related": [
+        "archetype-webgl-immersive",
+        "eng-native-webgl-shaders",
+        "eng-stack-three-r3f"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Studying how top interactive studios stage continuous WebGL worlds, reactive shader transitions, and spatial audio/visual storytelling without losing usability.",
+        "skip_when": "Building commercial SaaS, dashboards, or standard editorial sites where 3D scenes add unnecessary cost.",
+        "core_thesis": "Expressive WebGL storytelling works when the 3D scene *is* the navigation and emotional arc—backed by razor-sharp HTML overlays, progressive scene entry, and disciplined GPU budgets.",
+        "key_tradeoffs": "Custom shaders, camera flights, and reactive fields produce award-caliber memorability, yet demand ruthless pixel-ratio caps and clean fallbacks to avoid 12fps laptop stutters or inaccessible dead ends.",
+        "stop_reading_if": "You already applied `webgl-immersive` and `threejs-and-r3f` constraints."
+      },
+      "headings": [
+        "Active Theory & Resn — Expressive WebGL Storytelling & 60fps Craft",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
       "id": "ref-frame-breaking-editorial",
       "title": "Frame-Breaking Composition & Editorial Systems Cluster",
       "path": "kb/07-references/frame-breaking-editorial-composition.md",
@@ -688,6 +1294,166 @@
       },
       "headings": [
         "Frame-Breaking Composition & Editorial Systems Cluster",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
+      "id": "ref-linear-restraint",
+      "title": "Linear — Restrained Product Flagship & Workspace Precision",
+      "path": "kb/07-references/linear-product-restraint.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "marketing",
+        "saas",
+        "dashboard"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 858,
+      "principles_tokens_est": 630,
+      "requires": [],
+      "related": [
+        "foundation-color-materiality",
+        "foundation-hierarchy-composition",
+        "archetype-saas-dashboard"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Studying how dark-surface precision, crisp monochrome hierarchy, and quiet interactive UI previews create flagship software authority.",
+        "skip_when": "Executing routine builds where promoted guidance in `archetype-saas-dashboard` and `color-surfaces-materiality` already suffices.",
+        "core_thesis": "Restraint reads as high engineering craft when every hairline divider, specular surface edge, and keyboard-first UI state feels razor-sharp and completely free of marketing noise.",
+        "key_tradeoffs": "Ultra-quiet monochrome obsidian surfaces look timeless for developer tools, but collapse into generic \"dark SaaS template\" territory when imitated lazily without optical spacing and interactive depth.",
+        "stop_reading_if": "You already applied the surface and workspace rules in `saas-dashboard`."
+      },
+      "headings": [
+        "Linear — Restrained Product Flagship & Workspace Precision",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
+      "id": "ref-locomotive-scroll",
+      "title": "Locomotive — Editorial Scroll Pacing & Typographic Confidence",
+      "path": "kb/07-references/locomotive-editorial-scroll.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "portfolio",
+        "marketing"
+      ],
+      "stack": [
+        "gsap",
+        "lenis"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 846,
+      "principles_tokens_est": 632,
+      "requires": [],
+      "related": [
+        "motion-scroll-choreography",
+        "eng-stack-gsap-lenis",
+        "archetype-portfolio-studio"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Studying how editorial studios combine monumental typography, asymmetric whitespace, and smooth inertial scroll choreography into cohesive visual narratives.",
+        "skip_when": "Building SaaS workspaces or standard sites where `scroll-choreography` and `portfolio-studio` already suffice.",
+        "core_thesis": "Smooth scroll choreography only elevates a site when paired with strong editorial layout rhythm and restrained parallax—without architectural composition, smooth scroll feels hollow.",
+        "key_tradeoffs": "Inertial scroll damping and multi-speed media parallax deliver signature studio polish, but must never trap keyboard users, break sticky headers, or stutter on mobile.",
+        "stop_reading_if": "You already applied `scroll-choreography` and `gsap-and-lenis` patterns."
+      },
+      "headings": [
+        "Locomotive — Editorial Scroll Pacing & Typographic Confidence",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
+      "id": "ref-obys-typographic-grid-craft",
+      "title": "Obys — Neo-Swiss Typographic Tension & Grid Discipline",
+      "path": "kb/07-references/obys-typographic-grid-craft.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "portfolio",
+        "experimental"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 843,
+      "principles_tokens_est": 627,
+      "requires": [],
+      "related": [
+        "foundation-typography",
+        "foundation-spacing-grids",
+        "archetype-portfolio-studio"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Studying how bold scale jumps, cropped display letterforms, and visible architectural grid rules make typography itself the centerpiece of an experience.",
+        "skip_when": "Building utilitarian apps or routine marketing pages where `typography-systems` already covers your needs.",
+        "core_thesis": "When typography is treated as architecture—bridging extreme scale contrast, intentional negative space, and crisp grid rules—you need far fewer decorative graphics or cards.",
+        "key_tradeoffs": "Neo-Swiss display drama creates instant editorial authority, but collapses into unreadable clutter if applied without strict grid alignment and calm body-text hierarchy.",
+        "stop_reading_if": "You already applied `typography-systems` and `spacing-grids-whitespace`."
+      },
+      "headings": [
+        "Obys — Neo-Swiss Typographic Tension & Grid Discipline",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
+      "id": "ref-stripe-interactive-proof",
+      "title": "Stripe — Interactive Product Proof & Editorial Lightness",
+      "path": "kb/07-references/stripe-interactive-proof.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "marketing",
+        "saas"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 866,
+      "principles_tokens_est": 661,
+      "requires": [],
+      "related": [
+        "art-direction-originality",
+        "motion-choreography",
+        "archetype-marketing-product"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Studying how complex technical or financial infrastructure is explained visually through interactive UI stages, crisp typography, and kinetic color discipline.",
+        "skip_when": "Building routine landing pages where `marketing-product-landing` and `originality-and-visual-storytelling` already suffice.",
+        "core_thesis": "Complex B2B products feel effortless when interactive code-to-UI previews, connected network diagrams, and clean typographic hierarchy replace walls of explanatory prose.",
+        "key_tradeoffs": "Multi-layer interactive diagrams and angled atmospheric gradients communicate scale immediately, but degrade into sluggish bloat if canvas/SVG animations aren't tightly budgeted.",
+        "stop_reading_if": "You already applied visual-first demonstration rules from `originality-and-visual-storytelling`."
+      },
+      "headings": [
+        "Stripe — Interactive Product Proof & Editorial Lightness",
         "Core Principles",
         "Art-Direction Profile (6 Axes)",
         "Why the Composition Works",
@@ -732,6 +1498,46 @@
         "Art-Direction Profile (6 Axes)",
         "Why the Composition Works",
         "Motion & Tactile Behavior",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
+      "id": "ref-teenage-engineering-tactility",
+      "title": "Teenage Engineering — Industrial Hardware Tactility & Functional Clarity",
+      "path": "kb/07-references/teenage-engineering-hardware-tactility.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "ecommerce",
+        "marketing",
+        "dashboard"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 888,
+      "principles_tokens_est": 671,
+      "requires": [],
+      "related": [
+        "foundation-color-materiality",
+        "archetype-ecommerce-showcase",
+        "archetype-saas-dashboard"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Studying how Dieter-Rams-inspired matte neutral surfaces, crisp geometric type, and playful signal-orange/primary accents create tactile hardware-grade web experiences.",
+        "skip_when": "Building routine sites where `color-surfaces-materiality` and `ecommerce-showcase` already cover your needs.",
+        "core_thesis": "Hardware-inspired digital craft treats every button, dial, spec table, and product frame like a precision physical instrument—tactile, honest, unornamented, and unmistakably purposeful.",
+        "key_tradeoffs": "Industrial minimalism and tight technical grids radiate immediate authenticity for tools and hardware, but require exact optical alignment because there are no soft gradients or blur tricks to hide sloppy spacing.",
+        "stop_reading_if": "You already applied matte tonal separation and `tabular-nums` spec discipline."
+      },
+      "headings": [
+        "Teenage Engineering — Industrial Hardware Tactility & Functional Clarity",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
         "Transferable Principles",
         "Implementation Patterns",
         "Promotion Tracker"
@@ -789,7 +1595,7 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 641,
+      "tokens_est": 658,
       "principles_tokens_est": 463,
       "requires": [],
       "related": [
@@ -860,7 +1666,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 772,
+      "tokens_est": 807,
       "principles_tokens_est": 580,
       "requires": [
         "workflow-design-process"
@@ -881,6 +1687,40 @@
         "The 5-Axis Critique Audit",
         "Implementation Patterns",
         "Browser Verification Gate (Mandatory Before Handoff)",
+        "Related"
+      ]
+    },
+    {
+      "id": "workflow-maintenance-ops",
+      "title": "Steady-State Maintenance, Trend Decay & Native Refresh Ops",
+      "path": "workflows/maintenance-ops.md",
+      "domain": "workflows",
+      "layer": "workflow",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "micro",
+      "tokens_est": 621,
+      "principles_tokens_est": 527,
+      "requires": [],
+      "related": [
+        "workflow-contributing",
+        "workflow-reference-analysis"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-16",
+      "summary": {
+        "use_when": "Running periodic KB health audits, retiring stale JS workarounds in favor of Baseline native APIs, or promoting emerging AI-slop patterns.",
+        "skip_when": "Building a website or application (`workflow-design-process`).",
+        "core_thesis": "Without deliberate anti-entropy maintenance, design knowledge accumulates dead references, stale library habits, and yesterday's clichés.",
+        "key_tradeoffs": "Spending 15 minutes per quarter on automated audits and targeted deprecation keeps O(1) retrieval sharp indefinitely.",
+        "stop_reading_if": "You already know the `npm run audit` and `eval/run-batch.mjs` gates."
+      },
+      "headings": [
+        "Steady-State Maintenance, Trend Decay & Native Refresh Ops",
+        "Core Principles",
+        "Implementation Patterns",
         "Related"
       ]
     },

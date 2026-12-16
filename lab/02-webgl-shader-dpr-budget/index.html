@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 02 — WebGL2 FBM Shader DPR & Octave Budget</title>
+  <style>
+    :root {
+      --bg: #0c1016;
+      --ink: #eef2f7;
+      --muted: #b0b8c5;
+      --border: rgba(255, 255, 255, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background:
+        radial-gradient(100% 70% at 50% 100%, rgba(190, 96, 48, 0.35), transparent 65%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+    .overlay {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+    .panel {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 22px;
+      border-radius: 12px;
+      background: rgba(12, 16, 22, 0.82);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.08; }
+    p { font-size: 14px; color: var(--muted); max-width: 56ch; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    label { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+    select, button {
+      background: #171e29;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .stats { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <main class="overlay">
+    <section class="panel">
+      <h1>Lab 02 — WebGL2 DPR &amp; Octave Budget</h1>
+      <p>Measures frame pacing and GPU cost across devicePixelRatio caps (1.0–2.0) and FBM octave counts with graceful static fallback.</p>
+      <div class="controls">
+        <label for="dpr-select">Max DPR
+          <select id="dpr-select">
+            <option value="1">1.0</option>
+            <option value="1.5">1.5</option>
+            <option value="2" selected>2.0</option>
+          </select>
+        </label>
+        <label for="oct-select">FBM Octaves
+          <select id="oct-select">
+            <option value="2">2 (low)</option>
+            <option value="4" selected>4 (balanced)</option>
+            <option value="6">6 (heavy)</option>
+          </select>
+        </label>
+        <button id="grain-btn" type="button" aria-pressed="true">Grain: On</button>
+      </div>
+      <div class="stats" id="stats">Initializing WebGL2...</div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('gl');
+    const statsEl = document.getElementById('stats');
+    const dprSel = document.getElementById('dpr-select');
+    const octSel = document.getElementById('oct-select');
+    const grainBtn = document.getElementById('grain-btn');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let maxDpr = 2.0;
+    let octaves = 4;
+    let grain = 1;
+    let gl = null;
+
+    try {
+      gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    } catch {
+      gl = null;
+    }
+
+    if (!gl) {
+      statsEl.textContent = 'WebGL2 unavailable — CSS atmospheric gradient fallback active.';
+    } else {
+      const vsSrc = `#version 300 es
+        in vec2 aPos;
+        void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+      const fsSrc = `#version 300 es
+        precision highp float;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform float uOct;
+        uniform float uGrain;
+        out vec4 fragColor;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 6; i++) {
+            if (float(i) >= uOct) break;
+            v += a * noise(p);
+            p *= 2.03;
+            a *= 0.5;
+          }
+          return v;
+        }
+        void main() {
+          vec2 uv = gl_FragCoord.xy / uRes;
+          float f = fbm(uv * 3.2 + vec2(uTime * 0.06, -uTime * 0.04));
+          float contour = smoothstep(0.42, 0.58, f);
+          vec3 col = mix(vec3(0.05, 0.07, 0.10), vec3(0.68, 0.34, 0.17), contour * 0.65);
+          col += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.03 * uGrain;
+          fragColor = vec4(col, 1.0);
+        }`;
+
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
+      };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      const uRes = gl.getUniformLocation(prog, 'uRes');
+      const uTime = gl.getUniformLocation(prog, 'uTime');
+      const uOct = gl.getUniformLocation(prog, 'uOct');
+      const uGrain = gl.getUniformLocation(prog, 'uGrain');
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+        canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+        canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+
+      let rafId = 0;
+      let frames = 0;
+      let lastReport = performance.now();
+
+      function render(now) {
+        if (document.hidden) return;
+        resize();
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform1f(uTime, reduced ? 0.0 : now * 0.001);
+        gl.uniform1f(uOct, octaves);
+        gl.uniform1f(uGrain, grain);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        frames += 1;
+        if (now - lastReport >= 500) {
+          const fps = ((frames * 1000) / (now - lastReport)).toFixed(1);
+          statsEl.textContent = `WebGL2 active | ${canvas.width}x${canvas.height} | octaves=${octaves} | ${fps} FPS`;
+          frames = 0;
+          lastReport = now;
+        }
+        if (!reduced) rafId = requestAnimationFrame(render);
+        else statsEl.textContent = `WebGL2 static frame (reduced-motion) | ${canvas.width}x${canvas.height}`;
+      }
+
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        cancelAnimationFrame(rafId);
+        statsEl.textContent = 'WebGL context lost — CSS fallback active.';
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelAnimationFrame(rafId);
+        else if (!reduced) rafId = requestAnimationFrame(render);
+      });
+      dprSel.addEventListener('change', () => { maxDpr = Number(dprSel.value); if (reduced) render(0); });
+      octSel.addEventListener('change', () => { octaves = Number(octSel.value); if (reduced) render(0); });
+      grainBtn.addEventListener('click', () => {
+        grain = grain ? 0 : 1;
+        grainBtn.textContent = `Grain: ${grain ? 'On' : 'Off'}`;
+        grainBtn.setAttribute('aria-pressed', String(Boolean(grain)));
+        if (reduced) render(0);
+      });
+
+      window.addEventListener('resize', () => { if (reduced) render(0); });
+      rafId = requestAnimationFrame(render);
+    }
+  </script>
+</body>
+</html>

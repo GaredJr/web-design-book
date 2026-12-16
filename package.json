@@ -13,6 +13,9 @@
     "route": "node tools/kb-cli.mjs route",
     "mcp": "node tools/kb-mcp.mjs",
     "setup": "node tools/setup.mjs",
-    "test": "node tools/test.mjs"
+    "audit": "node tools/kb-cli.mjs audit",
+    "test": "node tools/test.mjs",
+    "eval:measure": "node eval/measure.mjs",
+    "eval:batch": "node eval/run-batch.mjs"
   }
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {
+  auditCorpus,
   buildIndexes,
   getDocById,
   routeTask,
@@ -37,7 +38,8 @@ Commands:
   build-index                             Regenerate router/catalog.json and router/INDEX.md
   route [--task <t>] [--archetype <a>] [--stack <s1,s2>] [--budget micro|standard|deep] [--json]
   read <id...> [--mode summary|principles|full]
-  search <query> [--domain <d>] [--layer <l>] [--json]`);
+  search <query> [--domain <d>] [--layer <l>] [--json]
+  audit [--stale-days <n>] [--json]        Audit corpus health, staleness, and reference promotions`);
 }
 
 function main() {
@@ -125,6 +127,20 @@ function main() {
       for (const r of results) {
         console.log(`  - ${r.id} (${r.domain}/${r.budget_tier}, ~${r.tokens_est} tok): ${r.title}`);
       }
+    }
+    process.exit(0);
+  }
+
+  if (command === 'audit') {
+    const staleDays = typeof flags['stale-days'] === 'string' ? Number.parseInt(flags['stale-days'], 10) : 180;
+    const report = auditCorpus({ staleDays: Number.isFinite(staleDays) ? staleDays : 180 });
+    if (flags.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(`Corpus Audit (${report.doc_count} docs, stale > ${report.stale_days_threshold}d):`);
+      console.log(`  Tokens: min ${report.tokens.min} | median ${report.tokens.median} | max ${report.tokens.max}`);
+      console.log(`  Status: validated=${report.by_status.validated}, draft=${report.by_status.draft}, deprecated=${report.by_status.deprecated}`);
+      console.log(`  Stale docs: ${report.stale_docs.length} | Unpromoted references: ${report.unpromoted_references.length}`);
     }
     process.exit(0);
   }

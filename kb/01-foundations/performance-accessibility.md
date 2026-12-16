@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 973
+tokens_est: 1229
 requires: []
 related: [motion-choreography, eng-native-vs-library, workflow-design-review]
 status: validated
@@ -30,8 +30,9 @@ last_verified: 2026-12-16
 - **WebGL & Canvas Budgets:** Cap device pixel ratio (`Math.min(window.devicePixelRatio, 2)`), pause off-screen `requestAnimationFrame` loops via `IntersectionObserver`, and provide a lightweight static or CSS gradient fallback if WebGL context creation fails or hardware acceleration is unavailable.
 
 ### Inclusive Accessibility as Craft
-- **Contrast Over Rich Media:** Hero photography, atmospheric gradients, and frosted glass frequently drop text contrast below WCAG AA (`4.5:1` normal text, `3:1` large display). Always validate rendered contrast and add subtle directional scrims where text crosses bright highlights.
-- **Keyboard & Focus Architecture:** Every custom toggle, interactive card, dock item, and drawer must be reachable via `Tab`, operable with `Enter`/`Space`/`Esc`, and display a crisp `:focus-visible` indicator tuned to the palette.
+- **Contrast on Muted Labels & Rich Media:** Muted captions, footer links, and placeholders fail WCAG AA (`4.5:1` normal text, `3:1` large display) far more often than primary headlines—especially mid-slate grays on dark obsidian (`#0b0e14`) or pale grays on warm paper (`#f6f5f1`). Never drop secondary UI copy below `>= 4.5:1`, and validate rendered contrast over gradients and frosted glass.
+- **Keyboard, Focus & Hidden Drawers:** Every custom toggle, tab, dock item, and drawer must be reachable via `Tab`, operable with `Enter`/`Space`/`Esc`, and display a crisp `:focus-visible` indicator. When mobile drawers or popovers are closed, set `inert` (or `hidden` / `visibility: hidden`) alongside `aria-hidden="true"` so closed controls never receive focus (`aria-hidden-focus`).
+- **Accessible Progress, ARIA Roles & SVG Hygiene:** Give every `role="progressbar"` or custom status meter an explicit `aria-label`. Never assign `role="tablist"` unless direct children carry `role="tab"`, never wrap `<button>` children inside `role="list"` without `role="listitem"` (`aria-required-children`), and never nest interactive controls or place clickable `<g role="button">` groups over HTML buttons inside SVGs (`nested-interactive`)—keep inline diagrams `aria-hidden="true"` and wire interaction through separate native `<button>` controls. Never override visible button text with an unrelated `aria-label` (`label-content-name-mismatch`), and never write `<svg height="auto">` in HTML attributes (use numeric `viewBox` + CSS `height: auto`).
 - **Reduced Motion Without Dead Screens:** Never solve `prefers-reduced-motion: reduce` by leaving elements invisible at `opacity: 0`. Replace parallax, scroll-scrubbing, and spring overshoots with instant visibility or gentle `150ms` opacity crossfades.
 
 ## Implementation Patterns

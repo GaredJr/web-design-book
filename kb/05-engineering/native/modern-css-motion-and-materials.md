@@ -6,7 +6,7 @@ layer: engineering
 applies_to: [all]
 stack: [native, css]
 budget_tier: standard
-tokens_est: 900
+tokens_est: 1011
 requires: [foundation-color-materiality, foundation-perf-a11y]
 related: [eng-native-vs-library, motion-easing-springs]
 status: validated
@@ -46,13 +46,14 @@ Eliminates flat digital gradients and 8-bit color banding using an inline SVG `f
 }
 ```
 
-### 2. Atmospheric Horizon Wash (OKLCH)
-Grounds dark or warm surfaces without centered neon AI blobs:
+### 2. Atmospheric Horizon Wash (Parameterized OKLCH)
+Grounds dark or light surfaces without centered neon AI blobs—calibrate hues and temperatures to each brief rather than reusing one signature amber/navy pairing:
 ```css
+/* Define --wash-color, --surface-top, and --surface-bottom per brief */
 .horizon-backdrop {
   background:
-    radial-gradient(120% 75% at 50% 105%, oklch(0.68 0.16 42 / 0.35), transparent 65%),
-    linear-gradient(180deg, oklch(0.14 0.01 250) 0%, oklch(0.11 0.01 250) 100%);
+    radial-gradient(120% 75% at 50% 105%, var(--wash-color, oklch(0.62 0.14 230 / 0.28)), transparent 65%),
+    linear-gradient(180deg, var(--surface-top, oklch(0.14 0.01 250)) 0%, var(--surface-bottom, oklch(0.10 0.01 250)) 100%);
 }
 ```
 
@@ -90,6 +91,7 @@ Pairs blur + saturation with a directional top-edge highlight so glass catches l
 
 - **When to simplify:** Remove `mix-blend-mode: overlay` and `backdrop-filter` on scrolling data tables where overdraw hurts frame pacing on integrated GPUs.
 - **Browser Fallback:** Always ensure `.scroll-reveal` defaults to `opacity: 1` outside the `@supports (animation-timeline: view())` block so unsupported browsers never leave content invisible.
+- **Optional Starter Primitives:** For aesthetic-neutral `@layer craft-base` CSS tokens and `.craft-grain` / `prefers-reduced-motion` helpers, see `primitives/craft-base.css` at the repo root.
 
 ## Related
 

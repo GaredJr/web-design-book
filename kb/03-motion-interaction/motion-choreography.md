@@ -6,7 +6,7 @@ layer: motion
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 952
+tokens_est: 1013
 requires: [foundation-perf-a11y]
 related: [motion-easing-springs, motion-micro-details, eng-modern-css-materials]
 status: validated
@@ -42,7 +42,7 @@ last_verified: 2026-12-16
 ## Implementation Patterns
 
 - **Stagger Budget:** Cap sibling list staggers at `35–60ms` per item and clamp total stagger delay at `<= 320ms` (`Math.min(index * 45, 320)ms`) so the 10th card never arrives 2 seconds late.
-- **Scroll Trigger Threshold:** Trigger reveal animations early (`rootMargin: '0px 0px -10% 0px'` or `amount: 0.15`) and fire `once: true` for content reveals so scrolling up/down doesn't repeatedly flicker text away.
+- **Scroll Trigger Discipline (Never Trap Sections at `opacity: 0`):** Never initialize major below-the-fold sections at `opacity: 0` waiting on JavaScript `IntersectionObserver`—jump-links, fast scrolling, and full-page screenshot audits will render blank lower bands. Prefer `transform`-only subtle lift (`translateY(14px) -> 0` or `opacity: 0.92 -> 1`), or native `@supports (animation-timeline: view())` where un-scrolled/unsupported states stay `opacity: 1`.
 - **Kinetic Metric Updates:** When transitioning numeric claims (e.g., `293 MB -> 34 MB`), pair a crisp strikethrough or crossfade with `tabular-nums` count interpolation (`350–450ms`).
 
 ## Tradeoffs & Boundaries

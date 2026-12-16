@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseCloud AI — Real-Time Edge Latency & Routing</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #070812;
+      color: #e2e8f0;
+      line-height: 1.25;
+      overflow-x: hidden;
+    }
+    .glow-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(650px 380px at 50% 12%, rgba(139, 92, 246, 0.35), transparent 70%),
+        radial-gradient(500px 320px at 20% 75%, rgba(56, 189, 248, 0.2), transparent 70%);
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      margin-bottom: 38px;
+    }
+    .brand { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .nav-links { display: flex; gap: 18px; font-size: 13px; color: #94a3b8; }
+    .nav-cta {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(139, 92, 246, 0.6);
+      background: rgba(139, 92, 246, 0.2);
+      color: #f8fafc;
+      font-size: 12px;
+      text-decoration: none;
+    }
+    .hero {
+      text-align: center;
+      padding: 20px 16px 28px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.45);
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      background: rgba(139, 92, 246, 0.14);
+      font-size: 11px;
+      color: #c4b5fd;
+      margin-bottom: 14px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      animation: pulse 1.3s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: 0.4; }
+    }
+    h1 {
+      font-size: 40px;
+      line-height: 1.08;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #fff, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 18px;
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.32;
+    }
+    .cta-row {
+      display: inline-flex;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .btn-primary {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .preview-box {
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(2, 6, 23, 0.75);
+      text-align: left;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .metric-card {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(30, 41, 59, 0.4);
+    }
+    .metric-card span { font-size: 11px; color: #64748b; display: block; margin-bottom: 4px; }
+    .metric-card strong { font-size: 20px; color: #f8fafc; }
+    .section-head {
+      text-align: center;
+      margin: 28px 0 16px;
+    }
+    .section-head small { color: #8b5cf6; letter-spacing: 0.12em; font-size: 11px; }
+    .section-head h2 { font-size: 26px; margin-top: 4px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .card {
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.65);
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.08);
+    }
+    .icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .card h3 { font-size: 16px; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: #94a3b8; line-height: 1.3; }
+    @media (max-width: 760px) {
+      .grid-3, .metrics { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-bg"></div>
+  <div class="wrap">
+    <nav>
+      <div class="brand">⚡ PulseCloud AI</div>
+      <div class="nav-links">
+        <span>01. Platform</span>
+        <span>02. Telemetry</span>
+        <span>03. Pricing</span>
+      </div>
+      <a class="nav-cta" href="#start">Get Started</a>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow"><span class="pulse-dot"></span> AI-Powered Edge Latency &amp; Routing Monitor</div>
+      <h1>Monitor Edge API Latency in Real Time with AI Routing</h1>
+      <p>
+        PulseCloud AI uses next-generation machine learning telemetry to monitor edge API latency in real time,
+        automatically routing requests across global points of presence for optimal speed, reliability, and uptime.
+      </p>
+      <div class="cta-row">
+        <button class="btn-primary">Start Free Trial</button>
+        <button class="btn-secondary">Read Documentation</button>
+      </div>
+
+      <div class="preview-box">
+        <div style="font-size:12px; color:#94a3b8; display:flex; justify-content:space-between; border-bottom:1px solid rgba(148,163,184,0.2); padding-bottom:8px;">
+          <span>LIVE SYSTEM TELEMETRY // NODE-US-EAST-04</span>
+          <span>99.98% MATCH</span>
+        </div>
+        <div class="metrics">
+          <div class="metric-card"><span>GLOBAL P95</span><strong>18.4 ms</strong></div>
+          <div class="metric-card"><span>ACTIVE POPS</span><strong>42</strong></div>
+          <div class="metric-card"><span>ERROR RATE</span><strong>0.02%</strong></div>
+          <div class="metric-card"><span>ROUTED REQ/S</span><strong>148,290</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <small>01 // CORE CAPABILITIES</small>
+      <h2>Everything You Need for Edge Speed</h2>
+    </div>
+
+    <section class="grid-3">
+      <article class="card">
+        <div class="icon-circle">✦</div>
+        <h3>01. Predictive Routing</h3>
+        <p>Our intelligent algorithms leverage advanced AI to seamlessly optimize every packet across regional edge networks with unmatched precision.</p>
+      </article>
+      <article class="card">
+        <div class="icon-circle">⚡</div>
+        <h3>02. Instant Failover</h3>
+        <p>Automatically detect degraded upstream regions and seamlessly reroute customer traffic in milliseconds before users notice errors.</p>
+      </article>
+      <article class="card">
+        <div class="icon-circle">◎</div>
+        <h3>03. Unified Observability</h3>
+        <p>Unlock actionable insights with real-time dashboards, granular regional breakdowns, and next-generation anomaly alerts.</p>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

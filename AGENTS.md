@@ -33,6 +33,6 @@ Follow [workflows/design-process.md](./workflows/design-process.md) for every bu
 
 ## 3. Non-Negotiables
 
-- **No aesthetic lock-in:** Calibrate the 6 axes to the project brief; never force expressive shaders into dense dashboards or sparse SaaS grids into editorial showcases.
+- **No aesthetic lock-in or house templates:** Calibrate the 6 axes to the project brief; never force expressive shaders into dense dashboards, never copy KB snippet palettes/ratios verbatim across projects, and never let global dashboard font/color defaults override expressive brand or editorial sites.
 - **Performance parity:** 60fps responsiveness and usability outweigh visual complexity.
 - **Specialized workflows:** For visual teardowns use [workflows/reference-analysis.md](./workflows/reference-analysis.md); for KB edits use [workflows/contributing.md](./workflows/contributing.md).

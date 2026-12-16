@@ -6,9 +6,9 @@ layer: art-direction
 applies_to: [marketing, portfolio, ecommerce, experimental, webgl]
 stack: []
 budget_tier: standard
-tokens_est: 916
+tokens_est: 882
 requires: [art-direction-axes-brief]
-related: [foundation-hierarchy-composition, anti-pattern-copy-clutter, ref-frame-breaking-editorial]
+related: [foundation-hierarchy-composition, anti-pattern-copy-clutter, anti-pattern-clean-ai, ref-frame-breaking-editorial]
 status: validated
 last_verified: 2026-12-16
 ---
@@ -25,19 +25,17 @@ last_verified: 2026-12-16
 ## Core Principles
 
 ### Show Visually Before Explaining With Text
-- **UI as Proof, Not Decoration:** Instead of writing three paragraphs explaining how a forecasting engine or audio synthesizer works, stage an interactive or live-animated preview where hovering, scrubbing, or toggling demonstrates the mechanic immediately.
-- **Edit Ruthlessly:** If a visual composition communicates the idea cleanly, cut the explanatory subtitle. Every remaining sentence must earn its pixel footprint.
+- **UI as Proof, Not Decoration:** Stage live previews where hovering, scrubbing, or toggling demonstrates mechanics directly instead of writing explanatory paragraphs.
+- **Visual Centerpiece Medium Gate:** Commit upfront to bespoke studio photography/imagery, lit WebGL/Canvas dynamics, or monumental Swiss typography—never fake hardware with `<rect>`/`<circle>` wireframe SVGs or empty gray boxes.
+- **Single-Mention Fact Rule:** State each numeric spec **once** in its authoritative location rather than repeating metrics across sections.
 
 ### Physical & Conceptual Metaphors Over Generic Styling
-Rather than asking *"what dark-mode Tailwind palette should I pick?"*, ground the site in a domain-authentic physical or perceptual metaphor:
-- **Architectural / Cartographic:** Structural hairlines, leader-line callouts, coordinate registers, and matte paper/ink contrast.
-- **Optical / Atmospheric:** Frosted inspection lenses, directional sunset/horizon light washes, subtle analog film grain, and specular glass rims.
-- **Diegetic Viewport:** Framing the page as looking through a calm train window, an archival folder drawer, or a tactile hardware console.
-- **Sculptural Terrain:** Smooth organic meshes or fluid light fields integrated directly behind crisp typography.
+Ground the site in a domain-authentic physical frame instead of default card styling: architectural hairlines & callouts, directional light washes with fine film grain, diegetic viewports, or sculptural fluid surfaces.
 
-### Preventing Cross-Project Sameness
-- Never reuse the exact same hero layout, palette, and card rhythm across two unrelated briefs. Vary **silhouette**, **surface temperature** (warm paper vs. cool anodized stone vs. deep obsidian), and **typographic voice** on every project.
-- Treat any effect you have seen on dozens of AI showcases (centered glow blobs, pulsing status dots, bento boxes with gradient borders) as visually exhausted unless radically reimagined with clear purpose.
+### Escaping Sameness & Generic AI-Demo Skeletons
+- **Refuse the 4-Band AI-Demo Template:** Skip the default stack of `dark hero -> preset tabs + flat waveform canvas -> 50/50 photo accordion -> spec ledger`. Build poster-scale typographic stages, sticky multi-frame scroll narratives, or edge-to-edge Swiss grids instead.
+- **Product-Native Direct Manipulation:** Derive controls directly from the physical object (e.g., turning a stepped aluminum dial or visualizing live acoustics across the product's perforated speaker grille).
+- Vary silhouette, surface temperature, and typographic voice on every brief; treat centered glow blobs, pulsing dots, and gradient bento cards as exhausted.
 
 ## Implementation Patterns
 

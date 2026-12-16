@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "briefs": [
+    {
+      "id": "01-editorial-studio",
+      "slug": "editorial-studio",
+      "title": "Atelier Kinetik — Editorial Studio Portfolio",
+      "archetype": "portfolio",
+      "budget_tier": "deep",
+      "brief_path": "eval/briefs/01-editorial-studio.md",
+      "fixture_path": null,
+      "target_checks": ["0_console_errors", "0_mobile_overflow", "reduced_motion_visible", "fps_smooth"]
+    },
+    {
+      "id": "02-product-flagship",
+      "slug": "product-flagship",
+      "title": "Helios Grid — B2B Product Flagship",
+      "archetype": "marketing",
+      "budget_tier": "deep",
+      "brief_path": "eval/briefs/02-product-flagship.md",
+      "fixture_path": null,
+      "target_checks": ["0_console_errors", "0_mobile_overflow", "axe_clean", "reduced_motion_visible", "fps_smooth"]
+    },
+    {
+      "id": "03-ops-dashboard",
+      "slug": "ops-dashboard",
+      "title": "Meridian Ops — Operational SaaS Dashboard",
+      "archetype": "dashboard",
+      "budget_tier": "deep",
+      "brief_path": "eval/briefs/03-ops-dashboard.md",
+      "fixture_path": null,
+      "target_checks": ["0_console_errors", "0_mobile_overflow", "axe_clean", "reduced_motion_visible", "tabular_nums"]
+    },
+    {
+      "id": "04-tactile-ecommerce",
+      "slug": "tactile-ecommerce",
+      "title": "Kold Lab — Tactile Outerwear Showcase",
+      "archetype": "ecommerce",
+      "budget_tier": "deep",
+      "brief_path": "eval/briefs/04-tactile-ecommerce.md",
+      "fixture_path": null,
+      "target_checks": ["0_console_errors", "0_mobile_overflow", "axe_clean", "reduced_motion_visible"]
+    },
+    {
+      "id": "05-webgl-story",
+      "slug": "webgl-story",
+      "title": "Drift Field — Interactive WebGL Storytelling",
+      "archetype": "webgl",
+      "budget_tier": "deep",
+      "brief_path": "eval/briefs/05-webgl-story.md",
+      "fixture_path": null,
+      "target_checks": ["0_console_errors", "0_mobile_overflow", "fps_smooth", "reduced_motion_visible"]
+    },
+    {
+      "id": "06-surgical-polish",
+      "slug": "surgical-polish",
+      "title": "PulseCloud — Tier 0 Surgical Unslop Polish",
+      "archetype": "marketing",
+      "budget_tier": "micro",
+      "brief_path": "eval/briefs/06-surgical-polish.md",
+      "fixture_path": "eval/fixtures/06-slop-starter/index.html",
+      "target_checks": ["0_console_errors", "0_mobile_overflow", "axe_clean", "reduced_motion_visible"]
+    }
+  ]
+}

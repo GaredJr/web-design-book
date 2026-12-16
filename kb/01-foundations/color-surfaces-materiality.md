@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1074
+tokens_est: 1091
 requires: []
 related: [eng-modern-css-materials, anti-pattern-ai-slop, ref-tactile-glass-hardware]
 status: validated
@@ -25,7 +25,7 @@ last_verified: 2026-12-16
 ## Core Principles
 
 ### Perceptual Restraint (OKLCH Over Arbitrary Hex)
-- **Disciplined Palette Budget:** Anchor 85–90% of the canvas in a cohesive neutral register—warm off-white paper (`#f5f4f0`), cool anodized stone (`#d8dad9`), or deep obsidian (`#0b0c0e`)—paired with one intentional primary accent and semantic status hues reserved strictly for real data states.
+- **Disciplined Palette Budget:** Anchor 85–90% of the canvas in a cohesive neutral register—warm off-white paper, cool anodized stone, deep obsidian, or crisp drafting vellum (choose temperatures uniquely per brief rather than repeating one default ground)—paired with one intentional primary accent and semantic status hues reserved strictly for real data states.
 - **Perceptual Uniformity:** Author palettes in `oklch(L C H)` so hover shifts, muted borders, and dark/light surface steps preserve identical perceived brightness and never turn muddy in midtones.
 
 ### Atmospheric Gradients & Grain Over Flat Digital Glows

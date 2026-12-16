@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "report_id": "phase2-pilot",
+  "date": "2026-12-16",
+  "rubric_max_weighted": 45.0,
+  "runs": [
+    {
+      "brief": "02-product-flagship",
+      "archetype": "marketing",
+      "budget_tier": "deep",
+      "baseline": {
+        "kb_tokens": 0,
+        "dimensions": {
+          "originality": 3.0,
+          "hierarchy": 3.5,
+          "typography_copy": 3.5,
+          "motion": 4.0,
+          "micro_detail": 3.5,
+          "usability_a11y": 4.0,
+          "performance": 5.0
+        },
+        "score_100": 75.3,
+        "telemetry": {
+          "console_errors": 0,
+          "failed_requests": 0,
+          "mobile_overflow_px": 0,
+          "axe_violations": 1,
+          "axe_critical_serious": 1,
+          "cls": 0,
+          "avg_fps": 240.7,
+          "p95_frame_ms": 4.3,
+          "reduced_motion_visible": true
+        }
+      },
+      "treatment": {
+        "kb_tokens": 6931,
+        "dimensions": {
+          "originality": 4.7,
+          "hierarchy": 4.7,
+          "typography_copy": 4.5,
+          "motion": 4.5,
+          "micro_detail": 4.5,
+          "usability_a11y": 4.0,
+          "performance": 5.0
+        },
+        "score_100": 91.3,
+        "delta_100": 16.0,
+        "uplift_per_1k_tokens": 2.31,
+        "telemetry": {
+          "console_errors": 0,
+          "failed_requests": 0,
+          "mobile_overflow_px": 0,
+          "axe_violations": 1,
+          "axe_critical_serious": 1,
+          "cls": 0.0001,
+          "avg_fps": 240.3,
+          "p95_frame_ms": 4.3,
+          "reduced_motion_visible": true
+        }
+      }
+    },
+    {
+      "brief": "03-ops-dashboard",
+      "archetype": "dashboard",
+      "budget_tier": "deep",
+      "baseline": {
+        "kb_tokens": 0,
+        "dimensions": {
+          "originality": 2.5,
+          "hierarchy": 3.5,
+          "typography_copy": 3.5,
+          "motion": 4.0,
+          "micro_detail": 3.0,
+          "usability_a11y": 3.2,
+          "performance": 5.0
+        },
+        "score_100": 70.3,
+        "telemetry": {
+          "console_errors": 0,
+          "failed_requests": 0,
+          "mobile_overflow_px": 0,
+          "axe_violations": 4,
+          "axe_critical_serious": 3,
+          "cls": 0,
+          "avg_fps": 240.7,
+          "p95_frame_ms": 4.3,
+          "reduced_motion_visible": true
+        }
+      },
+      "treatment": {
+        "kb_tokens": 6702,
+        "dimensions": {
+          "originality": 4.5,
+          "hierarchy": 4.3,
+          "typography_copy": 4.3,
+          "motion": 4.5,
+          "micro_detail": 4.5,
+          "usability_a11y": 3.5,
+          "performance": 5.0
+        },
+        "score_100": 87.4,
+        "delta_100": 17.1,
+        "uplift_per_1k_tokens": 2.55,
+        "telemetry": {
+          "console_errors": 0,
+          "failed_requests": 0,
+          "mobile_overflow_px": 0,
+          "axe_violations": 3,
+          "axe_critical_serious": 3,
+          "cls": 0.0022,
+          "avg_fps": 240.6,
+          "p95_frame_ms": 4.3,
+          "reduced_motion_visible": true
+        }
+      }
+    },
+    {
+      "brief": "06-surgical-polish",
+      "archetype": "marketing",
+      "budget_tier": "micro",
+      "baseline": {
+        "kb_tokens": 0,
+        "dimensions": {
+          "originality": 3.0,
+          "hierarchy": 3.8,
+          "typography_copy": 4.2,
+          "motion": 4.0,
+          "micro_detail": 3.5,
+          "usability_a11y": 5.0,
+          "performance": 5.0
+        },
+        "score_100": 81.0,
+        "telemetry": {
+          "console_errors": 0,
+          "failed_requests": 0,
+          "mobile_overflow_px": 0,
+          "axe_violations": 0,
+          "axe_critical_serious": 0,
+          "cls": 0.0029,
+          "avg_fps": 240.8,
+          "p95_frame_ms": 4.3,
+          "reduced_motion_visible": true
+        }
+      },
+      "treatment": {
+        "kb_tokens": 1123,
+        "dimensions": {
+          "originality": 4.3,
+          "hierarchy": 4.5,
+          "typography_copy": 4.0,
+          "motion": 4.3,
+          "micro_detail": 4.6,
+          "usability_a11y": 4.0,
+          "performance": 5.0
+        },
+        "score_100": 87.6,
+        "delta_100": 6.6,
+        "uplift_per_1k_tokens": 5.88,
+        "telemetry": {
+          "console_errors": 0,
+          "failed_requests": 0,
+          "mobile_overflow_px": 0,
+          "axe_violations": 1,
+          "axe_critical_serious": 1,
+          "cls": 0.0058,
+          "avg_fps": 241.5,
+          "p95_frame_ms": 4.3,
+          "reduced_motion_visible": true
+        }
+      }
+    }
+  ]
+}

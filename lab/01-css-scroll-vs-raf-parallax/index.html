@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 01 — Native CSS Scroll-Driven vs. rAF Parallax</title>
+  <style>
+    :root {
+      --paper: #f6f4ef;
+      --ink: #14171c;
+      --muted: #525965;
+      --rule: rgba(20, 23, 28, 0.14);
+      --accent: #b84a1e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: clip;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule);
+    }
+    h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+    .badge {
+      padding: 4px 10px;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--rule);
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+    }
+    .band {
+      border-top: 1px solid var(--rule);
+      padding-top: 18px;
+    }
+    .band-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 12px;
+    }
+    .stage {
+      position: relative;
+      height: 260px;
+      overflow: hidden;
+      background: #1a1f28;
+      border-radius: 4px;
+    }
+    .layer {
+      position: absolute;
+      inset: -16% 0;
+      display: grid;
+      place-items: center;
+      color: #f6f4ef;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      will-change: transform;
+    }
+    .layer-a { background: linear-gradient(135deg, #1b2a4a, #2c436e); }
+    .layer-b { background: linear-gradient(135deg, #2b231d, #734025); }
+    .layer-c { background: linear-gradient(135deg, #1c2b26, #325448); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        body[data-mode="css"] .layer {
+          animation: css-parallax linear both;
+          animation-timeline: view();
+          animation-range: entry 0% exit 100%;
+        }
+      }
+    }
+
+    @keyframes css-parallax {
+      from { transform: translate3d(0, -10%, 0); }
+      to { transform: translate3d(0, 10%, 0); }
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Lab 01 — CSS Scroll-Driven vs. rAF Parallax (12 Bands)</h1>
+    <div class="controls">
+      <span class="badge" id="support-badge">Checking @supports...</span>
+      <button class="btn" id="mode-css" type="button" aria-pressed="true">CSS animation-timeline</button>
+      <button class="btn" id="mode-raf" type="button" aria-pressed="false">JS rAF Scrub</button>
+    </div>
+  </header>
+  <main>
+    <div class="grid" id="bands"></div>
+  </main>
+
+  <script>
+    const supportsTimeline = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline: view()');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('support-badge').textContent =
+      `animation-timeline: ${supportsTimeline ? 'supported' : 'fallback'} | reduced: ${reduced}`;
+
+    const classes = ['layer-a', 'layer-b', 'layer-c'];
+    const grid = document.getElementById('bands');
+    for (let i = 1; i <= 12; i += 1) {
+      const band = document.createElement('article');
+      band.className = 'band';
+      band.innerHTML = `
+        <div class="band-head"><span>Chapter ${String(i).padStart(2, '0')}</span><span>±10% parallax</span></div>
+        <div class="stage"><div class="layer ${classes[i % 3]}">Study ${String(i).padStart(2, '0')}</div></div>
+      `;
+      grid.appendChild(band);
+    }
+
+    const stages = Array.from(document.querySelectorAll('.stage')).map((el) => ({
+      stage: el,
+      layer: el.querySelector('.layer'),
+    }));
+
+    let mode = 'css';
+    let rafId = 0;
+
+    function applyMode(next) {
+      mode = next;
+      document.body.dataset.mode = next;
+      document.getElementById('mode-css').setAttribute('aria-pressed', String(next === 'css'));
+      document.getElementById('mode-raf').setAttribute('aria-pressed', String(next === 'raf'));
+      for (const item of stages) item.layer.style.transform = '';
+      if (mode === 'raf' && !reduced) {
+        updateRaf();
+      } else {
+        cancelAnimationFrame(rafId);
+      }
+    }
+
+    function updateRaf() {
+      const vh = window.innerHeight || 800;
+      for (const { stage, layer } of stages) {
+        const r = stage.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+        const pct = -10 + progress * 20;
+        layer.style.transform = `translate3d(0, ${pct.toFixed(2)}%, 0)`;
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      if (mode === 'raf' && !reduced) {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(updateRaf);
+      }
+    }, { passive: true });
+
+    document.getElementById('mode-css').addEventListener('click', () => applyMode('css'));
+    document.getElementById('mode-raf').addEventListener('click', () => applyMode('raf'));
+    document.body.dataset.mode = 'css';
+  </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 03 — View Transitions &amp; Frosted Glass Budget</title>
+  <style>
+    :root {
+      --bg: #12141a;
+      --ink: #f4f6fa;
+      --muted: #b4bcc9;
+      --border: rgba(255, 255, 255, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background:
+        radial-gradient(90% 60% at 50% 0%, rgba(56, 139, 253, 0.2), transparent 65%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 20px; letter-spacing: -0.02em; }
+    .controls { display: flex; gap: 10px; align-items: center; }
+    button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1b202b;
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 64px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #1d2636, #2e3b52);
+      border: 1px solid var(--border);
+      padding: 20px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .glass-pill {
+      align-self: flex-start;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(18, 20, 26, 0.72);
+      backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .detail {
+      border-radius: 16px;
+      padding: 32px;
+      background: linear-gradient(145deg, #1d2636, #2e3b52);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 16px;
+    }
+    .detail[hidden] { display: none; }
+    .detail p { color: var(--muted); max-width: 60ch; }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation-duration: 0.01ms !important;
+      }
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Lab 03 — View Transitions &amp; Specular Glass</h1>
+    <div class="controls">
+      <button id="toggle-count" type="button">Cards: 3 (restrained glass)</button>
+    </div>
+  </header>
+  <main>
+    <section id="gallery" class="grid"></section>
+    <section id="detail" class="detail" hidden>
+      <div class="glass-pill" id="detail-tag">Study</div>
+      <h2 id="detail-title">Title</h2>
+      <p id="detail-desc">Shared-element transition using document.startViewTransition() with view-transition-name continuity.</p>
+      <div><button id="back-btn" type="button">Back to gallery</button></div>
+    </section>
+  </main>
+
+  <script>
+    const items = [
+      { id: '01', title: 'Specular Horizon', tag: 'Optics · 01', desc: 'Single directional top rim highlight with >= 72% dark tint preserving 4.5:1 text contrast.' },
+      { id: '02', title: 'Anodized Rail', tag: 'Surface · 02', desc: 'Matte lightness shifts paired with hairline dividers instead of nested shadow boxes.' },
+      { id: '03', title: 'Acoustic Field', tag: 'Motion · 03', desc: 'Shared-element View Transition morphing cleanly without aspect-ratio distortion.' },
+      { id: '04', title: 'Thermal Mesh', tag: 'Stress · 04', desc: 'Extra blurred overlay layer for GPU overdraw testing.' },
+      { id: '05', title: 'Basalt Grid', tag: 'Stress · 05', desc: 'Extra blurred overlay layer for GPU overdraw testing.' },
+      { id: '06', title: 'Vapor Lens', tag: 'Stress · 06', desc: 'Extra blurred overlay layer for GPU overdraw testing.' },
+    ];
+
+    let showAll = false;
+    const gallery = document.getElementById('gallery');
+    const detail = document.getElementById('detail');
+
+    function renderGallery() {
+      const list = showAll ? items : items.slice(0, 3);
+      gallery.innerHTML = '';
+      for (const item of list) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card';
+        btn.style.viewTransitionName = `card-${item.id}`;
+        btn.innerHTML = `
+          <span class="glass-pill">${item.tag}</span>
+          <div>
+            <strong>${item.title}</strong>
+          </div>
+        `;
+        btn.addEventListener('click', () => openDetail(item));
+        gallery.appendChild(btn);
+      }
+    }
+
+    function swap(fn) {
+      if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(fn);
+      } else {
+        fn();
+      }
+    }
+
+    function openDetail(item) {
+      swap(() => {
+        gallery.hidden = true;
+        detail.hidden = false;
+        detail.style.viewTransitionName = `card-${item.id}`;
+        document.getElementById('detail-tag').textContent = item.tag;
+        document.getElementById('detail-title').textContent = item.title;
+        document.getElementById('detail-desc').textContent = item.desc;
+      });
+    }
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      swap(() => {
+        detail.hidden = true;
+        gallery.hidden = false;
+      });
+    });
+
+    document.getElementById('toggle-count').addEventListener('click', (e) => {
+      showAll = !showAll;
+      e.target.textContent = showAll ? 'Cards: 6 (stress test)' : 'Cards: 3 (restrained glass)';
+      renderGallery();
+    });
+
+    renderGallery();
+  </script>
+</body>
+</html>

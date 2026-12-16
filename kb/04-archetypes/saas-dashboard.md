@@ -6,7 +6,7 @@ layer: archetype
 applies_to: [saas, dashboard]
 stack: []
 budget_tier: standard
-tokens_est: 842
+tokens_est: 877
 requires: [art-direction-axes-brief, foundation-hierarchy-composition]
 related: [foundation-color-materiality, motion-easing-springs, anti-pattern-ai-slop]
 status: validated
@@ -44,7 +44,7 @@ last_verified: 2026-12-16
 ### Surface, Navigation & Data Hierarchy Deltas
 - **Matte Rail + Whisper Dividers:** Separate sidebar navigation, top utility bar, and workspace canvas with subtle tonal shifts (`2–4%` lightness step) and `1px` hairline dividers rather than heavy shadows. Reserve high-contrast dark or bright accent surfaces strictly for the single primary summary focus or active CTA.
 - **Underline Tabs & Progressive Disclosure:** Use clean underline tabs (with a crisp sliding indicator) for view switching, and tuck secondary filters/settings into `180ms` popovers with `Esc` and click-outside dismissal.
-- **Numeric Rigor:** Enforce `tabular-nums` across every KPI, percentage delta, table column, and timestamp; pair primary metrics with compact directional trends rather than bloated decorative gauges.
+- **Numeric & Title Rigor:** Keep workspace `<h1>` view titles crisply above body copy (`18px–22px` vs. `14px` body) rather than shrinking them to body size. Enforce `tabular-nums` across every KPI, percentage delta, table column, and timestamp; pair primary metrics with compact directional trends rather than bloated decorative gauges.
 - **Instant Readiness:** Skip scroll-reveal hides inside app workspaces; render views immediately and reserve motion strictly for tab transitions, drawer slides, and stateful updates.
 
 ## Related

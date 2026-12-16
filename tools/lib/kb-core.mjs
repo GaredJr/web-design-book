@@ -594,37 +594,59 @@ function inferArchetype(task, explicitArchetype) {
   return '';
 }
 
+const STOP_WORDS = new Set([
+  'and', 'the', 'for', 'with', 'from', 'that', 'this', 'into',
+  'page', 'site', 'build', 'make', 'create', 'design',
+]);
+
+function normalizeStackToken(tok) {
+  const clean = tok.trim().toLowerCase();
+  if (clean === 'next' || clean === 'next.js') return 'nextjs';
+  if (clean === 'three' || clean === 'three.js') return 'threejs';
+  if (clean === 'framer' || clean === 'framer-motion') return 'motion';
+  return clean;
+}
+
 export function routeTask({ task = '', archetype = '', stack = [], budget = 'standard' } = {}) {
   const normalizedBudget = BUDGET_CAPS[budget] ? budget : 'standard';
   const budgetCap = BUDGET_CAPS[normalizedBudget];
-  const maxDocs = normalizedBudget === 'micro' ? 2 : normalizedBudget === 'standard' ? 5 : 8;
+  const maxDocs = normalizedBudget === 'micro' ? 2 : normalizedBudget === 'standard' ? 5 : 10;
   const catalog = loadCatalog();
-  const stackList = Array.isArray(stack)
-    ? stack.map((s) => s.toLowerCase())
-    : String(stack || '')
-        .split(',')
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean);
+  const stackList = (Array.isArray(stack) ? stack : String(stack || '').split(','))
+    .map(normalizeStackToken)
+    .filter(Boolean);
 
   const effectiveArchetype = inferArchetype(task, archetype);
   const wantsReference = /\b(ref|reference|teardown|inspir|example|study)\b/i.test(task);
   const wantsContributing = /\b(contribut|author|add-doc|kb\b|markdown)\b/i.test(task);
   const wantsRefWorkflow = /\b(ref|reference|teardown|analy|pinterest|inspir)\b/i.test(task);
   const wantsReview = /\b(review|qa|audit|critique|unslop)\b/i.test(task);
+  const wantsCopyTrim = /\b(unslop|eyebrow|copy|clutter|polish)\b/i.test(task);
 
   const rawTokens = `${task} ${effectiveArchetype}`
     .toLowerCase()
-    .split(/[^a-z0-9-]+/)
-    .filter((t) => t.length >= 3);
+    .split(/[^a-z0-9.-]+/)
+    .filter((t) => t.length >= 3 && !STOP_WORDS.has(t));
   const taskTokens = Array.from(
     new Set(rawTokens.flatMap((t) => (t.endsWith('s') && t.length > 4 ? [t, t.slice(0, -1)] : [t])))
   );
+
+  const explicitStackSet = new Set([
+    ...stackList,
+    ...rawTokens.map(normalizeStackToken),
+  ]);
 
   const activeDocs = catalog.docs.filter((d) => {
     if (d.status === 'deprecated') return false;
     if (d.layer === 'reference' && !wantsReference) return false;
     if (d.id === 'workflow-contributing' && !wantsContributing) return false;
     if (d.id === 'workflow-reference-analysis' && !wantsRefWorkflow) return false;
+    if (d.path.startsWith('kb/05-engineering/stack/')) {
+      const specificStack = d.stack
+        .map((s) => s.toLowerCase())
+        .filter((s) => s !== 'css' && s !== 'native');
+      if (!specificStack.some((s) => explicitStackSet.has(s))) return false;
+    }
     if (d.layer === 'archetype') {
       const applies = d.applies_to.map((x) => x.toLowerCase());
       if (effectiveArchetype) {
@@ -651,10 +673,19 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
       score += 8;
     }
 
+    let stackHits = 0;
     for (const s of stackList) {
       if (docStack.includes(s)) {
-        score += 30;
+        stackHits += 1;
         reasons.push(`matches stack:${s}`);
+      }
+    }
+    if (stackHits > 0) {
+      const isStackGuide = doc.path.startsWith('kb/05-engineering/stack/');
+      if (doc.id === 'eng-native-vs-library') {
+        score += 12;
+      } else {
+        score += (isStackGuide ? 45 : 30) + Math.min(stackHits - 1, 2) * 10;
       }
     }
 
@@ -684,6 +715,10 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
         score += 15;
         reasons.push('core build loop');
       }
+      if (doc.id === 'anti-pattern-clean-ai' && !wantsContributing && !wantsRefWorkflow) {
+        score += 20;
+        reasons.push('anti-slop calibration');
+      }
       if (doc.id === 'workflow-design-review' && wantsReview) {
         score += 45;
         reasons.push('visual QA protocol');
@@ -697,8 +732,19 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
         score += 35;
         reasons.push('art-direction lock');
       }
+      if (
+        doc.id === 'art-direction-originality' &&
+        ['marketing', 'portfolio', 'ecommerce', 'experimental', 'webgl'].includes(effectiveArchetype)
+      ) {
+        score += 42;
+        reasons.push('originality & visual medium');
+      }
+      if (doc.id === 'anti-pattern-clean-ai' && !wantsContributing && !wantsRefWorkflow) {
+        score += 75;
+        reasons.push('anti-slop guardrail');
+      }
       if (doc.id === 'workflow-design-review') {
-        score += 35;
+        score += 60;
         reasons.push('visual QA protocol');
       }
     }
@@ -711,6 +757,10 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
       score += 55;
       reasons.push('authoring protocol');
     }
+    if (wantsCopyTrim && doc.id === 'anti-pattern-copy-clutter') {
+      score += 22;
+      reasons.push('copy & eyebrow discipline');
+    }
 
     return { doc, score, reasons };
   });
@@ -721,12 +771,23 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
   const selectedIds = new Set();
   let totalTokens = 0;
 
-  const getSliceInfo = (doc, remainingBudget) => {
+  const getSliceInfo = (doc, remainingBudget, isRequiredPrereq = false) => {
     const principlesCost =
       typeof doc.principles_tokens_est === 'number' && doc.principles_tokens_est > 0
         ? doc.principles_tokens_est
         : Math.min(doc.tokens_est, 450);
+    // Reserve room in deep routes so archetype, anti-slop, originality, design-review, and stack guides fit cleanly inside 7k
+    const sliceDeepSecondary =
+      normalizedBudget === 'deep' &&
+      (isRequiredPrereq ||
+        (selected.length >= 2 &&
+          (doc.layer === 'foundation' ||
+            doc.layer === 'anti-pattern' ||
+            doc.id === 'art-direction-originality' ||
+            doc.id === 'workflow-design-process' ||
+            doc.id === 'eng-native-vs-library')));
     const preferFull =
+      !sliceDeepSecondary &&
       doc.tokens_est <= remainingBudget &&
       (normalizedBudget !== 'micro' || doc.tokens_est <= 700);
     if (preferFull) {
@@ -735,17 +796,17 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
     return { mode: 'principles', estCost: Math.min(doc.tokens_est, principlesCost) };
   };
 
-  const tryAdd = (doc, reasonText) => {
+  const tryAdd = (doc, reasonText, isRequiredPrereq = false) => {
     if (!doc || selectedIds.has(doc.id) || selected.length >= maxDocs) return;
     for (const reqId of doc.requires || []) {
       const reqDoc = byId.get(reqId);
       if (reqDoc && !selectedIds.has(reqId)) {
-        tryAdd(reqDoc, `required by ${doc.id}`);
+        tryAdd(reqDoc, `required by ${doc.id}`, true);
       }
     }
     if (selected.length >= maxDocs) return;
     const remaining = budgetCap - totalTokens;
-    const { mode, estCost } = getSliceInfo(doc, remaining);
+    const { mode, estCost } = getSliceInfo(doc, remaining, isRequiredPrereq);
     if (totalTokens + estCost <= budgetCap || selected.length === 0) {
       selectedIds.add(doc.id);
       totalTokens += estCost;
@@ -839,20 +900,20 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
     brief: [
       'Define target audience, primary job-to-be-done, and single emotional register.',
       'Lock 1–10 scores on all 6 Art-Direction Axes (Expressiveness, Motion Temp, Density, Visual/Copy Ratio, Materiality, Layout Experimentation).',
-      'Name 2–3 category clichés to deliberately refuse.',
-      'Choose visual-first communication strategy before writing supporting copy.',
+      'Commit to an authentic visual centerpiece medium (bespoke imagery, shaded WebGL/Canvas, or monumental typography—never crude SVG product wireframes).',
+      'Name 2–3 category clichés to deliberately refuse, and choose visual-first communication before writing supporting copy.',
     ],
     build: [
-      'Co-design layout hierarchy and motion choreography as one unified system.',
+      'Co-design layout hierarchy, sticky scroll choreography, and product-native direct manipulation as one unified system; refuse generic 4-band AI-demo templates.',
       'Default to semantic HTML, modern CSS, and native Web APIs; justify any library dependencies.',
-      'Eliminate decorative eyebrows, fake section numbering, redundant subheadings, and card-soup.',
-      'Enforce optical alignment, consistent surface/border treatment, tabular-nums on metrics, and prefers-reduced-motion.',
+      'Eliminate middle dots, em dashes in UI copy/titles, decorative quotes, micro-telemetry clutter, fake section numbers, and overused font clichés.',
+      'Enforce the Single-Mention Fact Rule, optical alignment, consistent surface/border treatment, tabular-nums on metrics, and prefers-reduced-motion.',
     ],
     review: [
       'Render in a real browser across desktop (1440x900 / 1280x800) and mobile (390x844).',
       'Confirm 0 console errors, 0 failed network requests, and 0 horizontal overflow or clipping.',
-      'Scan adversarially for Gen-1 and Gen-2 AI slop (fluff text, meaningless pills, unmotivated particles, scroll-jacking).',
-      'Verify 60fps interaction/scroll smoothness, keyboard focus visibility, and WCAG contrast.',
+      'Scan adversarially for Gen-1/2/3 AI slop (middle dots, em dashes, quotes, AI font clichés, generic preset-chart boxes, pill navs on brand sites, duplicated specs, scroll-jacking).',
+      'Verify 60fps interaction/scroll smoothness, keyboard focus visibility, accessible ARIA roles, and WCAG contrast.',
       'Identify the 2 weakest visual or interaction decisions and fix them before handoff.',
     ],
   };
@@ -865,5 +926,62 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
     phase: normalized,
     archetype: archetype || 'general',
     items: checklists[normalized],
+  };
+}
+
+export function auditCorpus({ staleDays = 180 } = {}) {
+  const docs = scanCorpus();
+  const byDomain = {};
+  const byStatus = { draft: 0, validated: 0, deprecated: 0 };
+  const tokenCounts = [];
+  const staleDocs = [];
+  const unpromotedReferences = [];
+  const nowMs = Date.now();
+  const staleCutoffMs = staleDays * 24 * 60 * 60 * 1000;
+
+  for (const doc of docs) {
+    const domain = doc.meta.domain || 'unknown';
+    byDomain[domain] = (byDomain[domain] || 0) + 1;
+
+    const status = doc.meta.status || 'draft';
+    if (byStatus[status] !== undefined) byStatus[status] += 1;
+
+    const tok = typeof doc.meta.tokens_est === 'number' ? doc.meta.tokens_est : doc.computedTokens;
+    tokenCounts.push(tok);
+
+    const verifiedStr = String(doc.meta.last_verified || '');
+    const verifiedMs = Date.parse(verifiedStr);
+    if (Number.isNaN(verifiedMs) || nowMs - verifiedMs > staleCutoffMs) {
+      staleDocs.push({ id: doc.meta.id, path: doc.path, last_verified: verifiedStr || 'missing' });
+    }
+
+    if (doc.meta.layer === 'reference') {
+      const unchecked = (doc.body.match(/^\s*-\s*\[\s\]/gm) || []).length;
+      if (unchecked > 0) {
+        unpromotedReferences.push({ id: doc.meta.id, path: doc.path, unchecked_items: unchecked });
+      }
+    }
+  }
+
+  tokenCounts.sort((a, b) => a - b);
+  const mid = Math.floor(tokenCounts.length / 2);
+  const medianTokens = tokenCounts.length === 0
+    ? 0
+    : tokenCounts.length % 2 === 1
+      ? tokenCounts[mid]
+      : Math.round((tokenCounts[mid - 1] + tokenCounts[mid]) / 2);
+
+  return {
+    doc_count: docs.length,
+    stale_days_threshold: staleDays,
+    by_domain: byDomain,
+    by_status: byStatus,
+    tokens: {
+      min: tokenCounts[0] || 0,
+      median: medianTokens,
+      max: tokenCounts[tokenCounts.length - 1] || 0,
+    },
+    stale_docs: staleDocs,
+    unpromoted_references: unpromotedReferences,
   };
 }

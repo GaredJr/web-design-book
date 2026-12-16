@@ -6,7 +6,7 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: micro
-tokens_est: 641
+tokens_est: 658
 requires: []
 related: [workflow-reference-analysis]
 status: validated
@@ -46,5 +46,6 @@ last_verified: 2026-12-16
 
 ## Related
 
+- [Steady-State Maintenance & Trend Decay Ops](./maintenance-ops.md)
 - [Reference Dissection Protocol](./reference-analysis.md)
 - [Task Router](../router/task-router.md)

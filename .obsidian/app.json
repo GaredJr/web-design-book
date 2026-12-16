@@ -5,6 +5,7 @@
     "lab/",
     "eval/",
     "tools/",
+    "primitives/",
     ".local/",
     "node_modules/"
   ]

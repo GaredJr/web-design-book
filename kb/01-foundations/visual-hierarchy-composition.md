@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1086
+tokens_est: 1144
 requires: []
 related: [foundation-typography, foundation-spacing-grids, art-direction-originality]
 status: validated
@@ -32,9 +32,9 @@ last_verified: 2026-12-16
 ### Escaping the Horizontal Rectangle Stack
 Generic layouts stack uniform rectangular bands and card grids from top to bottom. Break structural monotony intentionally using one of four compositional idioms:
 1. **Diegetic Environmental Framing:** Frame the interface inside a recognizable spatial viewport (such as a window, hardware bezel, or optical viewfinder) that establishes mood before a single word of copy is read.
-2. **Subject-Over-Frame Bleed:** Let a hero subject, product cutout, or focal object break across a container's upper or side boundary—creating immediate Z-axis depth without heavy 3D overhead.
+2. **Subject-Over-Frame Bleed:** Let a genuine photographic cutout, 3D render, or architectural silhouette break across a container's upper or side boundary—creating immediate Z-axis depth without heavy 3D overhead. Never fake bleed by placing an empty offset gray rounded rectangle ("shadow-box plinth") behind a UI card.
 3. **Boundary-Crossing Headlines & Callouts:** Allow display type to bridge across an image edge or pair a floating product silhouette with clean architectural leader lines instead of boxed bullet lists.
-4. **Organic Vertical Transitions:** Replace rigid full-width horizontal dividers between sections with continuous vertical terrain, sculpted silhouettes, or masked arc apertures when telling a linear story.
+4. **Organic Vertical Transitions & Container Breaks:** Break the centered `max-width` column on at least one major chapter of a brand, portfolio, or product page using a true edge-to-edge full-bleed hero, interactive canvas stage, or full-spread editorial band rather than stacking uniform horizontal stripes.
 
 ### Optical Alignment Over Mathematical Stubbornness
 - Geometric centering often looks off-balance with heavy display type, curved glyphs, or play-triangle icons. Nudge icons optically (e.g., shifting a play triangle `+1–2px` right inside a circle) and align text baselines to visual edges rather than invisible padding boxes.

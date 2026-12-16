@@ -123,19 +123,23 @@ async function testMcpFromForeignDir() {
 }
 
 async function runTests() {
-  console.log('1. Testing build-index and validate...');
+  console.log('1. Testing build-index and validate (43 documents)...');
   runCli(['build-index']);
   const valOut = runCli(['validate']);
-  assert.ok(valOut.includes('Validated 23 documents.'), `Unexpected validate output:\n${valOut}`);
+  assert.ok(valOut.includes('Validated 43 documents.'), `Unexpected validate output:\n${valOut}`);
   assert.ok(valOut.includes('0 errors, 0 broken links.'), `Unexpected validate output:\n${valOut}`);
   assert.ok(!valOut.includes('Warnings ('), `Unexpected warnings:\n${valOut}`);
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'catalog.json')));
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'INDEX.md')));
 
   const catalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'catalog.json'), 'utf8'));
-  assert.equal(catalog.doc_count, 23);
+  assert.equal(catalog.doc_count, 43);
+  assert.ok(
+    !catalog.docs.some((d) => /^(lab|eval|primitives)\//.test(d.path)),
+    'Quarantined directories must never appear in catalog.json'
+  );
 
-  console.log('2. Testing Tier 0 (micro), Tier 1 (standard), and Tier 2 (deep) routing + archetype isolation...');
+  console.log('2. Testing Tier 0 (micro), Tier 1 (standard), and Tier 2 (deep) O(1) scaling + isolation...');
   const microRoute = JSON.parse(
     runCli(['route', '--task', 'fix button hover easing and remove pulsing dot', '--budget', 'micro', '--json'])
   );
@@ -160,25 +164,91 @@ async function runTests() {
   );
   assert.ok(standardRoute.total_tokens_est <= 3500, `Standard exceeded 3500 tok: ${standardRoute.total_tokens_est}`);
   assert.ok(
-    standardRoute.docs.some((d) => d.id === 'eng-modern-css-materials' || d.id === 'motion-choreography'),
-    'Expected native css or motion choreography doc'
+    standardRoute.docs.some((d) => d.id === 'eng-modern-css-materials' || d.id === 'motion-scroll-choreography'),
+    'Expected native css or scroll choreography doc'
   );
+  assert.ok(!standardRoute.docs.some((d) => d.path.includes('05-engineering/stack/')), 'Native route must exclude stack guides');
 
   const dashRoute = JSON.parse(
-    runCli(['route', '--task', 'build analytics dashboard', '--archetype', 'dashboard', '--budget', 'deep', '--json'])
+    runCli([
+      'route',
+      '--task',
+      'build operational fleet telemetry dashboard',
+      '--archetype',
+      'dashboard',
+      '--stack',
+      'native,css',
+      '--budget',
+      'deep',
+      '--json',
+    ])
   );
   assert.ok(dashRoute.total_tokens_est <= 7000, `Deep exceeded 7000 tok: ${dashRoute.total_tokens_est}`);
   assert.ok(dashRoute.docs.some((d) => d.id === 'archetype-saas-dashboard'));
+  assert.ok(dashRoute.docs.some((d) => d.id === 'anti-pattern-clean-ai'));
+  assert.ok(dashRoute.docs.some((d) => d.id === 'workflow-design-review'));
   assert.ok(!dashRoute.docs.some((d) => d.id === 'archetype-marketing-product'));
+  assert.ok(!dashRoute.docs.some((d) => d.id === 'eng-stack-gsap-lenis' || d.id === 'eng-stack-three-r3f'));
+  assert.ok(!dashRoute.docs.some((d) => d.layer === 'reference'));
 
   const mktRoute = JSON.parse(
     runCli(['route', '--task', 'build SaaS product landing page', '--archetype', 'marketing', '--budget', 'deep', '--json'])
   );
   assert.ok(mktRoute.total_tokens_est <= 7000, `Deep exceeded 7000 tok: ${mktRoute.total_tokens_est}`);
   assert.ok(mktRoute.docs.some((d) => d.id === 'archetype-marketing-product'));
+  assert.ok(mktRoute.docs.some((d) => d.id === 'anti-pattern-clean-ai'));
+  assert.ok(mktRoute.docs.some((d) => d.id === 'art-direction-originality'));
+  assert.ok(mktRoute.docs.some((d) => d.id === 'workflow-design-review'));
   assert.ok(!mktRoute.docs.some((d) => d.id === 'archetype-saas-dashboard'));
 
-  console.log('3. Testing CLI read slices and search...');
+  const portfolioRoute = JSON.parse(
+    runCli(['route', '--task', 'build creative studio portfolio', '--archetype', 'portfolio', '--budget', 'deep', '--json'])
+  );
+  assert.ok(portfolioRoute.total_tokens_est <= 7000);
+  assert.ok(portfolioRoute.docs.some((d) => d.id === 'archetype-portfolio-studio'));
+  assert.ok(portfolioRoute.docs.some((d) => d.id === 'anti-pattern-clean-ai'));
+  assert.ok(portfolioRoute.docs.some((d) => d.id === 'art-direction-originality'));
+  assert.ok(!portfolioRoute.docs.some((d) => d.id === 'archetype-saas-dashboard' || d.id === 'archetype-ecommerce-showcase'));
+
+  const ecomRoute = JSON.parse(
+    runCli(['route', '--task', 'build alpine outerwear store', '--archetype', 'ecommerce', '--budget', 'deep', '--json'])
+  );
+  assert.ok(ecomRoute.total_tokens_est <= 7000);
+  assert.ok(ecomRoute.docs.some((d) => d.id === 'archetype-ecommerce-showcase'));
+  assert.ok(ecomRoute.docs.some((d) => d.id === 'anti-pattern-clean-ai'));
+  assert.ok(ecomRoute.docs.some((d) => d.id === 'art-direction-originality'));
+  assert.ok(!ecomRoute.docs.some((d) => d.id === 'archetype-webgl-immersive'));
+
+  const webglRoute = JSON.parse(
+    runCli([
+      'route',
+      '--task',
+      'build interactive 3D exhibition',
+      '--archetype',
+      'webgl',
+      '--stack',
+      'r3f,threejs,tailwind',
+      '--budget',
+      'deep',
+      '--json',
+    ])
+  );
+  assert.ok(webglRoute.total_tokens_est <= 7000, `WebGL deep exceeded 7000 tok: ${webglRoute.total_tokens_est}`);
+  assert.ok(webglRoute.docs.some((d) => d.id === 'archetype-webgl-immersive'));
+  assert.ok(webglRoute.docs.some((d) => d.id === 'anti-pattern-clean-ai'));
+  assert.ok(webglRoute.docs.some((d) => d.id === 'eng-stack-three-r3f'));
+  assert.ok(webglRoute.docs.some((d) => d.id === 'eng-stack-tailwind'));
+
+  console.log('3. Testing explicit reference study routing...');
+  const refRoute = JSON.parse(
+    runCli(['route', '--task', 'study Linear and Teenage Engineering reference', '--budget', 'standard', '--json'])
+  );
+  assert.ok(
+    refRoute.docs.some((d) => d.id === 'ref-linear-restraint' || d.id === 'ref-teenage-engineering-tactility'),
+    'Expected reference teardown when explicitly requested'
+  );
+
+  console.log('4. Testing CLI read slices and search...');
   const summarySlice = runCli(['read', 'workflow-design-process', '--mode', 'summary']);
   assert.ok(summarySlice.includes('Decision Header'));
   assert.ok(!summarySlice.includes('## Implementation Patterns'));
@@ -190,10 +260,10 @@ async function runTests() {
   const searchJson = JSON.parse(runCli(['search', 'teardown', '--json']));
   assert.ok(searchJson.some((d) => d.id === 'workflow-reference-analysis'));
 
-  console.log('4. Testing cross-repo stdio MCP server from os.tmpdir()...');
+  console.log('5. Testing cross-repo stdio MCP server from os.tmpdir()...');
   await testMcpFromForeignDir();
 
-  console.log('5. Testing setup.mjs --dry-run...');
+  console.log('6. Testing setup.mjs --dry-run...');
   const setupOut = execFileSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'setup.mjs')], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
@@ -202,7 +272,21 @@ async function runTests() {
   assert.ok(setupOut.includes('Antigravity Global Skill'));
   assert.ok(setupOut.includes('Codex MCP Config'));
 
-  console.log('All Phase 0 + Phase 1 checks passed.');
+  console.log('7. Testing corpus audit & headless primitives line cap...');
+  const auditJson = JSON.parse(runCli(['audit', '--json']));
+  assert.equal(auditJson.doc_count, 43);
+  assert.equal(auditJson.unpromoted_references.length, 0);
+  assert.equal(auditJson.stale_docs.length, 0);
+
+  const cssPath = path.join(REPO_ROOT, 'primitives', 'craft-base.css');
+  const mjsPath = path.join(REPO_ROOT, 'primitives', 'motion-runtime.mjs');
+  assert.ok(fs.existsSync(cssPath) && fs.existsSync(mjsPath));
+  const totalLines =
+    fs.readFileSync(cssPath, 'utf8').trimEnd().split('\n').length +
+    fs.readFileSync(mjsPath, 'utf8').trimEnd().split('\n').length;
+  assert.ok(totalLines <= 250, `Headless primitives exceeded 250-line cap: ${totalLines}`);
+
+  console.log('All Phase 0 - Phase 5 checks passed.');
 }
 
 runTests().catch((err) => {

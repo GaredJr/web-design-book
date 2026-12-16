@@ -6,7 +6,7 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 772
+tokens_est: 807
 requires: [workflow-design-process]
 related: []
 status: validated
@@ -41,7 +41,7 @@ Never judge visual quality from source code alone. Render the running site in a 
 - [ ] **Runtime hygiene:** `0` console errors, `0` uncaught exceptions, `0` failed network/asset requests.
 - [ ] **Layout integrity:** Zero horizontal overflow, clipping, overlapping overlays, or broken responsive breakpoints across `1280×800`, `1440×900`, and `390×844`.
 - [ ] **Performance:** Smooth scrolling and transitions (~60fps; no noticeable layout thrash or sub-30fps WebGL stalls).
-- [ ] **Accessibility:** Visible keyboard focus indicators, logical tab order, and compliant text/surface contrast.
+- [ ] **Accessibility:** Visible keyboard focus indicators, logical tab order, `inert`/`hidden` on closed drawers (no `aria-hidden-focus`), accessible labels on custom progressbars/controls, and `>= 4.5:1` contrast even on muted captions and footer links.
 - [ ] **Mandatory Revision Rule:** Explicitly identify the **2 weakest design decisions** visible in the rendered screenshots and fix them before concluding.
 
 ## Related

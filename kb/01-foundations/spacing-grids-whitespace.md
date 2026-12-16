@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 957
+tokens_est: 987
 requires: []
 related: [foundation-hierarchy-composition, foundation-typography, anti-pattern-ai-slop]
 status: validated
@@ -26,7 +26,7 @@ last_verified: 2026-12-16
 
 ### Whitespace as Structure (Proximity Over Borders)
 - **Kill Unnecessary Hairlines:** Wrapping every section, metric, and card in `1px` borders boxes the page in and creates visual fatigue. Use deliberate spacing jumps (`2x–3x` more space *between* groups than *inside* them) to separate regions cleanly without drawing lines around everything.
-- **Active Asymmetry:** In editorial and portfolio layouts, an intentional empty grid column (`1fr 2fr` or `5fr 7fr`) creates visual tension and directs the eye toward the anchor. Avoid centering every single block down the middle of the viewport.
+- **Active Asymmetry:** In editorial and portfolio layouts, an intentional empty column or uneven track (`1fr 2fr`, `5fr 7fr`, `7fr 4fr`, `2fr 3fr`, or full-bleed edge-pinned splits—vary proportions per project instead of repeating one ratio) creates visual tension and directs the eye toward the anchor. Avoid centering every block inside one identical container width.
 - **Micro vs. Macro Cadence:** Use a disciplined micro scale (`4px`, `8px`, `12px`, `16px`, `24px`) for component internals, and generous fluid macro spacing (`clamp(4rem, 9vw, 9rem)`) between major narrative chapters.
 
 ### Escaping Uniform Grid Monotony

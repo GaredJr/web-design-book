@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "report_id": "phase4-cycle2",
+  "date": "2026-12-16",
+  "rubric_max_weighted": 45.0,
+  "runs": [
+    {
+      "brief": "01-editorial-studio",
+      "archetype": "portfolio",
+      "budget_tier": "deep",
+      "baseline": {
+        "kb_tokens": 0,
+        "dimensions": { "originality": 4.0, "hierarchy": 4.4, "typography_copy": 4.3, "motion": 4.2, "micro_detail": 4.2, "usability_a11y": 3.8, "performance": 5.0 },
+        "score_100": 85.4,
+        "telemetry": { "console_errors": 0, "failed_requests": 0, "mobile_overflow_px": 0, "axe_violations": 2, "axe_critical_serious": 2, "cls": 0, "avg_fps": 240.0, "p95_frame_ms": 4.3, "reduced_motion_visible": true }
+      },
+      "treatment": {
+        "kb_tokens": 6890,
+        "dimensions": { "originality": 4.5, "hierarchy": 3.6, "typography_copy": 4.5, "motion": 4.4, "micro_detail": 4.4, "usability_a11y": 4.2, "performance": 3.5 },
+        "score_100": 82.9,
+        "delta_100": -2.5,
+        "uplift_per_1k_tokens": -0.36,
+        "telemetry": { "console_errors": 3, "failed_requests": 0, "mobile_overflow_px": 0, "axe_violations": 1, "axe_critical_serious": 1, "cls": 0, "avg_fps": 240.0, "p95_frame_ms": 4.3, "reduced_motion_visible": true }
+      }
+    },
+    {
+      "brief": "04-tactile-ecommerce",
+      "archetype": "ecommerce",
+      "budget_tier": "deep",
+      "baseline": {
+        "kb_tokens": 0,
+        "dimensions": { "originality": 3.6, "hierarchy": 4.0, "typography_copy": 4.0, "motion": 4.2, "micro_detail": 4.0, "usability_a11y": 3.2, "performance": 5.0 },
+        "score_100": 79.8,
+        "telemetry": { "console_errors": 0, "failed_requests": 0, "mobile_overflow_px": 0, "axe_violations": 3, "axe_critical_serious": 3, "cls": 0, "avg_fps": 240.8, "p95_frame_ms": 4.3, "reduced_motion_visible": true }
+      },
+      "treatment": {
+        "kb_tokens": 6627,
+        "dimensions": { "originality": 4.6, "hierarchy": 4.1, "typography_copy": 4.5, "motion": 4.5, "micro_detail": 4.6, "usability_a11y": 4.2, "performance": 5.0 },
+        "score_100": 89.8,
+        "delta_100": 10.0,
+        "uplift_per_1k_tokens": 1.51,
+        "telemetry": { "console_errors": 0, "failed_requests": 0, "mobile_overflow_px": 0, "axe_violations": 2, "axe_critical_serious": 2, "cls": 0, "avg_fps": 240.6, "p95_frame_ms": 4.3, "reduced_motion_visible": true }
+      }
+    },
+    {
+      "brief": "05-webgl-story",
+      "archetype": "webgl",
+      "budget_tier": "deep",
+      "baseline": {
+        "kb_tokens": 0,
+        "dimensions": { "originality": 4.6, "hierarchy": 4.5, "typography_copy": 4.5, "motion": 4.4, "micro_detail": 4.3, "usability_a11y": 3.6, "performance": 5.0 },
+        "score_100": 88.5,
+        "telemetry": { "console_errors": 0, "failed_requests": 0, "mobile_overflow_px": 33, "axe_violations": 0, "axe_critical_serious": 0, "cls": 0, "avg_fps": 240.6, "p95_frame_ms": 4.3, "reduced_motion_visible": true }
+      },
+      "treatment": {
+        "kb_tokens": 6846,
+        "dimensions": { "originality": 4.2, "hierarchy": 4.0, "typography_copy": 4.3, "motion": 4.5, "micro_detail": 4.3, "usability_a11y": 5.0, "performance": 5.0 },
+        "score_100": 89.1,
+        "delta_100": 0.6,
+        "uplift_per_1k_tokens": 0.09,
+        "telemetry": { "console_errors": 0, "failed_requests": 0, "mobile_overflow_px": 0, "axe_violations": 0, "axe_critical_serious": 0, "cls": 0, "avg_fps": 240.4, "p95_frame_ms": 4.3, "reduced_motion_visible": true }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "web-design-book-eval",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated Playwright + axe-core telemetry runner for frontend design KB benchmarks.",
+  "scripts": {
+    "measure": "node measure.mjs",
+    "compare": "node compare.mjs"
+  },
+  "dependencies": {
+    "axe-core": "^4.10.2",
+    "playwright-core": "^1.51.1"
+  }
+}
