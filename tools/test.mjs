@@ -307,14 +307,47 @@ async function runTests() {
   console.log('5. Testing cross-repo stdio MCP server from os.tmpdir()...');
   await testMcpFromForeignDir();
 
-  console.log('6. Testing setup.mjs --dry-run...');
-  const setupOut = execFileSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'setup.mjs')], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  });
-  assert.ok(setupOut.includes('DRY-RUN'));
-  assert.ok(setupOut.includes('Antigravity Global Skill'));
-  assert.ok(setupOut.includes('Codex MCP Config'));
+  console.log('6. Testing setup.mjs --dry-run and empty mcp_config.json handling...');
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-setup-test-'));
+  try {
+    const tmpEnv = { ...process.env, HOME: tmpHome, USERPROFILE: tmpHome };
+    const setupOut = execFileSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'setup.mjs')], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      env: tmpEnv,
+    });
+    assert.ok(setupOut.includes('DRY-RUN'));
+    assert.ok(setupOut.includes('Antigravity Global Skill'));
+    assert.ok(setupOut.includes('Codex MCP Config'));
+
+    const tmpGeminiConfigDir = path.join(tmpHome, '.gemini', 'config');
+    fs.mkdirSync(tmpGeminiConfigDir, { recursive: true });
+    const tmpMcpPath = path.join(tmpGeminiConfigDir, 'mcp_config.json');
+    fs.writeFileSync(tmpMcpPath, '', 'utf8');
+
+    const tmpDryOut = execFileSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'setup.mjs')], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      env: tmpEnv,
+    });
+    assert.ok(tmpDryOut.includes('DRY-RUN'));
+    assert.ok(tmpDryOut.includes('Antigravity MCP Config'));
+
+    execFileSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'setup.mjs'), '--apply'], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      env: tmpEnv,
+    });
+
+    const writtenMcp = JSON.parse(fs.readFileSync(tmpMcpPath, 'utf8'));
+    assert.ok(writtenMcp.mcpServers && writtenMcp.mcpServers['frontend-design-kb']);
+    assert.ok(
+      fs.existsSync(path.join(tmpGeminiConfigDir, 'skills', 'frontend-design-kb', 'SKILL.md')),
+      'Expected Antigravity SKILL.md to be created in temp HOME'
+    );
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
 
   console.log('7. Testing corpus audit & headless primitives line cap...');
   const auditJson = JSON.parse(runCli(['audit', '--json']));

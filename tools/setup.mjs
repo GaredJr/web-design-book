@@ -77,9 +77,20 @@ function planOperations() {
     const agyMcp = path.join(homeDir, '.gemini', 'config', 'mcp_config.json');
     let existingJson = { mcpServers: {} };
     if (fs.existsSync(agyMcp)) {
-      existingJson = JSON.parse(fs.readFileSync(agyMcp, 'utf8'));
+      const raw = fs.readFileSync(agyMcp, 'utf8').trim();
+      if (raw.length > 0) {
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (err) {
+          throw new Error(`Invalid JSON in ${toPosix(agyMcp)}: ${err.message}`);
+        }
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          existingJson = parsed;
+        }
+      }
     }
-    if (!existingJson.mcpServers || typeof existingJson.mcpServers !== 'object') {
+    if (!existingJson.mcpServers || typeof existingJson.mcpServers !== 'object' || Array.isArray(existingJson.mcpServers)) {
       existingJson.mcpServers = {};
     }
     existingJson.mcpServers['frontend-design-kb'] = {
