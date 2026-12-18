@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1091
+tokens_est: 1066
 requires: []
 related: [eng-modern-css-materials, anti-pattern-ai-slop, ref-tactile-glass-hardware]
 status: validated
@@ -24,9 +24,9 @@ last_verified: 2026-12-16
 
 ## Core Principles
 
-### Perceptual Restraint (OKLCH Over Arbitrary Hex)
-- **Disciplined Palette Budget:** Anchor 85–90% of the canvas in a cohesive neutral register—warm off-white paper, cool anodized stone, deep obsidian, or crisp drafting vellum (choose temperatures uniquely per brief rather than repeating one default ground)—paired with one intentional primary accent and semantic status hues reserved strictly for real data states.
-- **Perceptual Uniformity:** Author palettes in `oklch(L C H)` so hover shifts, muted borders, and dark/light surface steps preserve identical perceived brightness and never turn muddy in midtones.
+### Perceptual Restraint (60-30-10 & OKLCH Over Arbitrary Hex)
+- **60-30-10 Surface & Accent Budget:** Allocate roughly 60% to a hue-tinted neutral canvas (tinted cool stone, warm paper, or tinted obsidian—never dead flat gray), 30% to secondary elevated surfaces, and 10% to one accent reserved for the primary CTA; shrink any competing third hue.
+- **Perceptual Uniformity:** Author palettes in `oklch(L C H)` so hover shifts, borders, and surface steps preserve equal perceived brightness without muddy midtones.
 
 ### Atmospheric Gradients & Grain Over Flat Digital Glows
 - **Swap Generic Glows for Directional Horizon Gradients:** Centered neon purple/blue radial blobs behind cards scream generic AI template. When using atmospheric color, ground it as an expansive directional horizon wash or soft chromatic refraction anchored to the composition's lighting.

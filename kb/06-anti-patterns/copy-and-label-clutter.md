@@ -6,7 +6,7 @@ layer: anti-pattern
 applies_to: [all]
 stack: []
 budget_tier: micro
-tokens_est: 813
+tokens_est: 803
 requires: []
 related: [anti-pattern-ai-slop, motion-micro-details, foundation-typography]
 status: validated
@@ -35,7 +35,7 @@ Every decorative label competes with the primary headline and CTA for eye fixati
 ### When It Actually Works
 - **Index Codes & Coordinates:** Work when genuinely functional (live map coordinates, real catalog SKUs, garment fabric specs) or when integrated into an explicit, disciplined Swiss/cartographic graphic system—never as isolated sticker garnish on standard SaaS templates.
 - **Eyebrows:** Work only when providing distinct categorical context that the headline intentionally omits (e.g., `Case Study 2026` separated cleanly by spacing, never repeating the headline).
-- **Punctuation & Quote Hygiene:** Eliminate middle dots (`· `), em dashes (`—`) in UI labels, buttons, footers, and page titles, pipes (`|`), and decorative quotation marks around normal phrases. Use grid alignment, whitespace gaps, periods, or commas so copy reads like crisp engineering documentation rather than generated LLM prose.
+- **Punctuation, Emoji & Proof Hygiene:** Eliminate middle dots (`· `), em dashes (`—`) in UI labels/titles, pipes (`|`), decorative quotes, emoji prefixes (`🚀 ⚡ 🔥`) on titles/bullets, and inflated generic proof (*"10,000+ innovative teams"*). Use spacing, commas, and specific factual proof.
 
 ## Implementation Patterns
 

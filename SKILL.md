@@ -10,11 +10,12 @@ Use this skill to retrieve calibrated design judgment, motion craft, and technic
 
 ## How to Retrieve Knowledge
 
-### 1. If the `frontend-design-kb` MCP server is connected (Recommended)
-1. Call `kb_route` with `{ task, archetype, stack, budget }` (`micro` | `standard` | `deep`).
-2. Call `kb_read` with the returned `ids`—start with `mode: "principles"` for decision frameworks and request `mode: "full"` only for modules you are actively implementing.
-3. Call `kb_checklist` at `brief`, `build`, and `review` milestones.
-4. Use `kb_search` only for targeted lookups not covered by `kb_route`.
+### 1. If the `frontend-design-kb` MCP server is connected (Recommended — v4.1 3-Stage Creative Loop)
+For flagship or full-page builds (`deep`), retrieve incrementally across three creative stages rather than dumping everything before ideation:
+1. **Brief Stage (`3 Concepts — Kill #1`):** `kb_route({ task, archetype, stage: "brief" })` + `kb_visual_refs({ mood, archetype })` -> inspect 2–3 moodboard images via `read_file`, sketch 3 divergent spatial concepts and **kill Concept #1** (the safe stacked 2-column widget page), refuse warm-beige/terracotta Gen-4 editorial uniform, and lock 1 non-box centerpiece (imagery, WebGL, or `14vw+` kinetic type) + Hero Density Cap (`<= 6`-word headline).
+2. **Build Stage:** `kb_route({ task, archetype, stack, stage: "build" })` + `kb_engine({ name })` -> load archetype/stack craft and plug in parameterized `webgl-light-field`, `kinetic-scroll-stage`, or `tactile-spring-controls` engines, favoring whole-canvas interaction over bordered mini-widget boxes.
+3. **Review Stage (Mandatory Playwright + Font QA):** `kb_route({ task, archetype, stage: "review" })` + `kb_checklist({ phase: "review" })`, then execute `node g:/Antigravity/web-design-book/eval/measure.mjs --dir <build-dir> --out <qa-dir>` to verify `0` `axe-core` contrast/ARIA violations, `missingDeclaredFonts: []`, `0` console/network errors, `0 px` overflow, and inspect the rendered PNGs through the **Art-Director Awe Gate**.
+*(For quick `micro`/`standard` tasks, single-call `kb_route({ task, budget })` remains fast and self-contained.)*
 
 ### 2. If working directly via local files (No MCP)
 Follow strict 2-hop Markdown retrieval starting from this repository root:
@@ -27,4 +28,4 @@ Follow strict 2-hop Markdown retrieval starting from this repository root:
 - Reference dissection: [workflows/reference-analysis.md](./workflows/reference-analysis.md)
 - KB maintenance: [workflows/contributing.md](./workflows/contributing.md)
 
-Never read `lab/` or `eval/` during normal project builds. Treat KB code snippets as structural examples only—derive typography, color palette, layout proportions, and visual centerpiece medium freshly for each project brief rather than copying example values or falling back to generic dashboard defaults on brand sites.
+Never scan `lab/`, `eval/` source Markdown, or `engines/` manually during builds—retrieve engines only via `kb_engine` and run `eval/measure.mjs` only as an automated verification CLI command during Review stage. Treat KB code snippets as structural examples only—derive typography, palette, geometry, and centerpiece medium freshly per brief.

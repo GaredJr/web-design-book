@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import {
   getChecklist,
+  getCraftEngine,
   getDocById,
+  getVisualRefs,
   routeTask,
   searchCorpus,
   sliceDocument,
@@ -9,7 +11,7 @@ import {
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '0.1.0',
+  version: '4.0.0',
 };
 
 const TOOLS = [
@@ -37,6 +39,11 @@ const TOOLS = [
           type: 'string',
           enum: ['micro', 'standard', 'deep'],
           description: 'Context budget tier (default: standard).',
+        },
+        stage: {
+          type: 'string',
+          enum: ['brief', 'build', 'review'],
+          description: 'Optional v4.0 staged workflow phase (brief <=2600 tok, build <=4200 tok + engine hints, review <=2600 tok).',
         },
       },
       required: ['task'],
@@ -106,6 +113,42 @@ const TOOLS = [
       required: ['phase'],
     },
   },
+  {
+    name: 'kb_engine',
+    description:
+      'List or retrieve parameterized zero-dependency craft engines (webgl-light-field, kinetic-scroll-stage, tactile-spring-controls) on demand.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: {
+          type: 'string',
+          description: 'Optional engine name (omit to list all engines with line/token cost).',
+        },
+      },
+    },
+  },
+  {
+    name: 'kb_visual_refs',
+    description:
+      'Return 2-3 local moodboard reference image paths (.local/references/) tagged by aesthetic mood and archetype for multimodal inspection in Brief stage.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        mood: {
+          type: 'string',
+          description: 'Optional aesthetic mood keywords (e.g. "dark-atmospheric", "swiss-grid", "tactile-hardware", "editorial-monumental").',
+        },
+        archetype: {
+          type: 'string',
+          description: 'Optional target archetype.',
+        },
+        limit: {
+          type: 'number',
+          description: 'Max images to return (default: 3).',
+        },
+      },
+    },
+  },
 ];
 
 function send(message) {
@@ -131,6 +174,7 @@ function handleToolCall(params) {
         archetype: args.archetype || '',
         stack: args.stack || [],
         budget: args.budget || 'standard',
+        stage: args.stage || '',
       });
       return {
         content: [{ type: 'text', text: JSON.stringify(routed, null, 2) }],
@@ -180,6 +224,24 @@ function handleToolCall(params) {
       });
       return {
         content: [{ type: 'text', text: JSON.stringify(checklist, null, 2) }],
+      };
+    }
+
+    if (name === 'kb_engine') {
+      const engine = getCraftEngine(args.name || '');
+      return {
+        content: [{ type: 'text', text: JSON.stringify(engine, null, 2) }],
+      };
+    }
+
+    if (name === 'kb_visual_refs') {
+      const refs = getVisualRefs({
+        mood: args.mood || '',
+        archetype: args.archetype || '',
+        limit: args.limit ?? 3,
+      });
+      return {
+        content: [{ type: 'text', text: JSON.stringify(refs, null, 2) }],
       };
     }
 

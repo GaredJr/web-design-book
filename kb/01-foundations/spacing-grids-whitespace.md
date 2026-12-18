@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 987
+tokens_est: 1083
 requires: []
 related: [foundation-hierarchy-composition, foundation-typography, anti-pattern-ai-slop]
 status: validated
@@ -58,6 +58,7 @@ last_verified: 2026-12-16
 ```
 
 - **CSS `subgrid` for Cross-Card Alignment:** When adjacent items share a row (such as pricing tiers or editorial index rows), use `grid-template-rows: subgrid` so titles, descriptions, and actions align horizontally across siblings regardless of copy length.
+- **Concentric Nested Radii (When Already Nested):** Compute `border-radius: calc(var(--inner-radius) + var(--padding))` (e.g., `16px` inner + `8px` gap = `24px` outer) **only** when an interactive control or image naturally sits inside an existing padded panel—never add decorative double-bezel outer wrapper shells (`.outer > .inner`) around cards just to show concentric corners.
 - **Container Queries (`@container`):** Size reusable components relative to their parent panel rather than the viewport—essential when a component sits inside both a full-bleed preview and a narrow dashboard rail.
 
 ## Tradeoffs & Boundaries

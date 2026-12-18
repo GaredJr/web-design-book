@@ -6,7 +6,7 @@ layer: art-direction
 applies_to: [marketing, portfolio, ecommerce, experimental, webgl]
 stack: []
 budget_tier: standard
-tokens_est: 882
+tokens_est: 939
 requires: [art-direction-axes-brief]
 related: [foundation-hierarchy-composition, anti-pattern-copy-clutter, anti-pattern-clean-ai, ref-frame-breaking-editorial]
 status: validated
@@ -27,13 +27,14 @@ last_verified: 2026-12-16
 ### Show Visually Before Explaining With Text
 - **UI as Proof, Not Decoration:** Stage live previews where hovering, scrubbing, or toggling demonstrates mechanics directly instead of writing explanatory paragraphs.
 - **Visual Centerpiece Medium Gate:** Commit upfront to bespoke studio photography/imagery, lit WebGL/Canvas dynamics, or monumental Swiss typography—never fake hardware with `<rect>`/`<circle>` wireframe SVGs or empty gray boxes.
-- **Single-Mention Fact Rule:** State each numeric spec **once** in its authoritative location rather than repeating metrics across sections.
+- **Real Morphing UI Over Dummy Rectangles:** Live calibrators and previews must morph actual legible UI (real typography scale, contrast, spacing, and live controls)—never abstract gray/colored placeholder rectangles.
+- **Single-Mention Rule (Facts & Visuals):** State each numeric spec **once** and never repeat the same chart or dataset across consecutive bands.
 
 ### Physical & Conceptual Metaphors Over Generic Styling
 Ground the site in a domain-authentic physical frame instead of default card styling: architectural hairlines & callouts, directional light washes with fine film grain, diegetic viewports, or sculptural fluid surfaces.
 
 ### Escaping Sameness & Generic AI-Demo Skeletons
-- **Refuse the 4-Band AI-Demo Template:** Skip the default stack of `dark hero -> preset tabs + flat waveform canvas -> 50/50 photo accordion -> spec ledger`. Build poster-scale typographic stages, sticky multi-frame scroll narratives, or edge-to-edge Swiss grids instead.
+- **Whole-Canvas Playability & Chromatic Commitment:** Refuse warm-beige/terracotta editorial defaults and miniature card-widget demos; let a single bold control transform the **entire live page's lighting, type, or Z-depth** and break edge-to-edge on at least two chapters.
 - **Product-Native Direct Manipulation:** Derive controls directly from the physical object (e.g., turning a stepped aluminum dial or visualizing live acoustics across the product's perforated speaker grille).
 - Vary silhouette, surface temperature, and typographic voice on every brief; treat centered glow blobs, pulsing dots, and gradient bento cards as exhausted.
 

@@ -145,12 +145,60 @@ async function measureViewport(browser, url, outDir, viewport) {
     await page.screenshot({ path: fullPath, fullPage: true });
   }
 
-  const domMetrics = await page.evaluate(() => {
+  const domMetrics = await page.evaluate(async () => {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // ignore font readiness failures
+    }
     const docEl = document.documentElement;
     const body = document.body;
     const h1 = document.querySelector('h1');
     const h1Style = h1 ? getComputedStyle(h1) : null;
     const bodyStyle = body ? getComputedStyle(body) : null;
+
+    const systemFonts = new Set([
+      'system-ui', '-apple-system', 'blinkmacsystemfont', 'sans-serif', 'serif', 'monospace',
+      'ui-sans-serif', 'ui-serif', 'ui-monospace', 'segoe ui', 'segoe ui variable display',
+      'aptos', 'helvetica', 'helvetica neue', 'arial', 'georgia', 'times new roman',
+      'consolas', 'cascadia mono', 'iowan old style', 'sf pro display', 'sf pro text',
+      'sfmono-regular', 'courier new',
+    ]);
+    const loadedSet = new Set();
+    const loadedFonts = [];
+    for (const face of document.fonts) {
+      if (face.status === 'loaded') {
+        const clean = face.family.replace(/^['"]|['"]$/g, '').trim();
+        if (clean && !loadedSet.has(clean.toLowerCase())) {
+          loadedSet.add(clean.toLowerCase());
+          loadedFonts.push(clean);
+        }
+      }
+    }
+    loadedFonts.sort();
+
+    const missingDeclaredFonts = [];
+    const seenMissing = new Set();
+    for (const sel of ['body', 'h1', 'h2', 'p', 'code']) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const firstFamily = (getComputedStyle(el).fontFamily || '')
+        .split(',')[0]
+        .replace(/^['"]|['"]$/g, '')
+        .trim();
+      const lower = firstFamily.toLowerCase();
+      if (
+        firstFamily &&
+        !systemFonts.has(lower) &&
+        !lower.startsWith('segoe ui') &&
+        !loadedSet.has(lower) &&
+        !seenMissing.has(lower)
+      ) {
+        seenMissing.add(lower);
+        missingDeclaredFonts.push(firstFamily);
+      }
+    }
+
     return {
       innerWidth: window.innerWidth,
       scrollWidth: docEl.scrollWidth,
@@ -162,6 +210,8 @@ async function measureViewport(browser, url, outDir, viewport) {
       h1FontSize: h1Style ? h1Style.fontSize : null,
       bodyFontSize: bodyStyle ? bodyStyle.fontSize : null,
       bodyFontFamily: bodyStyle ? bodyStyle.fontFamily : null,
+      loadedFonts,
+      missingDeclaredFonts,
     };
   });
 
@@ -176,7 +226,12 @@ async function measureViewport(browser, url, outDir, viewport) {
       const rules = [];
       for (const v of axeRaw.violations) {
         if (v.impact && byImpact[v.impact] !== undefined) byImpact[v.impact] += 1;
-        rules.push({ id: v.id, impact: v.impact, nodes: v.nodes.length });
+        rules.push({
+          id: v.id,
+          impact: v.impact,
+          nodes: v.nodes.length,
+          sampleTargets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')),
+        });
       }
       axeSummary = {
         totalViolations: axeRaw.violations.length,
@@ -331,6 +386,8 @@ async function main() {
         avgScrollFps: desktop1280?.scrollPerf?.avgFps ?? null,
         p95FrameMs: desktop1280?.scrollPerf?.p95FrameMs ?? null,
         reducedMotionVisible: reducedMotion.h1Visible && reducedMotion.mainVisible,
+        loadedFonts: desktop1280?.dom.loadedFonts ?? [],
+        missingDeclaredFonts: desktop1280?.dom.missingDeclaredFonts ?? [],
       },
       reducedMotion,
       viewports: results,

@@ -6,7 +6,7 @@ layer: archetype
 applies_to: [marketing]
 stack: []
 budget_tier: standard
-tokens_est: 756
+tokens_est: 762
 requires: [art-direction-axes-brief, foundation-hierarchy-composition]
 related: [motion-choreography, anti-pattern-ai-slop, eng-modern-css-materials]
 status: validated
@@ -31,7 +31,7 @@ last_verified: 2026-12-16
 | Motion Temperature | `5–8 / 10` | Choreographed hero entrance, live product preview, responsive depth |
 | Visual Density | `2–5 / 10` | Generous macro breathing room around key proof points |
 | Visual-to-Copy Ratio | `7–9 / 10` | Live UI/demos and visual framing carry the explanation |
-| Materiality & Texture | `5–8 / 10` | Atmospheric horizon/grain or warm paper + tactile finish |
+| Materiality & Texture | `5–8 / 10` | Distinct brief-calibrated surface materiality (monochrome gallery, deep ink, tactile stone, or bold color field) |
 | Layout Orthodoxy ↔ Experimentation | `4–8 / 10` | Break 3-column monotony with varied asymmetric section pacing |
 
 ### Category Clichés to Refuse
@@ -42,9 +42,9 @@ last_verified: 2026-12-16
 ## Implementation Patterns
 
 ### Hero & Section Pacing Deltas
-- **Above-the-Fold Authority:** Combine one crisp display headline (mixed upright/italic or strong scale contrast), one brief value sentence (`<= 20` words), one dominant primary CTA, and a living visual stage (interactive product preview, diegetic viewport, or atmospheric light canvas).
+- **Above-the-Fold Authority:** Combine decisive poster scale contrast, one brief value sentence (`<= 20` words), one dominant primary CTA, and a living visual stage (interactive product preview, diegetic viewport, or atmospheric canvas).
 - **Headline-Beat Entrance:** Bring the headline in first, pause `120–160ms`, then bring in CTA + live stage per [Motion Choreography](../03-motion-interaction/motion-choreography.md).
-- **Vary Section Geometry:** Follow an atmospheric full-bleed hero with an asymmetric `5fr 7fr` interactive demonstration, then an open typographic proof strip—never two identical card grids back-to-back.
+- **Vary Section Geometry:** Follow an atmospheric full-bleed hero with a full-bleed edge-to-edge interactive stage or sticky scroll-linked split—never stacking identical `max-width` boxed card stripes or duplicated charts.
 
 ## Related
 

@@ -42,7 +42,7 @@ Load **only** the stack guide matching technologies explicitly chosen for the ac
 Reference insights are already promoted into `kb/01`–`kb/06`. Load teardowns only when explicitly studying visual precedents:
 - **Refined Product Systems:** [linear-product-restraint.md](../kb/07-references/linear-product-restraint.md), [stripe-interactive-proof.md](../kb/07-references/stripe-interactive-proof.md), [teenage-engineering-hardware-tactility.md](../kb/07-references/teenage-engineering-hardware-tactility.md)
 - **Expressive Studio & WebGL:** [locomotive-editorial-scroll.md](../kb/07-references/locomotive-editorial-scroll.md), [obys-typographic-grid-craft.md](../kb/07-references/obys-typographic-grid-craft.md), [active-theory-resn-webgl-storytelling.md](../kb/07-references/active-theory-resn-webgl-storytelling.md)
-- **Local Visual Reference Clusters:** [unslop-before-after-craft.md](../kb/07-references/unslop-before-after-craft.md), [tactile-glass-and-hardware-ui.md](../kb/07-references/tactile-glass-and-hardware-ui.md), [frame-breaking-editorial-composition.md](../kb/07-references/frame-breaking-editorial-composition.md)
+- **Local Visual Reference Clusters:** [unslop-before-after-craft.md](../kb/07-references/unslop-before-after-craft.md), [tactile-glass-and-hardware-ui.md](../kb/07-references/tactile-glass-and-hardware-ui.md), [frame-breaking-editorial-composition.md](../kb/07-references/frame-breaking-editorial-composition.md), [adsas-ui-craft-micro-patterns.md](../kb/07-references/adsas-ui-craft-micro-patterns.md)
 
 ## 5. Auto-Generated Catalog
 

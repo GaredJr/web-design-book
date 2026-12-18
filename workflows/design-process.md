@@ -6,7 +6,7 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 908
+tokens_est: 753
 requires: []
 related: [workflow-design-review]
 status: validated
@@ -24,20 +24,15 @@ last_verified: 2026-12-16
 
 ## Core Principles
 
-### Phase A — Art-Direction Lock (Before Writing Code)
-1. **Define Identity & Job-to-Be-Done:** State who the site is for, the single primary emotional register, and what the visitor must understand or accomplish within 5 seconds.
-2. **Calibrate the 6 Art-Direction Axes (1–10 scale with 1-sentence justifications):**
-   - **Expressiveness ↔ Functional Restraint:** `1` = ultra-quiet utility (Linear/Stripe tool view) ↔ `10` = bold sculptural narrative (Resn/Active Theory).
-   - **Motion Temperature:** `1` = crisp micro-feedback only ↔ `5` = choreographed section & state transitions ↔ `10` = continuous ambient + procedural motion.
-   - **Visual Density:** `1` = gallery whitespace ↔ `5` = balanced editorial rhythm ↔ `10` = high-density operational workspace.
-   - **Visual-to-Copy Ratio:** `1` = dense prose/reference ↔ `10` = visual/interactive demonstration replaces explanatory paragraphs.
-   - **Materiality & Texture:** `1` = crisp flat ink & paper ↔ `10` = tactile grain, lighting, glass, or fluid shader surfaces.
-   - **Layout Orthodoxy ↔ Experimentation:** `1` = predictable scanning grid ↔ `10` = asymmetric editorial or spatial canvas.
-3. **Refuse 2–3 Category Clichés:** Explicitly name the predictable patterns for this domain you will *not* build (e.g., generic 3-column icon cards, decorative eyebrow tags, unprompted particle fields).
+### Phase A — Art-Direction Lock & Divergence (Before Coding)
+1. **3-Concept Divergence (Kill #1):** Sketch 3 radically different spatial concepts and **discard Concept #1** (always the safe top-nav + stacked 2-column widget page). Commit to one daring emotional register.
+2. **Calibrate the 6 Axes (`1–10`):** Expressiveness, Motion Temp, Visual Density, Visual-to-Copy, Materiality, Layout Experimentation.
+3. **Refuse Clichés & Ground Visually:** Inspect 2–3 images via `kb_visual_refs` and ban warm-beige/terracotta editorial uniform, uppercase eyebrows, and pill navs on brand sites.
+4. **Non-Box Visual Centerpiece:** Commit to seamless imagery, lit GPU WebGL/GLSL (`kb_engine("webgl-light-field")`), or monumental `14vw+` kinetic typography (`kb_engine("kinetic-scroll-stage")`). Never build a hero from flat boxes.
 
-### Phase B — Unified Layout & Motion Architecture
-- **Co-design structure and motion:** Decide how elements enter, respond to scroll/pointer, and transition between states *while* designing the grid. Never treat motion as post-build garnish.
-- **Native-First Technology Gate:** Default to semantic HTML, modern CSS (`@layer`, container queries, scroll-driven animations, View Transitions, OKLCH), and native Web APIs. Adopt libraries (Motion, GSAP, Lenis, Three.js/R3F) only when physics, cross-component layout continuity, or 3D scene complexity genuinely demands them.
+### Phase B — Whole-Canvas Interaction & Budgets
+- **Hero & Control Caps:** Hero holds **1** headline (`<= 6` words), **1** crisp line, **1** primary CTA + centerpiece (no floating hero note cards). Cap interactive chapters to **3–5** visible controls.
+- **Whole-Canvas Playability:** Let mode/calibrator switches transform **the live page or full-bleed stage itself** rather than boxing range sliders beside a miniature dummy card. Pull `kb_engine` on demand; keep markup native-first.
 
 ## Implementation Patterns
 

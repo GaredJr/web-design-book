@@ -6,7 +6,7 @@ layer: art-direction
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 922
+tokens_est: 937
 requires: [workflow-design-process]
 related: [art-direction-originality, archetype-marketing-product, archetype-saas-dashboard]
 status: validated
@@ -44,10 +44,10 @@ Never begin coding with a vague mood ("modern, clean, sleek"). Before creating c
 
 ### 60-Second Pre-Code Brief Template
 Write these 4 lines in your working plan before writing CSS or JSX:
-1. **Identity & Tension:** `<Who this is for + what emotional contrast defines it, e.g. "Swiss precision meets warm analog horizon">`.
+1. **Identity & Tension:** `<Who this is for + distinct emotional contrast, spanning architectural stone/ink, editorial monochrome, vibrant pigment, or dark WebGL>`.
 2. **Axis Lock:** `Expressiveness X | Motion Y | Density Z | Visual/Copy W | Materiality M | Layout L`.
-3. **Conceptual Anchor:** `<Single primary visual device, e.g. "Interactive telemetry stage with directional horizon grain">`.
-4. **Refused Clichés (3):** `<e.g. "No glowing purple cards, no 3-column icon grid, no decorative eyebrow tags">`.
+3. **Conceptual Anchor:** `<Single primary spatial device, e.g. "Edge-to-edge poster stage, sticky multi-plate scroll, or live shader lens">`.
+4. **Refused Clichés (3):** `<e.g. "No double-bezel cards, no uniform centered stripe stacks, no abstract dummy wireframes">`.
 
 ## Tradeoffs & Boundaries
 

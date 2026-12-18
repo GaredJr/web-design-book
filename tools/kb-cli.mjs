@@ -2,7 +2,9 @@
 import {
   auditCorpus,
   buildIndexes,
+  getCraftEngine,
   getDocById,
+  getVisualRefs,
   routeTask,
   searchCorpus,
   sliceDocument,
@@ -36,9 +38,11 @@ function printHelp() {
 Commands:
   validate [--fix-tokens]                 Validate frontmatter, links, token budgets, media hygiene
   build-index                             Regenerate router/catalog.json and router/INDEX.md
-  route [--task <t>] [--archetype <a>] [--stack <s1,s2>] [--budget micro|standard|deep] [--json]
+  route [--task <t>] [--archetype <a>] [--stack <s1,s2>] [--budget micro|standard|deep] [--stage brief|build|review] [--json]
   read <id...> [--mode summary|principles|full]
   search <query> [--domain <d>] [--layer <l>] [--json]
+  engine [name] [--json]                    List or output a generative craft engine from engines/
+  refs [--mood <m>] [--archetype <a>] [--limit <n>] [--json]   List visual moodboard refs in .local/references/
   audit [--stale-days <n>] [--json]        Audit corpus health, staleness, and reference promotions`);
 }
 
@@ -79,15 +83,20 @@ function main() {
       archetype: typeof flags.archetype === 'string' ? flags.archetype : '',
       stack: typeof flags.stack === 'string' ? flags.stack : '',
       budget: typeof flags.budget === 'string' ? flags.budget : 'standard',
+      stage: typeof flags.stage === 'string' ? flags.stage : '',
     });
     if (flags.json) {
       console.log(JSON.stringify(result, null, 2));
     } else {
+      const stageTag = result.stage ? `, stage:${result.stage}` : '';
       console.log(
-        `Route (${result.budget}, cap ${result.budget_cap} tok, est ${result.total_tokens_est} tok):`
+        `Route (${result.budget}${stageTag}, cap ${result.budget_cap} tok, est ${result.total_tokens_est} tok):`
       );
       for (const d of result.docs) {
         console.log(`  - ${d.id} [${d.recommended_mode}, ~${d.tokens_est} tok] -> ${d.path} (${d.reason})`);
+      }
+      if (result.recommended_engines) {
+        console.log(`  Engines: ${result.recommended_engines.join(', ')}`);
       }
     }
     process.exit(0);
@@ -126,6 +135,41 @@ function main() {
       console.log(`Found ${results.length} matches:`);
       for (const r of results) {
         console.log(`  - ${r.id} (${r.domain}/${r.budget_tier}, ~${r.tokens_est} tok): ${r.title}`);
+      }
+    }
+    process.exit(0);
+  }
+
+  if (command === 'engine') {
+    const res = getCraftEngine(positional[0] || (typeof flags.name === 'string' ? flags.name : ''));
+    if (flags.json) {
+      console.log(JSON.stringify(res, null, 2));
+    } else if (res.engines) {
+      console.log('Generative Craft Engines (engines/):');
+      for (const e of res.engines) {
+        console.log(`  - ${e.name} (${e.lines} lines, ~${e.tokens_est} tok): ${e.purpose}`);
+      }
+    } else {
+      console.log(`// ${res.path} (${res.lines} lines, ~${res.tokens_est} tok)\n${res.code}`);
+    }
+    process.exit(0);
+  }
+
+  if (command === 'refs') {
+    const res = getVisualRefs({
+      mood: typeof flags.mood === 'string' ? flags.mood : '',
+      archetype: typeof flags.archetype === 'string' ? flags.archetype : '',
+      limit: typeof flags.limit === 'string' ? flags.limit : 3,
+    });
+    if (flags.json) {
+      console.log(JSON.stringify(res, null, 2));
+    } else if (!res.available) {
+      console.log(res.note || 'No visual references found.');
+    } else {
+      console.log(`Visual References (${res.count}, source: ${res.source}):`);
+      for (const r of res.refs) {
+        console.log(`  - ${r.title}: ${r.absPath}`);
+        if (r.craft_note) console.log(`    ${r.craft_note}`);
       }
     }
     process.exit(0);

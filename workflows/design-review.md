@@ -6,7 +6,7 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 807
+tokens_est: 873
 requires: [workflow-design-process]
 related: []
 status: validated
@@ -37,12 +37,11 @@ Never judge visual quality from source code alone. Render the running site in a 
 
 ## Implementation Patterns
 
-### Browser Verification Gate (Mandatory Before Handoff)
-- [ ] **Runtime hygiene:** `0` console errors, `0` uncaught exceptions, `0` failed network/asset requests.
-- [ ] **Layout integrity:** Zero horizontal overflow, clipping, overlapping overlays, or broken responsive breakpoints across `1280×800`, `1440×900`, and `390×844`.
-- [ ] **Performance:** Smooth scrolling and transitions (~60fps; no noticeable layout thrash or sub-30fps WebGL stalls).
-- [ ] **Accessibility:** Visible keyboard focus indicators, logical tab order, `inert`/`hidden` on closed drawers (no `aria-hidden-focus`), accessible labels on custom progressbars/controls, and `>= 4.5:1` contrast even on muted captions and footer links.
-- [ ] **Mandatory Revision Rule:** Explicitly identify the **2 weakest design decisions** visible in the rendered screenshots and fix them before concluding.
+### Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)
+- [ ] **Art-Director Awe Gate (Above-the-Fold & Full-Page):** Hide the text mentally on `desktop-1440-fold`—does the centerpiece command silhouette, lighting, and focal magnetism? Zoom out on `desktop-1440-full`—is there clear musical pacing (silent rest vs. monumental peaks) rather than stacked widget boxes or warm-beige/terracotta Gen-4 editorial uniform?
+- [ ] **Radical Revision Mandate:** If the result reads like a polite docs datasheet or stacked HTML cards, redesign its spatial metaphor or switch to whole-canvas transformation before delivery.
+- [ ] **Automated Browser & Font Verification Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, and `missingDeclaredFonts: []` (confirming all declared custom fonts actually loaded).
+- [ ] **Performance & Accessibility:** Smooth ~60fps pacing, visible focus rings, `inert`/`hidden` on closed drawers, accessible ARIA labels, and `>= 4.5:1` contrast even on muted copy.
 
 ## Related
 

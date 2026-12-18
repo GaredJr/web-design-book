@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "doc_count": 43,
+  "doc_count": 44,
   "docs": [
     {
       "id": "foundation-color-materiality",
@@ -13,8 +13,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1091,
-      "principles_tokens_est": 741,
+      "tokens_est": 1066,
+      "principles_tokens_est": 716,
       "requires": [],
       "related": [
         "eng-modern-css-materials",
@@ -33,7 +33,7 @@
       "headings": [
         "Color Systems, Surfaces & Tactile Materiality",
         "Core Principles",
-        "Perceptual Restraint (OKLCH Over Arbitrary Hex)",
+        "Perceptual Restraint (60-30-10 & OKLCH Over Arbitrary Hex)",
         "Atmospheric Gradients & Grain Over Flat Digital Glows",
         "Tactile Glass & Matte Hardware Materiality",
         "Implementation Patterns",
@@ -90,7 +90,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 987,
+      "tokens_est": 1083,
       "principles_tokens_est": 589,
       "requires": [],
       "related": [
@@ -206,7 +206,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 922,
+      "tokens_est": 937,
       "principles_tokens_est": 655,
       "requires": [
         "workflow-design-process"
@@ -251,8 +251,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 882,
-      "principles_tokens_est": 619,
+      "tokens_est": 939,
+      "principles_tokens_est": 675,
       "requires": [
         "art-direction-axes-brief"
       ],
@@ -592,8 +592,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 756,
-      "principles_tokens_est": 523,
+      "tokens_est": 762,
+      "principles_tokens_est": 537,
       "requires": [
         "art-direction-axes-brief",
         "foundation-hierarchy-composition"
@@ -675,7 +675,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 877,
+      "tokens_est": 952,
       "principles_tokens_est": 538,
       "requires": [
         "art-direction-axes-brief",
@@ -1113,8 +1113,8 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 881,
-      "principles_tokens_est": 637,
+      "tokens_est": 967,
+      "principles_tokens_est": 722,
       "requires": [],
       "related": [
         "anti-pattern-ai-slop",
@@ -1150,8 +1150,8 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 813,
-      "principles_tokens_est": 643,
+      "tokens_est": 803,
+      "principles_tokens_est": 633,
       "requires": [],
       "related": [
         "anti-pattern-ai-slop",
@@ -1256,6 +1256,43 @@
         "Art-Direction Profile (6 Axes)",
         "Why the Composition Works",
         "Transferable Principles",
+        "Implementation Patterns",
+        "Promotion Tracker"
+      ]
+    },
+    {
+      "id": "ref-adsas-ui-craft",
+      "title": "ADSAS Collection — Practical UI Geometry, Color Ratio & Anti-Vibecode Craft",
+      "path": "kb/07-references/adsas-ui-craft-micro-patterns.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 973,
+      "principles_tokens_est": 656,
+      "requires": [],
+      "related": [
+        "foundation-color-materiality",
+        "foundation-spacing-grids",
+        "archetype-saas-dashboard",
+        "anti-pattern-clean-ai",
+        "motion-micro-details"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-17",
+      "summary": {
+        "use_when": "Studying compact UI rules from the 26-item `ADSAS` TikTok design collection covering 60-30-10 color balance, concentric corner radii, honest charts, mobile bottom navigation, and AI-vs-human UI tells.",
+        "skip_when": "Building routine sites where `color-surfaces-materiality`, `saas-dashboard`, and `clean-ai-template-trap` already cover the implementation details.",
+        "core_thesis": "Small geometric and chromatic fixes—concentric nested radii, strict 10% single-CTA accent discipline, zero-baseline bar charts, and stripping vibecoded UI tells—eliminate junior roughness immediately.",
+        "key_tradeoffs": "Concentric radii, non-truncated axes, and tinted neutral palettes take deliberate tuning upfront, yet prevent distorted metrics and optical corner pinching.",
+        "stop_reading_if": "You already applied concentric radii, 60-30-10 accent restraint, and zero-baseline chart scaling."
+      },
+      "headings": [
+        "ADSAS Collection — Practical UI Geometry, Color Ratio & Anti-Vibecode Craft",
+        "Core Principles",
         "Implementation Patterns",
         "Promotion Tracker"
       ]
@@ -1629,8 +1666,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 908,
-      "principles_tokens_est": 678,
+      "tokens_est": 753,
+      "principles_tokens_est": 523,
       "requires": [],
       "related": [
         "workflow-design-review"
@@ -1647,8 +1684,8 @@
       "headings": [
         "4-Step Design Judgment Loop & Art-Direction Axes",
         "Core Principles",
-        "Phase A — Art-Direction Lock (Before Writing Code)",
-        "Phase B — Unified Layout & Motion Architecture",
+        "Phase A — Art-Direction Lock & Divergence (Before Coding)",
+        "Phase B — Whole-Canvas Interaction & Budgets",
         "Implementation Patterns",
         "Phase C — Craft, Copy Discipline & Micro-Detail Execution",
         "Phase D — Adversarial Visual QA",
@@ -1666,7 +1703,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 807,
+      "tokens_est": 873,
       "principles_tokens_est": 580,
       "requires": [
         "workflow-design-process"
@@ -1686,7 +1723,7 @@
         "Core Principles",
         "The 5-Axis Critique Audit",
         "Implementation Patterns",
-        "Browser Verification Gate (Mandatory Before Handoff)",
+        "Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)",
         "Related"
       ]
     },

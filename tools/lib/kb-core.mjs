@@ -607,16 +607,78 @@ function normalizeStackToken(tok) {
   return clean;
 }
 
-export function routeTask({ task = '', archetype = '', stack = [], budget = 'standard' } = {}) {
+export function routeTask({ task = '', archetype = '', stack = [], budget = 'standard', stage = '' } = {}) {
+  const normalizedStage = String(stage || '').trim().toLowerCase();
   const normalizedBudget = BUDGET_CAPS[budget] ? budget : 'standard';
-  const budgetCap = BUDGET_CAPS[normalizedBudget];
-  const maxDocs = normalizedBudget === 'micro' ? 2 : normalizedBudget === 'standard' ? 5 : 10;
   const catalog = loadCatalog();
   const stackList = (Array.isArray(stack) ? stack : String(stack || '').split(','))
     .map(normalizeStackToken)
     .filter(Boolean);
 
   const effectiveArchetype = inferArchetype(task, archetype);
+  const allById = new Map(catalog.docs.map((d) => [d.id, d]));
+
+  const recommendedEnginesFor = (arch) => {
+    if (arch === 'ecommerce') return ['tactile-spring-controls', 'kinetic-scroll-stage'];
+    if (arch === 'dashboard' || arch === 'saas') return ['tactile-spring-controls'];
+    if (arch === 'marketing' || arch === 'portfolio' || arch === 'webgl' || arch === 'experimental') {
+      return ['webgl-light-field', 'kinetic-scroll-stage'];
+    }
+    return ['kinetic-scroll-stage', 'tactile-spring-controls'];
+  };
+
+  if (normalizedStage === 'brief' || normalizedStage === 'review') {
+    const cap = 2600;
+    const planIds =
+      normalizedStage === 'brief'
+        ? [
+            { id: 'workflow-design-process', mode: 'principles', reason: 'Stage 1 creative loop & centerpiece gate' },
+            { id: 'art-direction-axes-brief', mode: 'principles', reason: '6-axis lock template' },
+            { id: 'art-direction-originality', mode: 'principles', reason: 'non-box centerpiece & visual-first craft' },
+          ]
+        : [
+            { id: 'workflow-design-review', mode: 'full', reason: 'browser QA & Art-Director Awe Gate' },
+            { id: 'anti-pattern-clean-ai', mode: 'principles', reason: 'Gen-3 AI-tell & double-bezel scan' },
+            { id: 'foundation-perf-a11y', mode: 'principles', reason: '60fps & WCAG invariants' },
+          ];
+    let total = 0;
+    const docs = [];
+    for (const item of planIds) {
+      const doc = allById.get(item.id);
+      if (!doc) continue;
+      const est = item.mode === 'full' ? doc.tokens_est : (doc.principles_tokens_est || Math.min(doc.tokens_est, 500));
+      if (total + est <= cap || docs.length === 0) {
+        total += est;
+        docs.push({
+          id: doc.id,
+          title: doc.title,
+          path: doc.path,
+          domain: doc.domain,
+          layer: doc.layer,
+          tokens_est: est,
+          recommended_mode: item.mode,
+          reason: item.reason,
+        });
+      }
+    }
+    return {
+      task: task || 'general',
+      archetype: effectiveArchetype || 'unspecified',
+      stack: stackList,
+      stage: normalizedStage,
+      budget: normalizedBudget,
+      budget_cap: cap,
+      total_tokens_est: total,
+      next_step:
+        normalizedStage === 'brief'
+          ? 'Call kb_visual_refs for 2-3 moodboard images, lock 6 axes, choose 1 non-box visual centerpiece, and enforce the Hero Density Cap before coding.'
+          : 'Inspect desktop-1440-fold, desktop-1440-full, and mobile-390-fold via the Art-Director Awe Gate (text-hidden silhouette, musical pacing, 0 errors/overflow/axe).',
+      docs,
+    };
+  }
+
+  const budgetCap = normalizedStage === 'build' ? 4200 : BUDGET_CAPS[normalizedBudget];
+  const maxDocs = normalizedStage === 'build' ? 6 : normalizedBudget === 'micro' ? 2 : normalizedBudget === 'standard' ? 5 : 10;
   const wantsReference = /\b(ref|reference|teardown|inspir|example|study)\b/i.test(task);
   const wantsContributing = /\b(contribut|author|add-doc|kb\b|markdown)\b/i.test(task);
   const wantsRefWorkflow = /\b(ref|reference|teardown|analy|pinterest|inspir)\b/i.test(task);
@@ -638,6 +700,11 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
 
   const activeDocs = catalog.docs.filter((d) => {
     if (d.status === 'deprecated') return false;
+    if (normalizedStage === 'build') {
+      if (d.layer === 'workflow' || d.layer === 'art-direction' || d.layer === 'anti-pattern' || d.layer === 'reference') {
+        return false;
+      }
+    }
     if (d.layer === 'reference' && !wantsReference) return false;
     if (d.id === 'workflow-contributing' && !wantsContributing) return false;
     if (d.id === 'workflow-reference-analysis' && !wantsRefWorkflow) return false;
@@ -798,10 +865,12 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
 
   const tryAdd = (doc, reasonText, isRequiredPrereq = false) => {
     if (!doc || selectedIds.has(doc.id) || selected.length >= maxDocs) return;
-    for (const reqId of doc.requires || []) {
-      const reqDoc = byId.get(reqId);
-      if (reqDoc && !selectedIds.has(reqId)) {
-        tryAdd(reqDoc, `required by ${doc.id}`, true);
+    if (normalizedStage !== 'build') {
+      for (const reqId of doc.requires || []) {
+        const reqDoc = byId.get(reqId);
+        if (reqDoc && !selectedIds.has(reqId)) {
+          tryAdd(reqDoc, `required by ${doc.id}`, true);
+        }
       }
     }
     if (selected.length >= maxDocs) return;
@@ -829,7 +898,7 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
     if (totalTokens >= budgetCap || selected.length >= maxDocs) break;
   }
 
-  return {
+  const response = {
     task: task || 'general',
     archetype: effectiveArchetype || 'unspecified',
     stack: stackList,
@@ -838,6 +907,12 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
     total_tokens_est: totalTokens,
     docs: selected,
   };
+  if (normalizedStage === 'build') {
+    response.stage = 'build';
+    response.recommended_engines = recommendedEnginesFor(effectiveArchetype);
+    response.next_step = 'Call kb_engine for the recommended generative craft engine(s) before implementing layout or motion.';
+  }
+  return response;
 }
 
 export function searchCorpus({ query = '', domain = '', layer = '' } = {}) {
@@ -898,23 +973,22 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
   const normalized = (phase || 'review').toLowerCase();
   const checklists = {
     brief: [
-      'Define target audience, primary job-to-be-done, and single emotional register.',
-      'Lock 1–10 scores on all 6 Art-Direction Axes (Expressiveness, Motion Temp, Density, Visual/Copy Ratio, Materiality, Layout Experimentation).',
-      'Commit to an authentic visual centerpiece medium (bespoke imagery, shaded WebGL/Canvas, or monumental typography—never crude SVG product wireframes).',
-      'Name 2–3 category clichés to deliberately refuse, and choose visual-first communication before writing supporting copy.',
+      'Call kb_visual_refs to inspect 2–3 moodboard images, sketch 3 divergent spatial concepts, and KILL Concept #1 (the safe stacked-2-column widget page).',
+      'Refuse warm-beige/charcoal/terracotta Gen-4 editorial slop and commit to 1 non-box centerpiece (imagery, GPU WebGL/GLSL via kb_engine, or 14vw+ kinetic typography).',
+      'Lock 1–10 scores on all 6 Art-Direction Axes and enforce Hero Density Cap: max 1 <=6-word headline, 1 short line, 1 primary CTA, zero floating hero cards.',
+      'Cut 50% of prose before coding.',
     ],
     build: [
-      'Co-design layout hierarchy, sticky scroll choreography, and product-native direct manipulation as one unified system; refuse generic 4-band AI-demo templates.',
-      'Default to semantic HTML, modern CSS, and native Web APIs; justify any library dependencies.',
-      'Eliminate middle dots, em dashes in UI copy/titles, decorative quotes, micro-telemetry clutter, fake section numbers, and overused font clichés.',
-      'Enforce the Single-Mention Fact Rule, optical alignment, consistent surface/border treatment, tabular-nums on metrics, and prefers-reduced-motion.',
+      'Load recommended generative craft engine(s) via kb_engine; use whole-canvas transformations instead of range sliders beside mini dummy cards.',
+      'Cap visible controls per viewport to 3–5; tuck deep manifests inside drawers and never repeat one dataset across multiple lists.',
+      'Verify every declared font-family is loaded via <link> or @font-face (zero silent fallback) and preserve >= 4.5:1 contrast on muted text.',
+      'Enforce Single-Mention Rule, concentric radii only on functional nesting (zero double bezels), zero uppercase decorative eyebrows or AI punctuation tells, and prefers-reduced-motion.',
     ],
     review: [
-      'Render in a real browser across desktop (1440x900 / 1280x800) and mobile (390x844).',
-      'Confirm 0 console errors, 0 failed network requests, and 0 horizontal overflow or clipping.',
-      'Scan adversarially for Gen-1/2/3 AI slop (middle dots, em dashes, quotes, AI font clichés, generic preset-chart boxes, pill navs on brand sites, duplicated specs, scroll-jacking).',
-      'Verify 60fps interaction/scroll smoothness, keyboard focus visibility, accessible ARIA roles, and WCAG contrast.',
-      'Identify the 2 weakest visual or interaction decisions and fix them before handoff.',
+      'Run automated QA via eval/measure.mjs (--dir <build> --out <qa>) and confirm 0 console/network errors, 0 overflow, 0 axe-core violations, and missingDeclaredFonts: [].',
+      'Run the Art-Director Awe Gate on desktop-1440-fold and desktop-1440-full: hide text—does the centerpiece command lighting, silhouette, and musical rhythm?',
+      'Scan adversarially for Gen-4 AI slop: warm-beige/terracotta uniform, uppercase section eyebrows, stacked HTML widget boxes, repeated lists, double-bezel cards, sub-11px ticks.',
+      'Radical Revision Mandate: if the site reads like a polite docs datasheet or widget infographic, redesign its spatial metaphor before handoff.',
     ],
   };
 
@@ -983,5 +1057,138 @@ export function auditCorpus({ staleDays = 180 } = {}) {
     },
     stale_docs: staleDocs,
     unpromoted_references: unpromotedReferences,
+  };
+}
+
+export const ENGINES_DIR = path.join(REPO_ROOT, 'engines');
+export const REFS_DIR = path.join(REPO_ROOT, '.local', 'references');
+
+const ENGINE_PURPOSES = {
+  'webgl-light-field': 'Parameterized GLSL fBM optical caustics, specular pointer light drift, scroll uniform & film-grain dither.',
+  'kinetic-scroll-stage': 'Native-scroll --stage-progress, bounded <=12% parallax, clip-path reveals & sticky chapter switching.',
+  'tactile-spring-controls': 'Damped spring physics, accessible role="slider" rotary dial with relay clicks, and bounded magnetic pull.',
+};
+
+export function getCraftEngine(name = '') {
+  if (!fs.existsSync(ENGINES_DIR)) {
+    throw new Error('engines/ directory is missing.');
+  }
+  const files = fs
+    .readdirSync(ENGINES_DIR)
+    .filter((f) => f.endsWith('.mjs'))
+    .sort();
+  const clean = String(name || '').trim().replace(/\.mjs$/i, '').toLowerCase();
+
+  if (!clean) {
+    return {
+      engines: files.map((file) => {
+        const id = file.replace(/\.mjs$/, '');
+        const abs = path.join(ENGINES_DIR, file);
+        const code = fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n');
+        return {
+          name: id,
+          path: `engines/${file}`,
+          lines: code.trimEnd().split('\n').length,
+          tokens_est: estimateTokens(code),
+          purpose: ENGINE_PURPOSES[id] || '',
+        };
+      }),
+    };
+  }
+
+  const matched = files.find((f) => f.replace(/\.mjs$/, '').toLowerCase() === clean);
+  if (!matched) {
+    throw new Error(`Unknown engine "${name}". Available: ${files.map((f) => f.replace(/\.mjs$/, '')).join(', ')}`);
+  }
+  const id = matched.replace(/\.mjs$/, '');
+  const code = fs.readFileSync(path.join(ENGINES_DIR, matched), 'utf8').replace(/\r\n/g, '\n');
+  return {
+    name: id,
+    path: `engines/${matched}`,
+    lines: code.trimEnd().split('\n').length,
+    tokens_est: estimateTokens(code),
+    purpose: ENGINE_PURPOSES[id] || '',
+    code,
+  };
+}
+
+export function getVisualRefs({ mood = '', archetype = '', limit = 3 } = {}) {
+  const cap = Math.max(1, Math.min(8, Number.parseInt(limit, 10) || 3));
+  const cleanMood = String(mood || '').trim().toLowerCase();
+  const cleanArch = String(archetype || '').trim().toLowerCase();
+  const manifestPath = path.join(REFS_DIR, 'manifest.json');
+
+  if (!fs.existsSync(REFS_DIR)) {
+    return {
+      available: false,
+      count: 0,
+      refs: [],
+      note: 'No .local/references/ directory found. Add moodboard images locally to enable visual reference grounding.',
+    };
+  }
+
+  if (fs.existsSync(manifestPath)) {
+    const data = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const entries = Array.isArray(data.refs) ? data.refs : [];
+    const scored = entries
+      .map((entry) => {
+        const abs = path.join(REFS_DIR, entry.file);
+        if (!fs.existsSync(abs)) return null;
+        let score = 1;
+        const moods = (entry.moods || []).map((m) => m.toLowerCase());
+        const archs = (entry.archetypes || []).map((a) => a.toLowerCase());
+        if (cleanArch && archs.includes(cleanArch)) score += 30;
+        if (cleanMood) {
+          for (const term of cleanMood.split(/[\s,]+/).filter(Boolean)) {
+            if (moods.some((m) => m.includes(term))) score += 25;
+            if ((entry.title || '').toLowerCase().includes(term)) score += 10;
+          }
+        }
+        return {
+          score,
+          ref: {
+            file: entry.file,
+            absPath: toPosix(abs),
+            title: entry.title,
+            moods: entry.moods || [],
+            archetypes: entry.archetypes || [],
+            axes: entry.axes || {},
+            craft_note: entry.craft_note || '',
+          },
+        };
+      })
+      .filter(Boolean);
+
+    scored.sort((a, b) => b.score - a.score || a.ref.file.localeCompare(b.ref.file));
+    const chosen = scored.slice(0, cap).map((s) => s.ref);
+    return {
+      available: chosen.length > 0,
+      source: 'manifest',
+      count: chosen.length,
+      instruction: chosen.length > 0 ? 'Inspect these 2-3 images with read_file during Brief stage to calibrate contrast, typography scale, and spatial breathing room.' : '',
+      refs: chosen,
+    };
+  }
+
+  const fallbackImgs = fs
+    .readdirSync(REFS_DIR)
+    .filter((f) => /\.(png|jpe?g|webp|avif)$/i.test(f))
+    .sort()
+    .slice(0, cap)
+    .map((file) => ({
+      file,
+      absPath: toPosix(path.join(REFS_DIR, file)),
+      title: file,
+      moods: [],
+      archetypes: [],
+      axes: {},
+      craft_note: 'Unindexed local reference image; inspect via read_file.',
+    }));
+
+  return {
+    available: fallbackImgs.length > 0,
+    source: 'directory-scan',
+    count: fallbackImgs.length,
+    refs: fallbackImgs,
   };
 }

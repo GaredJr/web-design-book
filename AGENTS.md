@@ -6,10 +6,11 @@ You are operating with a modular frontend design intelligence system. Your goal 
 
 **Never** scan or read the entire `kb/` tree. Retrieve only what the current task needs:
 
-- **Path A — MCP Server (Preferred across repos):**
-  1. Call `kb_route({ task, archetype, stack, budget })` to get a prioritized reading list within budget.
-  2. Call `kb_read({ ids, mode: "summary" | "principles" | "full" })` starting with `"principles"` for conceptual guidance and `"full"` only for modules you are actively implementing.
-  3. Call `kb_checklist({ phase, archetype })` at `brief`, `build`, and `review` gates.
+- **Path A — MCP Server (v4.0 3-Stage Creative Loop — Recommended for Flagship/Full-Page):**
+  1. **Brief Stage (`3 Concepts — Kill #1`):** Call `kb_route({ task, archetype, stage: "brief" })` + `kb_visual_refs({ mood, archetype })`, inspect 2–3 images, sketch 3 divergent spatial concepts and discard Concept #1 (the safe stacked-2-column page), lock 1 non-box centerpiece + 6 axes.
+  2. **Build Stage:** Call `kb_route({ task, archetype, stack, stage: "build" })` + `kb_engine({ name })`, build whole-canvas transformations instead of slider+card boxes.
+  3. **Review Stage:** Call `kb_route({ task, archetype, stage: "review" })` + `kb_checklist({ phase: "review" })` and run `node g:/Antigravity/web-design-book/eval/measure.mjs --dir <build> --out <qa>` to pass browser QA (`0` axe/font/runtime errors) and the Art-Director Awe Gate.
+  *(For quick Tier 0/1 edits, call `kb_route({ task, budget: "micro" | "standard" })` in one shot.)*
 - **Path B — Direct Markdown (2-Hop Fallback):**
   1. Hop 1: Read [router/task-router.md](./router/task-router.md) to match your task type and context budget.
   2. Hop 2: Read only the listed files in `workflows/` and `kb/`.
@@ -17,10 +18,10 @@ You are operating with a modular frontend design intelligence system. Your goal 
 ### Context-Budget Tiers
 - **Tier 0 (`micro`, 500–1,200 tokens):** Tweak spacing, type scale, contrast, or hover feel. Load 1 slice + 1 targeted anti-pattern.
 - **Tier 1 (`component`, 1,500–3,500 tokens):** Build a navigation system, hero, scroll reveal, or table. Load art-direction slice + 1–2 domain docs + 1 tech doc.
-- **Tier 2 (`full-page`, 3,500–7,000 tokens):** Build a landing page, portfolio, dashboard, or product page. Load [design-process.md](./workflows/design-process.md) + archetype overlay + 2–3 core docs + stack guide + [design-review.md](./workflows/design-review.md).
-- **Tier 3 (`flagship`, ~2,500–3,500 tokens/phase):** Multi-page or WebGL-heavy experience. Load incrementally per phase—never all upfront.
+- **Tier 2 (`full-page`, 3,500–7,000 tokens):** Build a landing page, portfolio, dashboard, or product page using the 3-Stage Creative Loop (`brief` <=2.6k -> `build` <=4.2k -> `review` <=2.6k, ~6.5k total with zero bloat).
+- **Tier 3 (`flagship`, ~2,500–3,500 tokens/phase):** Multi-page or WebGL-heavy experience staged across phases—never all upfront.
 
-**Stop-Retrieval Rule:** Stop reading once you have (1) art-direction axis calibration, (2) the primary design/motion mechanics, and (3) the implementation pattern needed. Do not read `lab/`, `eval/`, or `templates/` during project builds.
+**Stop-Retrieval Rule:** Stop reading once you have calibrated your centerpiece, motion mechanics, and pattern. Never scan `engines/`, `primitives/`, `lab/`, `eval/`, or `templates/` directly—retrieve craft engines strictly through `kb_engine` (`node tools/kb-cli.mjs engine`).
 
 ## 2. The 4-Step Design Judgment Loop
 

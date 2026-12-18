@@ -6,7 +6,7 @@ layer: anti-pattern
 applies_to: [all]
 stack: []
 budget_tier: micro
-tokens_est: 881
+tokens_est: 967
 requires: []
 related: [anti-pattern-ai-slop, anti-pattern-copy-clutter, art-direction-originality, foundation-hierarchy-composition]
 status: validated
@@ -26,10 +26,10 @@ last_verified: 2026-12-16
 
 Eliminating neon glow blobs and card-soup is no longer enough. Modern AI sites still expose themselves through subtle visual, typographic, and structural tells:
 
-1. **Synthetic Punctuation, Quotes & Poetic Prose Tics:** Middle dots (`· `), em dashes in UI copy, titles, or buttons, double slashes (`//`), decorative quotation marks, and formulaic `"X, not Y"` copy signal LLMs immediately. Separate items with whitespace or commas and write direct technical prose.
-2. **Exhausted "AI Luxury" Font Bundle:** Pairing `Space Grotesk` or `Inter` with italic `Instrument Serif` spans inside `<h1>`s and `JetBrains Mono` labels has become an AI tell. Use one disciplined grotesque family across scale and weight shifts, or a non-cliché domain pairing.
-3. **Generic 4-Band "AI Demo" Skeleton:** Stacking `dark hero + two buttons` -> `preset tabs + flat wave canvas` -> `50/50 image + 4-row accordion` -> `spec table` feels assembly-line synthetic. Invent real layout and interaction: poster-scale typography, pinned scroll chapters, or product-native manipulation.
-4. **Micro-Telemetry & Metric Duplication:** Decorative HUD prefixes (`DR`, `FS`, `CH-01`) and repeating metrics across sections pad empty space. Follow the **Single-Mention Fact Rule**: state each quantitative figure once.
+1. **Synthetic Punctuation, Emoji & Hype Copy:** Middle dots (`· `), em dashes in UI copy/titles, emoji prefixes on headings/bullets, decorative quotes, `"X, not Y"` antithesis slogans, and generic hype proof (*"10,000+ innovative teams"*) signal LLMs immediately. Separate items with whitespace or commas and write grounded copy.
+2. **Gen-4 "Editorial AI Slop" Uniform & Cliché Fonts:** Warm cream/beige (`#f4f0e6`/`#f5f3ec`) + charcoal (`#141517`) + burnt terracotta (`#a82d18`) + uppercase colored eyebrows (`SYSTEM TOPOLOGY`)—or pairing `Space Grotesk`/`Inter` with italic `Instrument Serif`—is the new default AI template. Commit to fresh chromatic territories (pure `#000`/`#fff` + electric pigment, deep pitch-black chrome, saturated color blocking, or atmospheric photography).
+3. **Stacked HTML Widget Boxes & Double Bezels:** Cramping sliders beside dummy preview cards inside bordered boxes, nesting `.outer > .inner` double bezels, repeating items across adjacent lists, or locking every section inside `1240px` stripes reads as a docs infographic. Transform the **entire viewport or WebGL stage** directly and break edge-to-edge on multiple chapters.
+4. **Telemetry, Duplicated Charts & Tiny Labels:** Decorative HUD tags (`DR`, `FS`), repeating metrics or the same dataset/chart across consecutive bands, and sub-`11px` leading-zero canvas ticks (`05`, `FND`) clutter the page. Enforce the **Single-Mention Rule** for both facts and visualizations.
 5. **Wireframe SVGs, Fake Plinths & Pill Navs:** Never draw hardware with flat `<rect>`/`<circle>` strokes, fake cutouts with offset gray plinth boxes, or drop `999px` pill docks onto brand sites. Use cohesive photography, lit WebGL/Canvas, or sculptural Swiss typography.
 
 ## Implementation Patterns

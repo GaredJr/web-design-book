@@ -70,7 +70,51 @@ async function testMcpFromForeignDir() {
 
     const toolsList = await request(2, 'tools/list');
     const toolNames = toolsList.result.tools.map((t) => t.name);
-    assert.deepEqual(toolNames, ['kb_route', 'kb_read', 'kb_search', 'kb_checklist']);
+    assert.deepEqual(toolNames, ['kb_route', 'kb_read', 'kb_search', 'kb_checklist', 'kb_engine', 'kb_visual_refs']);
+
+    const briefStageRes = await request(8, 'tools/call', {
+      name: 'kb_route',
+      arguments: { task: 'build showcase landing', archetype: 'marketing', stage: 'brief' },
+    });
+    assert.ok(!briefStageRes.result.isError);
+    const briefStage = JSON.parse(briefStageRes.result.content[0].text);
+    assert.equal(briefStage.stage, 'brief');
+    assert.ok(briefStage.total_tokens_est <= 2600);
+    assert.ok(briefStage.docs.some((d) => d.id === 'art-direction-originality'));
+
+    const buildStageRes = await request(9, 'tools/call', {
+      name: 'kb_route',
+      arguments: { task: 'build hardware showcase', archetype: 'ecommerce', stack: ['native', 'css'], stage: 'build' },
+    });
+    assert.ok(!buildStageRes.result.isError);
+    const buildStage = JSON.parse(buildStageRes.result.content[0].text);
+    assert.equal(buildStage.stage, 'build');
+    assert.ok(buildStage.total_tokens_est <= 4200);
+    assert.ok(Array.isArray(buildStage.recommended_engines) && buildStage.recommended_engines.length >= 1);
+
+    const engineListRes = await request(10, 'tools/call', {
+      name: 'kb_engine',
+      arguments: {},
+    });
+    assert.ok(!engineListRes.result.isError);
+    const engineList = JSON.parse(engineListRes.result.content[0].text);
+    assert.equal(engineList.engines.length, 3);
+
+    const engineCodeRes = await request(11, 'tools/call', {
+      name: 'kb_engine',
+      arguments: { name: 'webgl-light-field' },
+    });
+    assert.ok(!engineCodeRes.result.isError);
+    const engineCode = JSON.parse(engineCodeRes.result.content[0].text);
+    assert.ok(engineCode.code.includes('mountLightField'));
+
+    const visualRefsRes = await request(12, 'tools/call', {
+      name: 'kb_visual_refs',
+      arguments: { mood: 'dark-atmospheric', archetype: 'marketing', limit: 2 },
+    });
+    assert.ok(!visualRefsRes.result.isError);
+    const visualRefs = JSON.parse(visualRefsRes.result.content[0].text);
+    assert.ok(typeof visualRefs.count === 'number');
 
     const routeRes = await request(3, 'tools/call', {
       name: 'kb_route',
@@ -123,19 +167,19 @@ async function testMcpFromForeignDir() {
 }
 
 async function runTests() {
-  console.log('1. Testing build-index and validate (43 documents)...');
+  console.log('1. Testing build-index and validate (44 documents)...');
   runCli(['build-index']);
   const valOut = runCli(['validate']);
-  assert.ok(valOut.includes('Validated 43 documents.'), `Unexpected validate output:\n${valOut}`);
+  assert.ok(valOut.includes('Validated 44 documents.'), `Unexpected validate output:\n${valOut}`);
   assert.ok(valOut.includes('0 errors, 0 broken links.'), `Unexpected validate output:\n${valOut}`);
   assert.ok(!valOut.includes('Warnings ('), `Unexpected warnings:\n${valOut}`);
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'catalog.json')));
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'INDEX.md')));
 
   const catalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'catalog.json'), 'utf8'));
-  assert.equal(catalog.doc_count, 43);
+  assert.equal(catalog.doc_count, 44);
   assert.ok(
-    !catalog.docs.some((d) => /^(lab|eval|primitives)\//.test(d.path)),
+    !catalog.docs.some((d) => /^(lab|eval|primitives|engines)\//.test(d.path)),
     'Quarantined directories must never appear in catalog.json'
   );
 
@@ -274,7 +318,7 @@ async function runTests() {
 
   console.log('7. Testing corpus audit & headless primitives line cap...');
   const auditJson = JSON.parse(runCli(['audit', '--json']));
-  assert.equal(auditJson.doc_count, 43);
+  assert.equal(auditJson.doc_count, 44);
   assert.equal(auditJson.unpromoted_references.length, 0);
   assert.equal(auditJson.stale_docs.length, 0);
 
@@ -285,6 +329,18 @@ async function runTests() {
     fs.readFileSync(cssPath, 'utf8').trimEnd().split('\n').length +
     fs.readFileSync(mjsPath, 'utf8').trimEnd().split('\n').length;
   assert.ok(totalLines <= 250, `Headless primitives exceeded 250-line cap: ${totalLines}`);
+
+  console.log('8. Testing generative craft engines (<= 140 lines) and CLI refs/stage routes...');
+  const enginesDir = path.join(REPO_ROOT, 'engines');
+  const engineFiles = fs.readdirSync(enginesDir).filter((f) => f.endsWith('.mjs'));
+  assert.equal(engineFiles.length, 3);
+  for (const ef of engineFiles) {
+    const lineCount = fs.readFileSync(path.join(enginesDir, ef), 'utf8').trimEnd().split('\n').length;
+    assert.ok(lineCount <= 140, `Engine ${ef} exceeded 140-line cap: ${lineCount}`);
+  }
+  const revStage = JSON.parse(runCli(['route', '--task', 'review launch page', '--stage', 'review', '--json']));
+  assert.equal(revStage.stage, 'review');
+  assert.ok(revStage.total_tokens_est <= 2600);
 
   console.log('All Phase 0 - Phase 5 checks passed.');
 }

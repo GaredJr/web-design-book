@@ -6,6 +6,7 @@
     "eval/",
     "tools/",
     "primitives/",
+    "engines/",
     ".local/",
     "node_modules/"
   ]
