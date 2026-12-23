@@ -94,9 +94,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1083,
-      "principles_tokens_est": 589,
-      "compact_tokens_est": 238,
+      "tokens_est": 1274,
+      "principles_tokens_est": 779,
+      "compact_tokens_est": 211,
       "requires": [],
       "related": [
         "foundation-hierarchy-composition",
@@ -104,7 +104,7 @@
         "anti-pattern-ai-slop"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-23",
       "summary": {
         "use_when": "Designing page rhythm, grid geometry, responsive containers, or fixing layouts that feel cramped or uniformly boxed in.",
         "skip_when": "Adjusting isolated animation curves, shaders, or color contrast.",
@@ -133,9 +133,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1129,
-      "principles_tokens_est": 805,
-      "compact_tokens_est": 198,
+      "tokens_est": 1156,
+      "principles_tokens_est": 794,
+      "compact_tokens_est": 217,
       "requires": [],
       "related": [
         "foundation-hierarchy-composition",
@@ -143,7 +143,7 @@
         "anti-pattern-copy-clutter"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-23",
       "summary": {
         "use_when": "Selecting typefaces, establishing scale ratios, calibrating line-height/tracking, or formatting numeric UI data.",
         "skip_when": "Working strictly on shader math, color contrast, or motion easing curves with locked typography.",
@@ -173,9 +173,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1144,
-      "principles_tokens_est": 814,
-      "compact_tokens_est": 237,
+      "tokens_est": 1097,
+      "principles_tokens_est": 768,
+      "compact_tokens_est": 214,
       "requires": [],
       "related": [
         "foundation-typography",
@@ -183,7 +183,7 @@
         "art-direction-originality"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-23",
       "summary": {
         "use_when": "Structuring any viewport, hero, landing page, or workspace so attention flows unmistakably without generic horizontal box stacks.",
         "skip_when": "Performing an isolated CSS color, easing, or spacing tweak on an already-locked composition.",
@@ -196,6 +196,7 @@
         "Core Principles",
         "One Primary Anchor Per Viewport",
         "Escaping the Horizontal Rectangle Stack",
+        "Anti-Generic Compositions",
         "Optical Alignment Over Mathematical Stubbornness",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",
@@ -259,8 +260,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1126,
-      "principles_tokens_est": 835,
+      "tokens_est": 1226,
+      "principles_tokens_est": 935,
       "compact_tokens_est": 227,
       "requires": [
         "art-direction-axes-brief"
@@ -1143,8 +1144,8 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 967,
-      "principles_tokens_est": 722,
+      "tokens_est": 1019,
+      "principles_tokens_est": 775,
       "compact_tokens_est": 203,
       "requires": [],
       "related": [
@@ -1154,7 +1155,7 @@
         "foundation-hierarchy-composition"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-23",
       "summary": {
         "use_when": "Reviewing or building any website to catch Gen-3 AI tells: synthetic punctuation, cliché font pairings, crude SVG schematics, floating pill navs, and generic 4-band demo templates.",
         "skip_when": "Auditing only Gen-1/Gen-2 visual bloat (`gen1-gen2-ai-slop`) or isolated headline verbosity (`copy-and-label-clutter`).",
@@ -1181,7 +1182,7 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 803,
+      "tokens_est": 832,
       "principles_tokens_est": 633,
       "compact_tokens_est": 206,
       "requires": [],
@@ -1191,7 +1192,7 @@
         "foundation-typography"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-23",
       "summary": {
         "use_when": "Reviewing headlines, eyebrows, badges, card descriptions, or micro-labels for AI-generated verbosity and fake sophistication.",
         "skip_when": "Writing purely CSS/WebGL shader logic with no UI text.",
@@ -1752,15 +1753,15 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 753,
-      "principles_tokens_est": 523,
+      "tokens_est": 817,
+      "principles_tokens_est": 587,
       "compact_tokens_est": 227,
       "requires": [],
       "related": [
         "workflow-design-review"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-23",
       "summary": {
         "use_when": "Starting any component, landing page, application interface, or flagship experience above Tier 0.",
         "skip_when": "Making an isolated CSS bugfix or single-token tweak with locked layout and motion.",
@@ -1790,7 +1791,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 873,
+      "tokens_est": 903,
       "principles_tokens_est": 580,
       "compact_tokens_est": 205,
       "requires": [
@@ -1798,7 +1799,7 @@
       ],
       "related": [],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-23",
       "summary": {
         "use_when": "Reviewing any generated or existing website, component, or prototype before delivery.",
         "skip_when": "Still in Phase A conceptual briefing with no rendered output to inspect.",

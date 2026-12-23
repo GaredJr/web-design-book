@@ -176,6 +176,177 @@ function parseFontFaceFamilies(css) {
   return loaded;
 }
 
+const DISPLAY_ONLY_FONTS = new Set([
+  'bricolage grotesque', 'syne', 'fraunces', 'anton', 'bebas neue',
+  'oswald', 'playfair display', 'unbounded',
+]);
+
+function parseCssFontSizePx(val) {
+  const s = String(val || '').trim().toLowerCase();
+  if (!s || s === '0' || s === '0px' || s === '0rem' || s.startsWith('var(') || s.includes('inherit') || s.includes('initial')) {
+    return null;
+  }
+  const clampMatch = /^clamp\(\s*([^,]+),/i.exec(s);
+  const candidate = clampMatch ? clampMatch[1].trim() : s;
+  const pxMatch = /^([0-9]*\.?[0-9]+)px$/i.exec(candidate);
+  if (pxMatch) return Number.parseFloat(pxMatch[1]);
+  const remMatch = /^([0-9]*\.?[0-9]+)rem$/i.exec(candidate);
+  if (remMatch) return Number.parseFloat(remMatch[1]) * 16;
+  return null;
+}
+
+function scanCssFontSizes(cleanCss, raw, file, baseOffset, add) {
+  const blockRe = /([^{}]+)\{([^{}]*)\}/g;
+  let bm;
+  while ((bm = blockRe.exec(cleanCss)) !== null) {
+    const selector = bm[1].trim();
+    const decls = bm[2];
+    if (/^@(?:keyframes|font-face)/i.test(selector) || /\bsr-only\b|\bvisually-hidden\b/i.test(selector)) {
+      continue;
+    }
+    const fsRe = /\bfont-size\s*:\s*([^;]+)/gi;
+    let fm;
+    while ((fm = fsRe.exec(decls)) !== null) {
+      const px = parseCssFontSizePx(fm[1]);
+      if (px === null || px <= 0) continue;
+      const absIdx = baseOffset + bm.index + bm[1].length + 1 + fm.index;
+      if (px < 12) {
+        add('tiny-font-size', 'error', file, lineNumberAt(raw, absIdx), `Font size ${px.toFixed(1)}px is below the 12px error floor (${fm[1].trim()}).`, snippetAt(raw, absIdx));
+      } else if (px < 13) {
+        add('tiny-font-size', 'warning', file, lineNumberAt(raw, absIdx), `Font size ${px.toFixed(1)}px is below the 13px readability floor (${fm[1].trim()}).`, snippetAt(raw, absIdx));
+      }
+    }
+  }
+}
+
+function parseGoogleFontWeightSpecs(text, raw, file) {
+  const specs = [];
+  const urlRe = /fonts\.googleapis\.com\/css2?\?[^"'()\s>]+/gi;
+  let m;
+  while ((m = urlRe.exec(text)) !== null) {
+    const urlStr = m[0];
+    const famRe = /family=([^&"'<>]+)/gi;
+    let fm;
+    while ((fm = famRe.exec(urlStr)) !== null) {
+      const decoded = decodeURIComponent(fm[1].replace(/\+/g, ' '));
+      const [rawName, axisPart = ''] = decoded.split(':');
+      const name = (rawName || '').trim();
+      if (!name) continue;
+      let has400 = false;
+      let hasMidOrBold = false;
+      let hasRange = false;
+      if (!axisPart) {
+        has400 = true;
+      } else {
+        const wghtMatch = /wght@([0-9.;,]+)/i.exec(axisPart);
+        if (!wghtMatch) {
+          has400 = true;
+        } else {
+          const tokens = wghtMatch[1].split(';').map((t) => t.trim()).filter(Boolean);
+          for (const tok of tokens) {
+            const wPart = tok.includes(',') ? tok.split(',').pop() : tok;
+            if (wPart.includes('..')) {
+              const [lo, hi] = wPart.split('..').map((n) => Number.parseInt(n, 10));
+              hasRange = true;
+              if (Number.isFinite(lo) && Number.isFinite(hi) && lo <= 400 && hi >= 400) has400 = true;
+            } else {
+              const w = Number.parseInt(wPart, 10);
+              if (w === 400) has400 = true;
+              if (w === 500 || w === 600 || w === 700) hasMidOrBold = true;
+            }
+          }
+        }
+      }
+      specs.push({
+        name,
+        lower: name.toLowerCase(),
+        isMono: /\bmono\b|\bcode\b/i.test(name),
+        has400,
+        hasMidOrBold,
+        hasRange,
+        file,
+        line: lineNumberAt(raw, m.index),
+        snippet: snippetAt(raw, m.index),
+      });
+    }
+  }
+  return specs;
+}
+
+function hasHorizontalPaddingValue(val) {
+  const s = String(val || '').trim();
+  if (!s) return false;
+  const zeroRe = /^(?:0|0px|0rem|0em|0%|none|initial|unset)$/i;
+  return !zeroRe.test(s);
+}
+
+function scanDoubleGutterCss(cleanCss) {
+  const hits = new Set();
+  const blockRe = /([^{}]+)\{([^{}]*)\}/g;
+  let bm;
+  while ((bm = blockRe.exec(cleanCss)) !== null) {
+    const selector = bm[1].trim();
+    const decls = bm[2];
+    const bandMatch = selector.match(/\.(forge-mosaic-band|band--[a-z0-9_-]+|section-band)\b/gi);
+    if (!bandMatch) continue;
+    let hasInlinePad = false;
+    const piMatch = /\bpadding-inline(?:-start|-end)?\s*:\s*([^;]+)/i.exec(decls);
+    if (piMatch && hasHorizontalPaddingValue(piMatch[1])) hasInlinePad = true;
+    const plMatch = /\bpadding-(?:left|right)\s*:\s*([^;]+)/i.exec(decls);
+    if (plMatch && hasHorizontalPaddingValue(plMatch[1])) hasInlinePad = true;
+    const pMatch = /(?:^|;)\s*padding\s*:\s*([^;]+)/i.exec(decls);
+    if (pMatch) {
+      const parts = [];
+      let depth = 0;
+      let cur = '';
+      for (const ch of pMatch[1].trim()) {
+        if (ch === '(') depth += 1;
+        else if (ch === ')' && depth > 0) depth -= 1;
+        if (/\s/.test(ch) && depth === 0) {
+          if (cur) parts.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur) parts.push(cur);
+      if (parts.length === 1 && hasHorizontalPaddingValue(parts[0])) hasInlinePad = true;
+      if (parts.length === 2 && hasHorizontalPaddingValue(parts[1])) hasInlinePad = true;
+      if (parts.length === 3 && hasHorizontalPaddingValue(parts[1])) hasInlinePad = true;
+      if (parts.length >= 4 && (hasHorizontalPaddingValue(parts[1]) || hasHorizontalPaddingValue(parts[3]))) hasInlinePad = true;
+    }
+    if (hasInlinePad) {
+      for (const cls of bandMatch) hits.add(cls.slice(1).toLowerCase());
+    }
+  }
+  return hits;
+}
+
+function findNestedElements(html, openRe, tagExtractor) {
+  const results = [];
+  let m;
+  while ((m = openRe.exec(html)) !== null) {
+    const tag = tagExtractor(m).toLowerCase();
+    const startIdx = m.index + m[0].length;
+    const tagRe = new RegExp(`<(\\/?)${tag}\\b[^>]*>`, 'gi');
+    tagRe.lastIndex = startIdx;
+    let depth = 1;
+    let endIdx = html.length;
+    let tm;
+    while ((tm = tagRe.exec(html)) !== null) {
+      if (tm[0].endsWith('/>')) continue;
+      if (tm[1] === '/') depth -= 1;
+      else depth += 1;
+      if (depth === 0) {
+        endIdx = tm.index;
+        break;
+      }
+    }
+    results.push({ match: m, index: m.index, inner: html.slice(startIdx, endIdx) });
+  }
+  return results;
+}
+
 function hasRoleListWithButton(html) {
   const issues = [];
   const openRe = /<([a-z][a-z0-9-]*)\b([^>]*\brole\s*=\s*["']list["'][^>]*)>/gi;
@@ -230,12 +401,62 @@ export function lintBuildDir(dirPath) {
   // Corpus-wide accumulators for paired/cross-file checks
   const loadedFonts = new Set();
   const declaredFonts = []; // { name, file, line, snippet }
+  const googleWeightSpecs = [];
+  const cssCustomFontVars = new Map(); // '--font-display' -> 'Bricolage Grotesque'
+  let htmlOrBodyFont = null; // { name, rawValue, selector, file, line, snippet }
+  let bodyOverrideFont = null; // { name, file, line, snippet }
+  const bandClassesWithHorizPad = new Set();
+  const bandClassesWrappingContainer = [];
   const beigeHits = [];
   const terracottaHits = [];
   let hasSpaceGrotesk = null;
   let hasInstrumentSerifItalic = null;
   let hasTabularNums = false;
   let kpiSignalCount = 0;
+
+  const inspectCssForV6 = (cleanCss, raw, file, baseOffset) => {
+    scanCssFontSizes(cleanCss, raw, file, baseOffset, add);
+    for (const cls of scanDoubleGutterCss(cleanCss)) bandClassesWithHorizPad.add(cls);
+
+    const blockRe = /([^{}]+)\{([^{}]*)\}/g;
+    let bm;
+    while ((bm = blockRe.exec(cleanCss)) !== null) {
+      const selector = bm[1].trim();
+      const decls = bm[2];
+      if (/^@font-face/i.test(selector) || /^@keyframes/i.test(selector)) continue;
+
+      const varRe = /(--font(?:-[a-z0-9-]+)?)\s*:\s*([^;]+)/gi;
+      let vm;
+      while ((vm = varRe.exec(decls)) !== null) {
+        const first = normalizeFontName(vm[2].split(',')[0]);
+        if (first && !first.startsWith('var(')) cssCustomFontVars.set(vm[1].toLowerCase(), first);
+        if (vm[1].toLowerCase() === '--font-body') {
+          const absIdx = baseOffset + bm.index + bm[1].length + 1 + vm.index;
+          bodyOverrideFont = { name: first, file, line: lineNumberAt(raw, absIdx), snippet: snippetAt(raw, absIdx) };
+        }
+      }
+
+      const selParts = selector.split(',').map((p) => p.trim().toLowerCase());
+      const targetsHtml = selParts.some((p) => p === 'html' || p === 'body' || p === 'html, body');
+      const targetsBodyOnly = selParts.some((p) => p === 'body');
+      if (targetsHtml) {
+        const ffMatch = /\bfont-family\s*:\s*([^;]+)/i.exec(decls);
+        if (ffMatch) {
+          const absIdx = baseOffset + bm.index + bm[1].length + 1 + ffMatch.index;
+          const entry = {
+            rawValue: ffMatch[1].trim(),
+            name: normalizeFontName(ffMatch[1].split(',')[0]),
+            selector,
+            file,
+            line: lineNumberAt(raw, absIdx),
+            snippet: snippetAt(raw, absIdx),
+          };
+          if (targetsBodyOnly && bodyOverrideFont === null) bodyOverrideFont = entry;
+          if (!htmlOrBodyFont) htmlOrBodyFont = entry;
+        }
+      }
+    }
+  };
 
   for (const file of files) {
     const ext = path.extname(file).toLowerCase();
@@ -258,9 +479,11 @@ export function lintBuildDir(dirPath) {
 
     // Google Fonts links & @font-face
     for (const f of parseGoogleFontFamilies(raw)) loadedFonts.add(f);
+    for (const spec of parseGoogleFontWeightSpecs(raw, raw, file)) googleWeightSpecs.push(spec);
     if (ext === '.css') {
       const cleanCss = stripCssComments(raw);
       for (const f of parseFontFaceFamilies(cleanCss)) loadedFonts.add(f);
+      inspectCssForV6(cleanCss, raw, file, 0);
       if (/tabular-nums/i.test(cleanCss)) hasTabularNums = true;
       if (/space\s+grotesk/i.test(cleanCss) && !hasSpaceGrotesk) {
         const idx = cleanCss.search(/space\s+grotesk/i);
@@ -333,7 +556,9 @@ export function lintBuildDir(dirPath) {
       // Inline <style> checks
       for (const blk of extractStyleBlocks(noComments)) {
         const cleanCss = stripCssComments(blk.content);
+        const contentOffset = raw.indexOf(blk.content, blk.index);
         for (const f of parseFontFaceFamilies(cleanCss)) loadedFonts.add(f);
+        inspectCssForV6(cleanCss, raw, file, contentOffset >= 0 ? contentOffset : blk.index);
         if (/tabular-nums/i.test(cleanCss)) hasTabularNums = true;
         const ffRe = /(?:font-family|--font(?:-[a-z0-9-]+)?)\s*:\s*([^;}{]+)/gi;
         let fm;
@@ -420,6 +645,165 @@ export function lintBuildDir(dirPath) {
       if (kpiClassMatches) kpiSignalCount += kpiClassMatches.length;
       const numericMatches = visible.match(/\b\d{1,3}(?:,\d{3})+\b|\b\d+(?:\.\d+)?\s*(?:%|ms|fps|px|kb|tokens?|dae|kr)(?=[\s.,;:!?)\]}]|$)/gi);
       if (numericMatches) kpiSignalCount += numericMatches.length;
+
+      // 10. v6.0 status-dot-eyebrow
+      const eyebrowWrappers = findNestedElements(
+        noComments,
+        /<([a-z][a-z0-9-]*)\b[^>]*class\s*=\s*["'][^"']*\b(?:hero__tag|eyebrow|kicker|badge)\b[^"']*["'][^>]*>/gi,
+        (m) => m[1],
+      );
+      for (const ew of eyebrowWrappers) {
+        if (/class\s*=\s*["'][^"']*\b(?:hero__dot|eyebrow-dot|status-dot)\b/i.test(ew.inner)) {
+          add('status-dot-eyebrow', 'warning', file, lineNumberAt(raw, ew.index), 'Status-dot hero/eyebrow pill detected; remove synthetic status dots from static headlines.', snippetAt(raw, ew.index));
+        }
+      }
+
+      // 11. v6.0 disguised-step-prefix (Proof A:, Step A, Step 01, 01 /)
+      const prefixRe = /(?:^|[\s>])((?:Proof|Step)\s+(?:[A-Z]|\d{1,2})(?::|\b)|0\d\s*\/)/;
+      const headingTargets = findNestedElements(
+        noComments,
+        /<(h[1-6]|div|span|p)\b([^>]*)>/gi,
+        (m) => m[1],
+      );
+      for (const ht of headingTargets) {
+        const isHeading = /^h[1-6]$/i.test(ht.match[1]);
+        const hasLabelClass = /class\s*=\s*["'][^"']*\b(?:kicker|eyebrow|step|label)\b/i.test(ht.match[2] || '');
+        if (!isHeading && !hasLabelClass) continue;
+        const innerText = ht.inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const pm = prefixRe.exec(innerText);
+        if (pm) {
+          add('disguised-step-prefix', 'warning', file, lineNumberAt(raw, ht.index), `Disguised sequence prefix "${pm[1].trim()}" detected in heading or label.`, innerText.slice(0, 80));
+        }
+      }
+
+      // 12. v6.0 control-overload (> 6 buttons in a single card/article)
+      const cardBlocks = findNestedElements(
+        noComments,
+        /<(article|[a-z][a-z0-9-]*)\b([^>]*)>/gi,
+        (m) => m[1],
+      );
+      for (const cb of cardBlocks) {
+        const isArticle = cb.match[1].toLowerCase() === 'article';
+        const isPaperCard = /class\s*=\s*["'][^"']*\bforge-paper-card\b/i.test(cb.match[2] || '');
+        if (!isArticle && !isPaperCard) continue;
+        const btns = cb.inner.match(/<button\b/gi) || [];
+        if (btns.length > 6) {
+          add('control-overload', 'warning', file, lineNumberAt(raw, cb.index), `Card/article contains ${btns.length} buttons (target <= 5-6 controls per module).`, snippetAt(raw, cb.index));
+        }
+      }
+
+      // 13. v6.0 copy-cta-spam (> 3 Copy CTA buttons on a single page)
+      const copyBtnIndices = new Set();
+      const dataCopyRe = /<(?:button|a)\b[^>]*\bdata-copy\b[^>]*>/gi;
+      let dcm;
+      while ((dcm = dataCopyRe.exec(noComments)) !== null) copyBtnIndices.add(dcm.index);
+      const btnTextRe = /<button\b[^>]*>([\s\S]*?)<\/button>/gi;
+      let btm;
+      while ((btm = btnTextRe.exec(noComments)) !== null) {
+        const txt = btm[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (/^copy\b/i.test(txt)) copyBtnIndices.add(btm.index);
+      }
+      if (copyBtnIndices.size > 3) {
+        add('copy-cta-spam', 'warning', file, 1, `Found ${copyBtnIndices.size} Copy buttons on one page (target <= 2-3 primary copy affordances).`, 'Consolidate redundant Copy CLI buttons.');
+      }
+
+      // 14. v6.0 track full-bleed bands wrapping .container for double-gutter check
+      const bandBlocks = findNestedElements(
+        noComments,
+        /<([a-z][a-z0-9-]*)\b[^>]*class\s*=\s*["']([^"']*\b(?:forge-mosaic-band|band--[a-z0-9_-]+|section-band)\b[^"']*)["'][^>]*>/gi,
+        (m) => m[1],
+      );
+      for (const bb of bandBlocks) {
+        if (/class\s*=\s*["'][^"']*\bcontainer\b/i.test(bb.inner)) {
+          const classes = (bb.match[2] || '').toLowerCase().match(/\b(?:forge-mosaic-band|band--[a-z0-9_-]+|section-band)\b/g) || [];
+          for (const cls of classes) {
+            bandClassesWrappingContainer.push({ cls, file, line: lineNumberAt(raw, bb.index), snippet: snippetAt(raw, bb.index) });
+          }
+        }
+      }
+
+      // 15. v6.3 generic-monogram-badge (1-2 letter non-SVG brand mark or header hamburger button)
+      const monogramMarks = findNestedElements(
+        noComments,
+        /<(span|div)\b[^>]*class\s*=\s*["'][^"']*\b(?:brand__mark|logo-box|brand-mark|logo__box|brand-badge|logo__mark)\b[^"']*["'][^>]*>/gi,
+        (m) => m[1],
+      );
+      for (const mm of monogramMarks) {
+        if (/<svg\b/i.test(mm.inner)) continue;
+        const innerText = mm.inner.replace(/<[^>]+>/g, '').replace(/\s+/g, '').trim();
+        if (/^[A-Za-z0-9]{1,2}$/.test(innerText)) {
+          add(
+            'generic-monogram-badge',
+            'warning',
+            file,
+            lineNumberAt(raw, mm.index),
+            `Generic ${innerText.length}-character text monogram badge ("${innerText}") detected; replace with a bespoke SVG emblem (kb_forge "icons" brand-matrix).`,
+            snippetAt(raw, mm.index),
+          );
+        }
+      }
+      const headerBlocks = findNestedElements(
+        noComments,
+        /<(header)\b[^>]*>/gi,
+        (m) => m[1],
+      );
+      for (const hb of headerBlocks) {
+        const burgerRe = /<(?:button|a|span|div|svg)\b[^>]*(?:\bhamburger\b|\bburger-icon\b)[^>]*>/gi;
+        const bm = burgerRe.exec(hb.inner);
+        if (bm) {
+          const absIdx = hb.index + hb.match[0].length + bm.index;
+          add(
+            'generic-monogram-badge',
+            'warning',
+            file,
+            lineNumberAt(raw, absIdx),
+            'Header hamburger/burger-icon menu control detected; expose concise top-level navigation links directly on desktop.',
+            snippetAt(raw, absIdx),
+          );
+        }
+      }
+
+      // 16. v6.3 missing-ui-icons (multi-section pages with >=3 sections & >=4 controls and 0 small inline UI SVGs)
+      const sectionMatches = noComments.match(/<section\b/gi) || [];
+      const navBlocks = findNestedElements(noComments, /<(nav)\b[^>]*>/gi, (m) => m[1]);
+      const buttonMatches = noComments.match(/<button\b/gi) || [];
+      let navLinkCount = 0;
+      for (const nb of navBlocks) {
+        navLinkCount += (nb.inner.match(/<a\b/gi) || []).length;
+      }
+      if (sectionMatches.length >= 3 && buttonMatches.length + navLinkCount >= 4) {
+        const btnBlocks = findNestedElements(noComments, /<(button)\b[^>]*>/gi, (m) => m[1]);
+        const dotBtnBlocks = findNestedElements(
+          noComments,
+          /<([a-z][a-z0-9-]*)\b[^>]*class\s*=\s*["'][^"']*\bbtn\b[^"']*["'][^>]*>/gi,
+          (m) => m[1],
+        );
+        const uiContainers = [...headerBlocks, ...navBlocks, ...btnBlocks, ...dotBtnBlocks];
+        const hasSmallUiSvg = uiContainers.some((uc) => {
+          const svgRe = /<svg\b([^>]*)>/gi;
+          let sm;
+          while ((sm = svgRe.exec(uc.inner)) !== null) {
+            const attrs = sm[1] || '';
+            if (/\b(?:monument|iso-stage|conveyor|chart)\b/i.test(attrs)) continue;
+            const wm = /\bwidth\s*=\s*["']?(\d+(?:\.\d+)?)(?:px)?["']?/i.exec(attrs);
+            const hm = /\bheight\s*=\s*["']?(\d+(?:\.\d+)?)(?:px)?["']?/i.exec(attrs);
+            const wOk = !wm || Number.parseFloat(wm[1]) <= 64;
+            const hOk = !hm || Number.parseFloat(hm[1]) <= 64;
+            if (wOk && hOk) return true;
+          }
+          return false;
+        });
+        if (!hasSmallUiSvg) {
+          add(
+            'missing-ui-icons',
+            'warning',
+            file,
+            1,
+            `Multi-section page (${sectionMatches.length} sections, ${buttonMatches.length + navLinkCount} controls) has 0 inline SVG UI icons inside <header>, <nav>, <button>, or .btn.`,
+            'Use crisp 16-18px inline SVG icons via kb_forge("icons").',
+          );
+        }
+      }
     }
 
     if (ext === '.js' || ext === '.mjs') {
@@ -495,6 +879,60 @@ export function lintBuildDir(dirPath) {
       1,
       `Detected ${kpiSignalCount} numeric KPI/spec signals without tabular-nums in CSS.`,
       'Add font-variant-numeric: tabular-nums;',
+    );
+  }
+
+  // v6.0 missing-regular-weight on body/sans Google Fonts
+  const hasAnyBodyWith400 = googleWeightSpecs.some((s) => !s.isMono && s.has400);
+  if (!hasAnyBodyWith400) {
+    const missing400 = googleWeightSpecs.find((s) => !s.isMono && s.hasMidOrBold && !s.has400 && !s.hasRange);
+    if (missing400) {
+      add(
+        'missing-regular-weight',
+        'warning',
+        missing400.file,
+        missing400.line,
+        `Google Font "${missing400.name}" omits regular weight 400 (load 400 on your body font for crisp readability).`,
+        missing400.snippet,
+      );
+    }
+  }
+
+  // v6.0 display-font-as-body
+  const resolveFontRef = (entry) => {
+    if (!entry) return '';
+    const rawName = entry.name || '';
+    const varMatch = /^var\(\s*(--font[a-z0-9-]*)/i.exec(entry.rawValue || rawName);
+    if (varMatch && cssCustomFontVars.has(varMatch[1].toLowerCase())) {
+      return cssCustomFontVars.get(varMatch[1].toLowerCase());
+    }
+    return rawName;
+  };
+  const bodyFontCandidate = resolveFontRef(bodyOverrideFont || htmlOrBodyFont);
+  if (bodyFontCandidate && DISPLAY_ONLY_FONTS.has(bodyFontCandidate.toLowerCase())) {
+    const src = bodyOverrideFont || htmlOrBodyFont;
+    add(
+      'display-font-as-body',
+      'warning',
+      src.file,
+      src.line,
+      `Display-only font "${bodyFontCandidate}" is used for body/UI copy. Pair it with a neutral weight-400 body font.`,
+      src.snippet,
+    );
+  }
+
+  // v6.0 double-gutter-padding
+  const reportedDoubleGutter = new Set();
+  for (const hit of bandClassesWrappingContainer) {
+    if (!bandClassesWithHorizPad.has(hit.cls) || reportedDoubleGutter.has(hit.cls)) continue;
+    reportedDoubleGutter.add(hit.cls);
+    add(
+      'double-gutter-padding',
+      'warning',
+      hit.file,
+      hit.line,
+      `Full-bleed band ".${hit.cls}" adds horizontal padding while wrapping ".container" (double-gutter indentation).`,
+      hit.snippet,
     );
   }
 

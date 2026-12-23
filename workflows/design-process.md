@@ -6,11 +6,11 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 753
+tokens_est: 817
 requires: []
 related: [workflow-design-review]
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-23
 ---
 
 > **Decision Header**
@@ -32,7 +32,7 @@ last_verified: 2026-12-16
 
 ### Phase B — Whole-Canvas Interaction & Budgets
 - **Hero & Control Caps:** Hero holds **1** headline (`<= 6` words), **1** crisp line, **1** primary CTA + centerpiece (no floating hero note cards). Cap interactive chapters to **3–5** visible controls.
-- **Whole-Canvas Playability:** Let mode/calibrator switches transform **the live page or full-bleed stage itself** rather than boxing range sliders beside a miniature dummy card. Pull `kb_engine` on demand; keep markup native-first.
+- **Forges & Anti-Generic Composition:** Build palette + neo-grotesque scale + `100svh` layout via `kb_forge("foundation")`, plus `conveyor-stage`, `icons`, and `sprite` for living stages, `16–18px` SVG micro-icons, and perched sprites. Refuse 2-col hero + twin boxes + 4-col grids; use living stage + proof bar, sticky-rail workbench, open terminal/mosaic split, or hairline ledger. Switches transform the live page (`<= 5` controls/module); proofs default to the revealing problem state.
 
 ## Implementation Patterns
 

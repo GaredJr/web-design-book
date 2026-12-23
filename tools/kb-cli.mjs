@@ -13,10 +13,16 @@ import {
   validateCorpus,
 } from './lib/kb-core.mjs';
 import {
+  forgeConveyorStage,
+  forgeFoundationBundle,
+  forgeIconKit,
   forgeIsometricStage,
+  forgeLayoutRhythm,
   forgeMonumentWordmark,
   forgeMosaicSurface,
   forgePalette,
+  forgePixelSprite,
+  forgeTypeScale,
   listForges,
 } from './design-forge.mjs';
 import { lintBuildDir } from './lint-slop.mjs';
@@ -53,8 +59,8 @@ Commands:
   search <query> [--domain <d>] [--layer <l>] [--json]
   engine [name] [--json]                    List or output a generative craft engine from engines/
   refs [--mood <m>] [--archetype <a>] [--limit <n>] [--json]   List visual moodboard refs in .local/references/
-  forge <palette|iso-stage|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
-  lint --dir <path> [--json]                Run zero-token static anti-slop linter (<50ms)
+  forge <palette|type-scale|layout|foundation|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
+  lint --dir <path> [--json]                Run zero-token static anti-slop linter (22 rules, <50ms)
   audit [--stale-days <n>] [--json]        Audit corpus health, staleness, and reference promotions`);
 }
 
@@ -203,11 +209,42 @@ function main() {
       fileText = result.forges.map((f) => `  - ${f.name}: ${f.description} (${f.flags.join(' ')})`).join('\n');
     } else if (gen === 'palette') {
       const hue = typeof flags.hue === 'string' ? Number.parseFloat(flags.hue) : undefined;
-      const dark = flags.light ? false : flags.dark !== 'false';
+      const dark = flags.light ? false : flags.dark ? true : undefined;
       result = forgePalette({
         preset: typeof flags.preset === 'string' ? flags.preset : 'obsidian-lime',
         hue: Number.isFinite(hue) ? hue : undefined,
         dark,
+      });
+      fileText = result.css;
+    } else if (gen === 'type-scale') {
+      result = forgeTypeScale({
+        pairing: typeof flags.pairing === 'string' ? flags.pairing : 'neo-grotesque',
+        density: typeof flags.density === 'string' ? flags.density : 'balanced',
+      });
+      fileText = result.css;
+    } else if (gen === 'layout') {
+      const maxWidth = typeof flags['max-width'] === 'string' ? Number.parseInt(flags['max-width'], 10) : undefined;
+      const navHeight = typeof flags['nav-height'] === 'string' ? Number.parseInt(flags['nav-height'], 10) : undefined;
+      result = forgeLayoutRhythm({
+        maxWidth: Number.isFinite(maxWidth) ? maxWidth : undefined,
+        navHeight: Number.isFinite(navHeight) ? navHeight : undefined,
+        rhythm: typeof flags.rhythm === 'string' ? flags.rhythm : 'spacious',
+      });
+      fileText = result.css;
+    } else if (gen === 'foundation') {
+      const hue = typeof flags.hue === 'string' ? Number.parseFloat(flags.hue) : undefined;
+      const dark = flags.light ? false : flags.dark ? true : undefined;
+      const maxWidth = typeof flags['max-width'] === 'string' ? Number.parseInt(flags['max-width'], 10) : undefined;
+      const navHeight = typeof flags['nav-height'] === 'string' ? Number.parseInt(flags['nav-height'], 10) : undefined;
+      result = forgeFoundationBundle({
+        preset: typeof flags.preset === 'string' ? flags.preset : 'obsidian-lime',
+        hue: Number.isFinite(hue) ? hue : undefined,
+        dark,
+        pairing: typeof flags.pairing === 'string' ? flags.pairing : 'neo-grotesque',
+        density: typeof flags.density === 'string' ? flags.density : 'balanced',
+        maxWidth: Number.isFinite(maxWidth) ? maxWidth : undefined,
+        navHeight: Number.isFinite(navHeight) ? navHeight : undefined,
+        rhythm: typeof flags.rhythm === 'string' ? flags.rhythm : 'spacious',
       });
       fileText = result.css;
     } else if (gen === 'iso-stage') {
@@ -218,10 +255,33 @@ function main() {
         theme: typeof flags.theme === 'string' ? flags.theme : 'dark',
       });
       fileText = result.svg;
+    } else if (gen === 'conveyor-stage') {
+      const stations = typeof flags.stations === 'string' ? flags.stations.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+      result = forgeConveyorStage({
+        stations,
+        accentHex: typeof flags.accent === 'string' ? flags.accent : undefined,
+        theme: typeof flags.theme === 'string' ? flags.theme : 'dark',
+      });
+      fileText = result.svg;
+    } else if (gen === 'icons') {
+      const size = typeof flags.size === 'string' ? Number.parseFloat(flags.size) : undefined;
+      const strokeWidth = typeof flags['stroke-width'] === 'string' ? Number.parseFloat(flags['stroke-width']) : undefined;
+      result = forgeIconKit({
+        size: Number.isFinite(size) ? size : undefined,
+        strokeWidth: Number.isFinite(strokeWidth) ? strokeWidth : undefined,
+      });
+      fileText = Object.entries(result.icons).map(([k, v]) => `<!-- ${k} -->\n${v}`).join('\n');
+    } else if (gen === 'sprite') {
+      result = forgePixelSprite({
+        role: typeof flags.role === 'string' ? flags.role : undefined,
+        accentHex: typeof flags.accent === 'string' ? flags.accent : undefined,
+      });
+      fileText = result.svg;
     } else if (gen === 'monument') {
       const depth = typeof flags.depth === 'string' ? Number.parseInt(flags.depth, 10) : undefined;
       result = forgeMonumentWordmark({
         text: typeof flags.text === 'string' ? flags.text : undefined,
+        style: typeof flags.style === 'string' ? flags.style : 'pixel',
         fill: typeof flags.fill === 'string' ? flags.fill : undefined,
         sideFill: typeof flags.side === 'string' ? flags.side : undefined,
         accentFill: typeof flags.accent === 'string' ? flags.accent : undefined,

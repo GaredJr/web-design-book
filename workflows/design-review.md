@@ -6,11 +6,11 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 873
+tokens_est: 903
 requires: [workflow-design-process]
 related: []
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-23
 ---
 
 > **Decision Header**
@@ -40,7 +40,7 @@ Never judge visual quality from source code alone. Render the running site in a 
 ### Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)
 - [ ] **Art-Director Awe Gate (Above-the-Fold & Full-Page):** Hide the text mentally on `desktop-1440-fold`—does the centerpiece command silhouette, lighting, and focal magnetism? Zoom out on `desktop-1440-full`—is there clear musical pacing (silent rest vs. monumental peaks) rather than stacked widget boxes or warm-beige/terracotta Gen-4 editorial uniform?
 - [ ] **Radical Revision Mandate:** If the result reads like a polite docs datasheet or stacked HTML cards, redesign its spatial metaphor or switch to whole-canvas transformation before delivery.
-- [ ] **Automated Browser & Font Verification Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, and `missingDeclaredFonts: []` (confirming all declared custom fonts actually loaded).
+- [ ] **Automated Browser, Font & v6.0 Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, `missingDeclaredFonts: []`, and all `v6QualityGates` green (`zeroSub13pxText`, `readableBodySize`, `cleanDesktopFold`, `consistentSectionAlignment`, `noEmptyHalfRow`, `noControlOverload`, `noCopySpam`).
 - [ ] **Performance & Accessibility:** Smooth ~60fps pacing, visible focus rings, `inert`/`hidden` on closed drawers, accessible ARIA labels, and `>= 4.5:1` contrast even on muted copy.
 
 ## Related

@@ -199,6 +199,151 @@ async function measureViewport(browser, url, outDir, viewport) {
       }
     }
 
+    const parseFontPx = (el) => {
+      if (!el) return 0;
+      const v = Number.parseFloat(getComputedStyle(el).fontSize);
+      return Number.isFinite(v) ? v : 0;
+    };
+
+    const isVisibleEl = (el) => {
+      if (!el || el.closest('.sr-only, .visually-hidden, [hidden], svg')) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return false;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number.parseFloat(cs.opacity) === 0) return false;
+      return true;
+    };
+
+    // Typography telemetry
+    const bodyFontSizePx = Number(parseFontPx(body).toFixed(2));
+    const h1FontSizePx = Number(parseFontPx(h1).toFixed(2));
+    const pSizes = Array.from(document.querySelectorAll('main p'))
+      .filter((el) => isVisibleEl(el) && (el.innerText || '').trim().length >= 20)
+      .map((el) => parseFontPx(el))
+      .filter((n) => n > 0)
+      .sort((a, b) => a - b);
+    const medianParagraphPx = pSizes.length
+      ? Number(pSizes[Math.floor(pSizes.length / 2)].toFixed(2))
+      : bodyFontSizePx;
+    const h1ToBodyRatio = Number((h1FontSizePx / Math.max(1, medianParagraphPx || bodyFontSizePx)).toFixed(2));
+
+    let minRenderedTextPx = Infinity;
+    let sub13pxTextCount = 0;
+    const sub13pxSamples = [];
+    const textEls = document.querySelectorAll('p, li, a, button, td, th, label, figcaption, code, span');
+    for (const el of textEls) {
+      if (!isVisibleEl(el)) continue;
+      // Only check elements that directly hold non-whitespace text nodes
+      const directText = Array.from(el.childNodes)
+        .filter((n) => n.nodeType === 3)
+        .map((n) => n.nodeValue || '')
+        .join('')
+        .trim();
+      if (!directText) continue;
+      const px = parseFontPx(el);
+      if (px <= 0) continue;
+      if (px < minRenderedTextPx) minRenderedTextPx = px;
+      if (px < 12.95) {
+        sub13pxTextCount += 1;
+        if (sub13pxSamples.length < 5) {
+          const cls = el.className && typeof el.className === 'string'
+            ? `.${el.className.trim().split(/\s+/).slice(0, 2).join('.')}`
+            : '';
+          sub13pxSamples.push({
+            selector: `${el.tagName.toLowerCase()}${cls}`,
+            fontSizePx: Number(px.toFixed(2)),
+            text: directText.slice(0, 40),
+          });
+        }
+      }
+    }
+
+    const familySet = new Set();
+    for (const sel of ['h1', 'h2', 'body', 'p', 'button', 'code']) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const firstFam = (getComputedStyle(el).fontFamily || '')
+        .split(',')[0]
+        .replace(/^['"]|['"]$/g, '')
+        .trim();
+      if (firstFam) familySet.add(firstFam);
+    }
+
+    // Layout telemetry
+    const heroEl = document.querySelector('main > section, .hero-fold, .hero');
+    const heroHeightPx = heroEl ? Math.round(heroEl.getBoundingClientRect().height) : 0;
+    const heroViewportRatio = Number((heroHeightPx / Math.max(1, window.innerHeight)).toFixed(2));
+
+    const sectionLefts = [];
+    for (const sec of document.querySelectorAll('main > section')) {
+      const target = sec.querySelector('.container') || sec.firstElementChild;
+      if (!target || !isVisibleEl(target)) continue;
+      const rect = target.getBoundingClientRect();
+      if (Math.round(rect.left) <= 2 && rect.width >= window.innerWidth - 4) continue; // full-bleed graphic
+      sectionLefts.push(Math.round(rect.left));
+    }
+    const sectionAlignmentDriftPx = sectionLefts.length >= 2
+      ? Math.max(...sectionLefts) - Math.min(...sectionLefts)
+      : 0;
+
+    const ctaEl = document.querySelector('.cta-band') || document.querySelector('main > section:last-of-type');
+    let ctaContentWidthRatio = 1;
+    let emptyHalfRowDetected = false;
+    if (ctaEl) {
+      const inner = ctaEl.querySelector('.container') || ctaEl;
+      const cs = getComputedStyle(inner);
+      const padL = Number.parseFloat(cs.paddingLeft) || 0;
+      const padR = Number.parseFloat(cs.paddingRight) || 0;
+      const innerRect = inner.getBoundingClientRect();
+      const contentW = Math.max(1, innerRect.width - padL - padR);
+      const wrapper = inner.firstElementChild && getComputedStyle(inner.firstElementChild).display.match(/flex|grid/)
+        ? inner.firstElementChild
+        : inner;
+      const visChildren = Array.from(wrapper.children).filter(isVisibleEl);
+      if (visChildren.length >= 2) {
+        const minL = Math.min(...visChildren.map((c) => c.getBoundingClientRect().left));
+        const maxR = Math.max(...visChildren.map((c) => c.getBoundingClientRect().right));
+        ctaContentWidthRatio = Number(Math.min(1, (maxR - minL) / contentW).toFixed(2));
+        if (window.innerWidth >= 1200 && ctaContentWidthRatio < 0.55) {
+          emptyHalfRowDetected = true;
+        }
+      }
+    }
+
+    // UX telemetry
+    let maxButtonsInCard = 0;
+    for (const card of document.querySelectorAll('article, [class*="card"]')) {
+      if (!isVisibleEl(card)) continue;
+      const count = card.querySelectorAll('button').length;
+      if (count > maxButtonsInCard) maxButtonsInCard = count;
+    }
+
+    const copyBtnSet = new Set();
+    for (const el of document.querySelectorAll('[data-copy]')) copyBtnSet.add(el);
+    for (const btn of document.querySelectorAll('button')) {
+      if (/^copy\b/i.test((btn.innerText || '').trim())) copyBtnSet.add(btn);
+    }
+
+    const minTouchH = window.innerWidth < 640 ? 44 : 34;
+    let smallTouchTargetCount = 0;
+    for (const el of document.querySelectorAll('main a, main button, header a, header button')) {
+      if (!isVisibleEl(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height < minTouchH) smallTouchTargetCount += 1;
+    }
+
+    const headerEl = document.querySelector('header');
+    const headerPos = headerEl ? getComputedStyle(headerEl).position : '';
+    const stickyHeaderPresent = headerPos === 'sticky' || headerPos === 'fixed';
+    let anchorsMissingScrollMargin = 0;
+    if (stickyHeaderPresent) {
+      for (const sec of document.querySelectorAll('section[id]')) {
+        if ((Number.parseFloat(getComputedStyle(sec).scrollMarginTop) || 0) <= 0) {
+          anchorsMissingScrollMargin += 1;
+        }
+      }
+    }
+
     return {
       innerWidth: window.innerWidth,
       scrollWidth: docEl.scrollWidth,
@@ -212,6 +357,30 @@ async function measureViewport(browser, url, outDir, viewport) {
       bodyFontFamily: bodyStyle ? bodyStyle.fontFamily : null,
       loadedFonts,
       missingDeclaredFonts,
+      typography: {
+        bodyFontSizePx,
+        medianParagraphPx,
+        h1FontSizePx,
+        h1ToBodyRatio,
+        minRenderedTextPx: minRenderedTextPx === Infinity ? 0 : Number(minRenderedTextPx.toFixed(2)),
+        sub13pxTextCount,
+        sub13pxSamples,
+        distinctFontFamilies: Array.from(familySet),
+      },
+      layout: {
+        heroHeightPx,
+        heroViewportRatio,
+        sectionAlignmentDriftPx,
+        ctaContentWidthRatio,
+        emptyHalfRowDetected,
+      },
+      ux: {
+        maxButtonsInCard,
+        copyButtonCount: copyBtnSet.size,
+        smallTouchTargetCount,
+        stickyHeaderPresent,
+        anchorsMissingScrollMargin,
+      },
     };
   });
 
@@ -359,6 +528,7 @@ async function main() {
     }
 
     const reducedMotion = await checkReducedMotion(browser, targetUrl);
+    const desktop1440 = results.find((r) => r.viewport === 'desktop-1440');
     const desktop1280 = results.find((r) => r.viewport === 'desktop-1280');
     const mobile390 = results.find((r) => r.viewport === 'mobile-390');
 
@@ -366,8 +536,25 @@ async function main() {
     const totalFailedRequests = results.reduce((sum, r) => sum + r.failedRequests.length, 0);
     const maxOverflowPx = Math.max(...results.map((r) => r.dom.horizontalOverflowPx));
 
+    const gateVp = desktop1440 || desktop1280;
+    const v6QualityGates = {
+      zeroSub13pxText: (gateVp?.dom.typography?.sub13pxTextCount ?? 0) === 0,
+      readableBodySize: (gateVp?.dom.typography?.medianParagraphPx ?? 0) >= 16,
+      cleanDesktopFold:
+        (gateVp?.dom.layout?.heroViewportRatio ?? 0) >= 0.78 &&
+        (gateVp?.dom.layout?.heroViewportRatio ?? 0) <= 1.25,
+      consistentSectionAlignment: (gateVp?.dom.layout?.sectionAlignmentDriftPx ?? 0) <= 4,
+      noEmptyHalfRow: !(gateVp?.dom.layout?.emptyHalfRowDetected ?? false),
+      noControlOverload: (gateVp?.dom.ux?.maxButtonsInCard ?? 0) <= 6,
+      noCopySpam: (gateVp?.dom.ux?.copyButtonCount ?? 0) <= 3,
+      zeroAxeViolations: (desktop1280?.axe?.totalViolations ?? 0) === 0,
+      zeroMissingFonts: (desktop1280?.dom.missingDeclaredFonts?.length ?? 0) === 0,
+      zeroOverflow: maxOverflowPx === 0,
+      zeroRuntimeErrors: totalConsoleErrors === 0 && totalFailedRequests === 0,
+    };
+
     const metrics = {
-      schema_version: 1,
+      schema_version: 2,
       id: typeof flags.id === 'string' ? flags.id : path.basename(outDir),
       brief: typeof flags.brief === 'string' ? flags.brief : null,
       arm: typeof flags.arm === 'string' ? flags.arm : null,
@@ -388,7 +575,12 @@ async function main() {
         reducedMotionVisible: reducedMotion.h1Visible && reducedMotion.mainVisible,
         loadedFonts: desktop1280?.dom.loadedFonts ?? [],
         missingDeclaredFonts: desktop1280?.dom.missingDeclaredFonts ?? [],
+        typography: gateVp?.dom.typography ?? null,
+        layout: gateVp?.dom.layout ?? null,
+        ux: gateVp?.dom.ux ?? null,
+        v6QualityGates,
       },
+      v6QualityGates,
       reducedMotion,
       viewports: results,
     };

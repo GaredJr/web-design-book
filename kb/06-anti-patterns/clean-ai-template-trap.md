@@ -6,11 +6,11 @@ layer: anti-pattern
 applies_to: [all]
 stack: []
 budget_tier: micro
-tokens_est: 967
+tokens_est: 1019
 requires: []
 related: [anti-pattern-ai-slop, anti-pattern-copy-clutter, art-direction-originality, foundation-hierarchy-composition]
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-23
 ---
 
 > **Decision Header**
@@ -29,8 +29,8 @@ Eliminating neon glow blobs and card-soup is no longer enough. Modern AI sites s
 1. **Synthetic Punctuation, Emoji & Hype Copy:** Middle dots (`· `), em dashes in UI copy/titles, emoji prefixes on headings/bullets, decorative quotes, `"X, not Y"` antithesis slogans, and generic hype proof (*"10,000+ innovative teams"*) signal LLMs immediately. Separate items with whitespace or commas and write grounded copy.
 2. **Gen-4 "Editorial AI Slop" Uniform & Cliché Fonts:** Warm cream/beige (`#f4f0e6`/`#f5f3ec`) + charcoal (`#141517`) + burnt terracotta (`#a82d18`) + uppercase colored eyebrows (`SYSTEM TOPOLOGY`)—or pairing `Space Grotesk`/`Inter` with italic `Instrument Serif`—is the new default AI template. Commit to fresh chromatic territories (pure `#000`/`#fff` + electric pigment, deep pitch-black chrome, saturated color blocking, or atmospheric photography).
 3. **Stacked HTML Widget Boxes & Double Bezels:** Cramping sliders beside dummy preview cards inside bordered boxes, nesting `.outer > .inner` double bezels, repeating items across adjacent lists, or locking every section inside `1240px` stripes reads as a docs infographic. Transform the **entire viewport or WebGL stage** directly and break edge-to-edge on multiple chapters.
-4. **Telemetry, Duplicated Charts & Tiny Labels:** Decorative HUD tags (`DR`, `FS`), repeating metrics or the same dataset/chart across consecutive bands, and sub-`11px` leading-zero canvas ticks (`05`, `FND`) clutter the page. Enforce the **Single-Mention Rule** for both facts and visualizations.
-5. **Wireframe SVGs, Fake Plinths & Pill Navs:** Never draw hardware with flat `<rect>`/`<circle>` strokes, fake cutouts with offset gray plinth boxes, or drop `999px` pill docks onto brand sites. Use cohesive photography, lit WebGL/Canvas, or sculptural Swiss typography.
+4. **Telemetry, Duplicated Charts, Control Overload & Tiny Labels:** Decorative status-dot hero eyebrows (`● live / 45 docs`), disguised sequence prefixes (`Proof A`, `Step A`, `01 /`), Copy-CLI CTA spam (`> 2–3` copy buttons), `> 5–6` buttons in one card, repeating metrics across bands, and sub-`13px` squint text clutter the page. Enforce the **Single-Mention Rule** and **`>= 13px` readability floor**.
+5. **Wireframe SVGs, Header Monograms & Boxed Stacks:** Ban flat `<rect>`/`<circle>` hardware wireframes, static stacked-slab "burger" cubes, fake offset plinths, 2-letter rounded-square header badges (`[wb]`), unmotivated header burger icons, `999px` brand pill docks, and alternating centered-box layouts. Use bespoke SVG marks, photography, living stages, or Swiss type.
 
 ## Implementation Patterns
 

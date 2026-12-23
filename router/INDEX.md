@@ -9,8 +9,8 @@ Total indexed documents: **45**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `anti-pattern-ai-slop` | [Gen-1 & Gen-2 AI Slop Visual & Motion Patterns](../kb/06-anti-patterns/gen1-gen2-ai-slop.md) | `micro` | 726 | `validated` |
-| `anti-pattern-clean-ai` | [Gen-3 Clean-AI Slop & Template Homogenization](../kb/06-anti-patterns/clean-ai-template-trap.md) | `micro` | 967 | `validated` |
-| `anti-pattern-copy-clutter` | [Copy Bloat, Redundant Eyebrows & Fake Telemetry Clutter](../kb/06-anti-patterns/copy-and-label-clutter.md) | `micro` | 803 | `validated` |
+| `anti-pattern-clean-ai` | [Gen-3 Clean-AI Slop & Template Homogenization](../kb/06-anti-patterns/clean-ai-template-trap.md) | `micro` | 1019 | `validated` |
+| `anti-pattern-copy-clutter` | [Copy Bloat, Redundant Eyebrows & Fake Telemetry Clutter](../kb/06-anti-patterns/copy-and-label-clutter.md) | `micro` | 832 | `validated` |
 
 ## archetypes
 
@@ -27,7 +27,7 @@ Total indexed documents: **45**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `art-direction-axes-brief` | [Art-Direction Axes & Creative Brief Calibration](../kb/02-art-direction/axes-and-creative-brief.md) | `standard` | 937 | `validated` |
-| `art-direction-originality` | [Originality & Visual-First Storytelling](../kb/02-art-direction/originality-and-visual-storytelling.md) | `standard` | 1126 | `validated` |
+| `art-direction-originality` | [Originality & Visual-First Storytelling](../kb/02-art-direction/originality-and-visual-storytelling.md) | `standard` | 1226 | `validated` |
 
 ## engineering
 
@@ -47,10 +47,10 @@ Total indexed documents: **45**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `foundation-color-materiality` | [Color Systems, Surfaces & Tactile Materiality](../kb/01-foundations/color-surfaces-materiality.md) | `standard` | 1233 | `validated` |
-| `foundation-hierarchy-composition` | [Visual Hierarchy & Frame-Breaking Composition](../kb/01-foundations/visual-hierarchy-composition.md) | `standard` | 1144 | `validated` |
+| `foundation-hierarchy-composition` | [Visual Hierarchy & Frame-Breaking Composition](../kb/01-foundations/visual-hierarchy-composition.md) | `standard` | 1097 | `validated` |
 | `foundation-perf-a11y` | [60fps Performance & Inclusive Accessibility](../kb/01-foundations/performance-accessibility.md) | `standard` | 1229 | `validated` |
-| `foundation-spacing-grids` | [Spacing, Grids & Active Whitespace](../kb/01-foundations/spacing-grids-whitespace.md) | `standard` | 1083 | `validated` |
-| `foundation-typography` | [Typography Systems & Scale Contrast](../kb/01-foundations/typography-systems.md) | `standard` | 1129 | `validated` |
+| `foundation-spacing-grids` | [Spacing, Grids & Active Whitespace](../kb/01-foundations/spacing-grids-whitespace.md) | `standard` | 1274 | `validated` |
+| `foundation-typography` | [Typography Systems & Scale Contrast](../kb/01-foundations/typography-systems.md) | `standard` | 1156 | `validated` |
 
 ## motion-interaction
 
@@ -84,7 +84,7 @@ Total indexed documents: **45**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `workflow-contributing` | [Authoring, Maintenance & Anti-Entropy Standards](../workflows/contributing.md) | `micro` | 658 | `validated` |
-| `workflow-design-process` | [4-Step Design Judgment Loop & Art-Direction Axes](../workflows/design-process.md) | `standard` | 753 | `validated` |
-| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 873 | `validated` |
+| `workflow-design-process` | [4-Step Design Judgment Loop & Art-Direction Axes](../workflows/design-process.md) | `standard` | 817 | `validated` |
+| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 903 | `validated` |
 | `workflow-maintenance-ops` | [Steady-State Maintenance, Trend Decay & Native Refresh Ops](../workflows/maintenance-ops.md) | `micro` | 621 | `validated` |
 | `workflow-reference-analysis` | [Reference Dissection & Knowledge Promotion Protocol](../workflows/reference-analysis.md) | `standard` | 705 | `validated` |

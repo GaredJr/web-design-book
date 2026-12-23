@@ -6,11 +6,11 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1083
+tokens_est: 1274
 requires: []
 related: [foundation-hierarchy-composition, foundation-typography, anti-pattern-ai-slop]
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-23
 ---
 
 > **Decision Header**
@@ -27,7 +27,10 @@ last_verified: 2026-12-16
 ### Whitespace as Structure (Proximity Over Borders)
 - **Kill Unnecessary Hairlines:** Wrapping every section, metric, and card in `1px` borders boxes the page in and creates visual fatigue. Use deliberate spacing jumps (`2x–3x` more space *between* groups than *inside* them) to separate regions cleanly without drawing lines around everything.
 - **Active Asymmetry:** In editorial and portfolio layouts, an intentional empty column or uneven track (`1fr 2fr`, `5fr 7fr`, `7fr 4fr`, `2fr 3fr`, or full-bleed edge-pinned splits—vary proportions per project instead of repeating one ratio) creates visual tension and directs the eye toward the anchor. Avoid centering every block inside one identical container width.
-- **Micro vs. Macro Cadence:** Use a disciplined micro scale (`4px`, `8px`, `12px`, `16px`, `24px`) for component internals, and generous fluid macro spacing (`clamp(4rem, 9vw, 9rem)`) between major narrative chapters.
+- **Micro vs. Macro Cadence:** Use a disciplined micro scale (`4px`, `8px`, `12px`, `16px`, `24px`) for component internals, and generous fluid macro spacing (`clamp(5rem, 8.5vw, 8.5rem)`) between major narrative chapters (`kb_forge("layout")`).
+- **Single-Gutter Alignment Law:** Full-bleed bands set `padding-block` only (`padding-inline: 0`). The inner `.container` exclusively owns horizontal `--gutter` so every chapter shares `0px` left/right alignment drift.
+- **Viewport-Calibrated Fold Framing:** Give desktop heroes `min-height: calc(100svh - var(--nav-h))` so Section 2 never peeks half-sliced at `1440×900`. On mobile (`390×844`), keep top padding compact so the visual centerpiece stays in view.
+- **Balanced CTA Geometry & Scroll Ergonomics:** Use `grid-template-columns: minmax(0, 1fr) auto` for horizontal CTA bands to prevent empty half-row voids, and apply `scroll-margin-top: calc(var(--nav-h) + 2rem)` on all anchor `[id]` sections when a sticky header exists.
 
 ### Escaping Uniform Grid Monotony
 - **Break the 3-Column Reflex:** Repeating identical 3-column feature grids across a landing page signals template thinking immediately. Vary section geometry deliberately: alternate an asymmetric 2-column split, an interactive full-bleed stage, and a tight editorial index list.

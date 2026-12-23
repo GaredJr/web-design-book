@@ -6,7 +6,7 @@ layer: art-direction
 applies_to: [marketing, portfolio, ecommerce, experimental, webgl]
 stack: []
 budget_tier: standard
-tokens_est: 1126
+tokens_est: 1226
 requires: [art-direction-axes-brief]
 related: [foundation-hierarchy-composition, anti-pattern-copy-clutter, anti-pattern-clean-ai, ref-frame-breaking-editorial, ref-caveman-world-building]
 status: validated
@@ -34,8 +34,11 @@ last_verified: 2026-12-23
 Ground the site in a domain-authentic physical frame instead of default card styling: architectural hairlines & callouts, directional light washes with fine film grain, diegetic viewports, or sculptural fluid surfaces.
 
 ### World-Building Physicality & Real-Artifact Demos
-- **Isometric Architectural Worlds Over Heavy Bundles:** When explaining systems, build radial-masked isometric SVG floors, spotlight-able stacked machine layers, animated dashed circuit wires, and extruded footer monuments—fast zero-WebGL vector craft with real spatial identity.
-- **Real-Artifact Proof Over Hype:** Replace abstract feature claims with runnable before/after demos (e.g., toggling good/bad inputs to flip `PASSED exit 0` vs `FAILED exit 5`, live token/log reducers preserving exact lines). Pair with terse declarative copy (*"An agent, in 12 lines of Markdown."*).
+- **Isometric Architectural Worlds:** Build radial-masked isometric SVG floors, spotlight-able stacked layers, animated dashed wires, and extruded footer monuments for zero-WebGL spatial depth.
+- **Living Mechanical Storytelling:** Animate isometric conveyor lines and pixel craft sprites working at stations or perched on card/footer ledges via `kb_forge("conveyor-stage")` and `kb_forge("sprite")`.
+- **Purposeful Inline SVG Micro-Iconography:** Equip nav, buttons, tabs, and proof strips with crisp `16–18px` inline SVGs via `kb_forge("icons")`—never emojis.
+- **Real-Artifact Proof (Default to Drama):** Use runnable before/after demos (`FAILED exit 5` vs `PASSED exit 0`) defaulting to the revealing problem state with one toggle to fix, plus terse copy (*"An agent, in 12 lines of Markdown."*).
+- **Self-Evident Direct Manipulation:** Let interactive stages respond on hover/click with one quiet readout line—never bordered explainer boxes or duplicate buttons below the stage.
 
 ### Escaping Sameness & Generic AI-Demo Skeletons
 - **Whole-Canvas Playability & Chromatic Commitment:** Refuse warm-beige/terracotta editorial defaults and miniature card-widget demos; let a single bold control transform the **entire live page's lighting, type, or Z-depth** and break edge-to-edge on at least two chapters.

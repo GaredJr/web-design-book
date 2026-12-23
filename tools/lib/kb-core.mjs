@@ -1022,6 +1022,17 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
       }
     }
 
+    if (normalizedStage === 'build') {
+      if (doc.id === 'foundation-typography') {
+        score += 28;
+        reasons.push('readable fluid type scale');
+      }
+      if (doc.id === 'foundation-spacing-grids') {
+        score += 24;
+        reasons.push('single-gutter & fold rhythm');
+      }
+    }
+
     if (normalizedBudget === 'micro') {
       if (doc.budget_tier === 'micro') score += 16;
       if (doc.layer === 'workflow' && !wantsReview && !wantsContributing) score -= 25;
@@ -1039,6 +1050,14 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
         reasons.push('visual QA protocol');
       }
     } else if (normalizedBudget === 'deep') {
+      if (doc.id === 'foundation-typography' && !wantsContributing && !wantsRefWorkflow) {
+        score += 34;
+        reasons.push('readable fluid type scale');
+      }
+      if (doc.id === 'foundation-spacing-grids' && !wantsContributing && !wantsRefWorkflow) {
+        score += 28;
+        reasons.push('single-gutter & fold rhythm');
+      }
       if (doc.id === 'workflow-design-process') {
         score += 45;
         reasons.push('core build loop');
@@ -1107,6 +1126,7 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
             doc.layer === 'anti-pattern' ||
             doc.id === 'art-direction-originality' ||
             doc.id === 'workflow-design-process' ||
+            doc.id === 'workflow-design-review' ||
             doc.id === 'eng-native-vs-library')));
     const preferFull =
       !sliceDeepSecondary &&
@@ -1231,19 +1251,19 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
     brief: [
       'Call kb_visual_refs to inspect 2–3 moodboard images, sketch 3 divergent spatial concepts, and KILL Concept #1 (the safe stacked-2-column widget page).',
       'Refuse warm-beige/charcoal/terracotta Gen-4 editorial slop and commit to 1 non-box centerpiece (imagery, GPU WebGL/GLSL via kb_engine, or 14vw+ kinetic typography).',
-      'Lock 1–10 scores on all 6 Art-Direction Axes and enforce Hero Density Cap: max 1 <=6-word headline, 1 short line, 1 primary CTA, zero floating hero cards.',
+      'Lock 1–10 scores on all 6 Art-Direction Axes, choose a non-cliche font pairing (weight 400 on body, display strictly on headlines), and enforce Hero Density Cap (<=6 words, zero status-dot eyebrows).',
       'Cut 50% of prose before coding.',
     ],
     build: [
-      'Load recommended generative craft engine(s) via kb_engine; use whole-canvas transformations instead of range sliders beside mini dummy cards.',
-      'Cap visible controls per viewport to 3–5; tuck deep manifests inside drawers and never repeat one dataset across multiple lists.',
-      'Verify every declared font-family is loaded via <link> or @font-face (zero silent fallback) and preserve >= 4.5:1 contrast on muted text.',
-      'Enforce Single-Mention Rule, concentric radii only on functional nesting (zero double bezels), zero uppercase decorative eyebrows or AI punctuation tells, and prefers-reduced-motion.',
+      'Generate palette + neo-grotesque readability scale (>=17px body, >=13px floor, weight 400) + single-gutter 100svh layout CSS via kb_forge("foundation"); load kb_engine on demand.',
+      'Build living, non-generic composition (conveyor-stage + pixel sprites perched on ledges, crisp 16-18px UI icons via kb_forge("icons"), sticky split or hairline ledger instead of twin white boxes / 4-col grids).',
+      'Cap visible controls per module to 3–5, default interactive proofs to the revealing problem state, and limit Copy-CLI affordances to <=2 primary spots.',
+      'Verify every declared font-family is loaded via <link> or @font-face (zero silent fallback), 0px horizontal gutter drift across chapters, zero generic monogram-box/burger header slop, and prefers-reduced-motion.',
     ],
     review: [
-      'Run automated QA via eval/measure.mjs (--dir <build> --out <qa>) and confirm 0 console/network errors, 0 overflow, 0 axe-core violations, and missingDeclaredFonts: [].',
-      'Run the Art-Director Awe Gate on desktop-1440-fold and desktop-1440-full: hide text—does the centerpiece command lighting, silhouette, and musical rhythm?',
-      'Scan adversarially for Gen-4 AI slop: warm-beige/terracotta uniform, uppercase section eyebrows, stacked HTML widget boxes, repeated lists, double-bezel cards, sub-11px ticks.',
+      'Run kb_lint (22 static rules, <50ms) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow, 0 axe-core violations, missingDeclaredFonts: [], and all v6QualityGates true.',
+      'Run the Art-Director Awe Gate on desktop-1440-fold and desktop-1440-full: living non-generic hero composition, crisp UI icons, 0px section alignment drift, balanced CTA geometry, and readable type scale.',
+      'Scan adversarially for Gen-4 AI slop: sub-13px squint text, missing 400 weight, display font forced into body, monogram-box/burger header slop, missing UI icons, status-dot eyebrows, disguised step prefixes, control overload (>6 buttons/card), copy-CTA spam.',
       'Radical Revision Mandate: if the site reads like a polite docs datasheet or widget infographic, redesign its spatial metaphor before handoff.',
     ],
   };

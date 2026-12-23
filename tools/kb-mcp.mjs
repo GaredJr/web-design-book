@@ -10,17 +10,23 @@ import {
   sliceDocument,
 } from './lib/kb-core.mjs';
 import {
+  forgeConveyorStage,
+  forgeFoundationBundle,
+  forgeIconKit,
   forgeIsometricStage,
+  forgeLayoutRhythm,
   forgeMonumentWordmark,
   forgeMosaicSurface,
   forgePalette,
+  forgePixelSprite,
+  forgeTypeScale,
   listForges,
 } from './design-forge.mjs';
 import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '5.0.0',
+  version: '6.3.0',
 };
 
 const TOOLS = [
@@ -165,45 +171,91 @@ const TOOLS = [
   {
     name: 'kb_forge',
     description:
-      'Generate zero-dependency design artifacts (WCAG-checked OKLCH palette CSS, isometric SVG stage, 3D pixel-block monument wordmark SVG, mosaic/ledge CSS).',
+      'Generate zero-dependency design artifacts (WCAG-checked OKLCH palette, fluid neo-grotesque type-scale, single-gutter layout rhythm, combined foundation bundle, isometric SVG stage, animated conveyor stage with pixel craft workers, 18-icon SVG UI kit, animated pixel sprites, architectural/pixel monument wordmark, mosaic CSS).',
     inputSchema: {
       type: 'object',
       properties: {
         generator: {
           type: 'string',
-          enum: ['list', 'palette', 'iso-stage', 'monument', 'mosaic'],
+          enum: ['list', 'palette', 'type-scale', 'layout', 'foundation', 'iso-stage', 'conveyor-stage', 'icons', 'sprite', 'monument', 'mosaic'],
           description: 'Forge generator to invoke.',
         },
         preset: {
           type: 'string',
-          enum: ['obsidian-lime', 'cobalt-print', 'acid-graphite', 'emerald-paper', 'ultraviolet-noir'],
-          description: 'Palette preset (for generator="palette").',
+          enum: ['obsidian-lime', 'cobalt-print', 'acid-graphite', 'emerald-paper', 'ultraviolet-noir', 'botanical-indigo'],
+          description: 'Palette preset (for palette/foundation).',
         },
         hue: {
           type: 'number',
-          description: 'Optional custom base hue 0-360 (for generator="palette").',
+          description: 'Optional custom base hue 0-360 (for palette/foundation).',
         },
         dark: {
           type: 'boolean',
-          description: 'Dark or light polarity (for generator="palette", default true).',
+          description: 'Dark or light polarity (for palette/foundation, default true).',
+        },
+        pairing: {
+          type: 'string',
+          enum: ['neo-grotesque', 'google-sans-clean', 'technical-precision', 'swiss-architectural', 'editorial-grotesque', 'humanist-editorial', 'geometric-studio', 'display-contrast'],
+          description: 'Font pairing preset (for type-scale/foundation, default neo-grotesque).',
+        },
+        density: {
+          type: 'string',
+          enum: ['balanced', 'editorial', 'compact'],
+          description: 'Fluid type scale density (for type-scale/foundation).',
+        },
+        maxWidth: {
+          type: 'number',
+          description: 'Canonical .container max-width in px (for layout/foundation).',
+        },
+        navHeight: {
+          type: 'number',
+          description: 'Sticky topbar height in px (for layout/foundation).',
+        },
+        rhythm: {
+          type: 'string',
+          enum: ['spacious', 'balanced', 'tight'],
+          description: 'Vertical band cadence (for layout/foundation).',
         },
         layers: {
           type: 'array',
           items: { type: 'string' },
           description: 'Stack layer labels (for generator="iso-stage").',
         },
+        stations: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Conveyor station labels (for generator="conveyor-stage").',
+        },
         accentHex: {
           type: 'string',
-          description: 'Accent hex color (for generator="iso-stage").',
+          description: 'Accent hex color (for iso-stage/conveyor-stage/sprite).',
         },
         theme: {
           type: 'string',
           enum: ['dark', 'light'],
-          description: 'Surface theme (for generator="iso-stage").',
+          description: 'Surface theme (for iso-stage/conveyor-stage).',
+        },
+        size: {
+          type: 'number',
+          description: 'Icon pixel size (for generator="icons", default 18).',
+        },
+        strokeWidth: {
+          type: 'number',
+          description: 'Icon stroke width (for generator="icons", default 1.6).',
+        },
+        role: {
+          type: 'string',
+          enum: ['inspector', 'mason', 'builder', 'surveyor'],
+          description: 'Animated pixel craft sprite role (for generator="sprite").',
         },
         text: {
           type: 'string',
           description: 'Wordmark text A-Z, 0-9, space, hyphen (for generator="monument").',
+        },
+        style: {
+          type: 'string',
+          enum: ['pixel', 'architectural'],
+          description: 'Monument extrusion style (default pixel).',
         },
         fill: {
           type: 'string',
@@ -215,7 +267,7 @@ const TOOLS = [
         },
         accentFill: {
           type: 'string',
-          description: 'Accent pixel fill hex (for generator="monument").',
+          description: 'Accent fill hex (for generator="monument").',
         },
         depth: {
           type: 'number',
@@ -236,7 +288,7 @@ const TOOLS = [
   {
     name: 'kb_lint',
     description:
-      'Run the zero-token <50ms static anti-slop linter over built HTML/CSS/JS/MJS files (punctuation, Gen-4 beige/terracotta, missing fonts, SVG/ARIA hygiene).',
+      'Run the zero-token <50ms static anti-slop linter (22 rules) over built HTML/CSS/JS/MJS files: punctuation, Gen-4 beige/terracotta, missing fonts/weights, sub-13px sizes, double gutters, status dots, disguised step prefixes, control overload, copy spam, monogram badges/burger headers, missing UI icons, SVG/ARIA hygiene.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -361,15 +413,54 @@ function handleToolCall(params) {
           hue: typeof args.hue === 'number' ? args.hue : undefined,
           dark: typeof args.dark === 'boolean' ? args.dark : true,
         });
+      } else if (gen === 'type-scale') {
+        output = forgeTypeScale({
+          pairing: args.pairing || 'neo-grotesque',
+          density: args.density || 'balanced',
+        });
+      } else if (gen === 'layout') {
+        output = forgeLayoutRhythm({
+          maxWidth: typeof args.maxWidth === 'number' ? args.maxWidth : undefined,
+          navHeight: typeof args.navHeight === 'number' ? args.navHeight : undefined,
+          rhythm: args.rhythm || 'spacious',
+        });
+      } else if (gen === 'foundation') {
+        output = forgeFoundationBundle({
+          preset: args.preset || 'obsidian-lime',
+          hue: typeof args.hue === 'number' ? args.hue : undefined,
+          dark: typeof args.dark === 'boolean' ? args.dark : undefined,
+          pairing: args.pairing || 'neo-grotesque',
+          density: args.density || 'balanced',
+          maxWidth: typeof args.maxWidth === 'number' ? args.maxWidth : undefined,
+          navHeight: typeof args.navHeight === 'number' ? args.navHeight : undefined,
+          rhythm: args.rhythm || 'spacious',
+        });
       } else if (gen === 'iso-stage') {
         output = forgeIsometricStage({
           layers: Array.isArray(args.layers) ? args.layers : undefined,
           accentHex: args.accentHex || undefined,
           theme: args.theme || 'dark',
         });
+      } else if (gen === 'conveyor-stage') {
+        output = forgeConveyorStage({
+          stations: Array.isArray(args.stations) ? args.stations : undefined,
+          accentHex: args.accentHex || undefined,
+          theme: args.theme || 'dark',
+        });
+      } else if (gen === 'icons') {
+        output = forgeIconKit({
+          size: typeof args.size === 'number' ? args.size : undefined,
+          strokeWidth: typeof args.strokeWidth === 'number' ? args.strokeWidth : undefined,
+        });
+      } else if (gen === 'sprite') {
+        output = forgePixelSprite({
+          role: args.role || undefined,
+          accentHex: args.accentHex || undefined,
+        });
       } else if (gen === 'monument') {
         output = forgeMonumentWordmark({
           text: args.text || undefined,
+          style: args.style || 'pixel',
           fill: args.fill || undefined,
           sideFill: args.sideFill || undefined,
           accentFill: args.accentFill || undefined,
@@ -383,7 +474,7 @@ function handleToolCall(params) {
       } else {
         return {
           isError: true,
-          content: [{ type: 'text', text: `Unknown generator "${gen}". Use list, palette, iso-stage, monument, or mosaic.` }],
+          content: [{ type: 'text', text: `Unknown generator "${gen}". Use list, palette, type-scale, layout, foundation, iso-stage, conveyor-stage, icons, sprite, monument, or mosaic.` }],
         };
       }
       return {

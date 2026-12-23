@@ -6,11 +6,11 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1144
+tokens_est: 1097
 requires: []
 related: [foundation-typography, foundation-spacing-grids, art-direction-originality]
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-23
 ---
 
 > **Decision Header**
@@ -30,11 +30,15 @@ last_verified: 2026-12-16
 - **Figure-Ground Separation:** Separate foreground elements from backdrops through value contrast, scale jump, or sharp depth planes rather than wrapping every block in a visible border.
 
 ### Escaping the Horizontal Rectangle Stack
-Generic layouts stack uniform rectangular bands and card grids from top to bottom. Break structural monotony intentionally using one of four compositional idioms:
-1. **Diegetic Environmental Framing:** Frame the interface inside a recognizable spatial viewport (such as a window, hardware bezel, or optical viewfinder) that establishes mood before a single word of copy is read.
-2. **Subject-Over-Frame Bleed:** Let a genuine photographic cutout, 3D render, or architectural silhouette break across a container's upper or side boundary—creating immediate Z-axis depth without heavy 3D overhead. Never fake bleed by placing an empty offset gray rounded rectangle ("shadow-box plinth") behind a UI card.
-3. **Boundary-Crossing Headlines & Callouts:** Allow display type to bridge across an image edge or pair a floating product silhouette with clean architectural leader lines instead of boxed bullet lists.
-4. **Organic Vertical Transitions & Container Breaks:** Break the centered `max-width` column on at least one major chapter of a brand, portfolio, or product page using a true edge-to-edge full-bleed hero, interactive canvas stage, or full-spread editorial band rather than stacking uniform horizontal stripes.
+Break stacked box grids using one of four idioms:
+1. **Diegetic Environmental Framing:** Frame the UI inside a spatial viewport (window, bezel, viewfinder) that sets mood immediately.
+2. **Subject-Over-Frame Bleed:** Let real cutouts, 3D renders, or silhouettes cross container edges for Z-depth—never empty offset gray plinth boxes.
+3. **Boundary-Crossing Headlines & Callouts:** Bridge display type across image edges or use architectural leader lines instead of boxed bullets.
+4. **Edge-to-Edge Breaks:** Break `max-width` on at least one major chapter with a full-bleed hero, canvas stage, or editorial band.
+
+### Anti-Generic Compositions
+- **Ban the SaaS Template:** Refuse 2-column left-copy/right-graphic heroes + twin centered white boxes + 4-column feature grids.
+- **Proven Alternatives:** Centered monumental hero over a full-width living stage + bottom hairline proof bar; sticky left-rail + right paper workbench; open terminal + open mosaic typography split; hairline specification ledger instead of 4-column grids.
 
 ### Optical Alignment Over Mathematical Stubbornness
 - Geometric centering often looks off-balance with heavy display type, curved glyphs, or play-triangle icons. Nudge icons optically (e.g., shifting a play triangle `+1–2px` right inside a circle) and align text baselines to visual edges rather than invisible padding boxes.

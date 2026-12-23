@@ -6,11 +6,11 @@ layer: anti-pattern
 applies_to: [all]
 stack: []
 budget_tier: micro
-tokens_est: 803
+tokens_est: 832
 requires: []
 related: [anti-pattern-ai-slop, motion-micro-details, foundation-typography]
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-23
 ---
 
 > **Decision Header**
@@ -42,7 +42,7 @@ Every decorative label competes with the primary headline and CTA for eye fixati
 ### Better Alternatives
 - **Run the Headline-Overlap Check:** Read every eyebrow + headline + subheading triple aloud. If two clauses say the same thing, delete the eyebrow and tighten the subheading to one crisp line (or remove it completely).
 - **Show Before Explaining:** Replace multi-sentence feature descriptions with interactive UI states, concise `<= 12`-word captions, or clean before/after metrics (`tabular-nums`).
-- **Delete Prefix Numbers on Tabs & Cards:** Never add `1.`, `2.`, `01.` prefixes to navigation tabs or generic feature lists.
+- **Delete Prefix Numbers, Status Dots & Copy Spam:** Never add `1.`, `01.`, `Step A`, `Proof A`, or pulsing status-dot pills to headings, tabs, or hero eyebrows. Consolidate redundant Copy-CLI buttons to `<= 2` primary affordances per page.
 
 ## Related
 

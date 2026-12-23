@@ -63,7 +63,7 @@ Isolated A/B evaluations compared identical briefs built **without the KB (Basel
    - `07-references/`: Distilled teardowns (Linear, Stripe, Teenage Engineering, Locomotive, Obys, Active Theory & Resn, [caveman-world-building-craft.md](kb/07-references/caveman-world-building-craft.md), plus local visual clusters).
    - `workflows/`: Design process, adversarial visual QA ([design-review.md](workflows/design-review.md)), reference dissection, contribution rules, and steady-state maintenance ([maintenance-ops.md](workflows/maintenance-ops.md)).
 4. **Layer 3 — Tooling, Generative Craft Engines & Quarantined Sandbox (`tools/`, `engines/`, `lab/`, `eval/`, `primitives/`)**:
-   - `tools/`: Zero-dependency CLI ([kb-cli.mjs](tools/kb-cli.mjs)), cross-repo stdio MCP server **v5.0.0** ([kb-mcp.mjs](tools/kb-mcp.mjs): **8 tools** — `kb_route`, `kb_read`, `kb_search`, `kb_checklist`, `kb_engine`, `kb_visual_refs`, `kb_forge`, `kb_lint`), deterministic asset generator ([design-forge.mjs](tools/design-forge.mjs)), zero-token static anti-slop linter ([lint-slop.mjs](tools/lint-slop.mjs)), Windows/macOS global installer ([setup.mjs](tools/setup.mjs)), and automated suite ([test.mjs](tools/test.mjs)).
+   - `tools/`: Zero-dependency CLI ([kb-cli.mjs](tools/kb-cli.mjs)), cross-repo stdio MCP server **v6.3.0** ([kb-mcp.mjs](tools/kb-mcp.mjs): **8 tools** — `kb_route`, `kb_read`, `kb_search`, `kb_checklist`, `kb_engine`, `kb_visual_refs`, `kb_forge`, `kb_lint`), deterministic 10-generator asset forge ([design-forge.mjs](tools/design-forge.mjs)), zero-token 22-rule static anti-slop linter ([lint-slop.mjs](tools/lint-slop.mjs)), Windows/macOS global installer ([setup.mjs](tools/setup.mjs)), and automated suite ([test.mjs](tools/test.mjs)).
    - `engines/`: 3 parameterized generative engines (`<= 140` lines each, `833–1,388` tok on demand via `kb_engine`): [webgl-light-field.mjs](engines/webgl-light-field.mjs), [kinetic-scroll-stage.mjs](engines/kinetic-scroll-stage.mjs), and [tactile-spring-controls.mjs](engines/tactile-spring-controls.mjs) ([engines/README.md](engines/README.md)).
    - `lab/`: 3 empirical CSS Scroll-Driven, WebGL DPR, and View Transitions studies (`~241 FPS` / `4.3 ms` p95).
    - `eval/`: 6 benchmark briefs, scoring rubric, Playwright + `axe-core` runner (`measure.mjs`), Option B batch runner (`run-batch.mjs`), and A/B reports.
@@ -90,10 +90,16 @@ node tools/kb-cli.mjs read anti-pattern-clean-ai --mode compact
 node tools/kb-cli.mjs route --task "build hardware launch page" --archetype ecommerce --stage brief --compact --json
 node tools/kb-cli.mjs route --task "build hardware launch page" --archetype ecommerce --stack native,css --stage build --compact --json
 
-# Generate zero-dependency design artifacts (palette, iso-stage, monument, mosaic)
+# Generate zero-dependency design artifacts (10 generators: foundation, palette, type-scale, layout, iso-stage, conveyor-stage, icons, sprite, monument, mosaic)
+node tools/design-forge.mjs foundation --preset obsidian-lime --pairing neo-grotesque --density balanced --out foundation.css
 node tools/design-forge.mjs palette --preset obsidian-lime --out tokens.css
+node tools/design-forge.mjs type-scale --pairing google-sans-clean --density editorial --json
+node tools/design-forge.mjs layout --max-width 1200 --nav-height 72 --rhythm spacious --out layout.css
 node tools/kb-cli.mjs forge iso-stage --layers Entry,Router,Corpus,Tooling --json
-node tools/kb-cli.mjs forge monument --text DESIGN --depth 8 --json
+node tools/kb-cli.mjs forge conveyor-stage --stations Router,Forge,Lint,QA --accent "#c6f24e" --json
+node tools/kb-cli.mjs forge icons --size 18 --stroke-width 1.6 --json
+node tools/kb-cli.mjs forge sprite --role inspector --accent "#c6f24e" --json
+node tools/kb-cli.mjs forge monument --text "DESIGN BOOK" --style pixel --depth 8 --json
 node tools/kb-cli.mjs forge mosaic --color "#c6f24e" --seed 7 --json
 
 # Run zero-token static anti-slop linter (<50ms, exit 1 on errors)
@@ -125,6 +131,21 @@ node tools/setup.mjs --apply
 ---
 
 ## Version Log
+
+### `v6.3.0` (2026-12-23) — Living Conveyor Stage, Neo-Grotesque Scale, Inline Icon Kit & Anti-Generic Linting
+- Expanded [design-forge.mjs](tools/design-forge.mjs) from `7` to **`10` deterministic generators**: added `conveyor-stage` (animated isometric V-shaped conveyor assembly line with gliding artifact cubes, glowing station arches, exact `aria-label` matching, and 4 animated `crispEdges` pixel craft workers), `icons` (18 crisp inline SVG UI icons including bespoke `brand-matrix` emblem), and `sprite` (standalone animated pixel craft sprites for card/footer ledges: `inspector`, `mason`, `builder`, `surveyor`).
+- Added neutral neo-grotesque pairings to `forgeTypeScale` and `forgeFoundationBundle`: **`neo-grotesque`** (`Inter` `400;500;600;700;800` + `JetBrains Mono`) as the new default and **`google-sans-clean`** (`DM Sans` `400;500;600;700` + `JetBrains Mono`), while keeping all 6 existing pairings intact.
+- Expanded [lint-slop.mjs](tools/lint-slop.mjs) from `20` to **`22` zero-token static rules**: added `generic-monogram-badge` (flags 1–2 letter non-SVG brand marks and header hamburger/burger-icon controls) and `missing-ui-icons` (flags multi-section pages with `>= 3` `<section>` tags and `>= 4` nav/button controls that lack small inline SVG UI icons).
+- Updated [typography-systems.md](kb/01-foundations/typography-systems.md), [visual-hierarchy-composition.md](kb/01-foundations/visual-hierarchy-composition.md), [originality-and-visual-storytelling.md](kb/02-art-direction/originality-and-visual-storytelling.md), [clean-ai-template-trap.md](kb/06-anti-patterns/clean-ai-template-trap.md), [design-process.md](workflows/design-process.md), and `getChecklist()` in [kb-core.mjs](tools/lib/kb-core.mjs) to codify living mechanical storytelling, crisp micro-iconography, and non-generic page composition.
+- Wired all `10` forges and `22` lint rules into `kb-mcp.mjs`, `kb-cli.mjs`, `package.json`, `AGENTS.md`, `SKILL.md`, and [test.mjs](tools/test.mjs) at **`v6.3.0`**.
+
+### `v6.0.0` (2026-12-23) — Readability Scale, Spatial Proportion, Architectural Forge & UX Telemetry
+- Expanded [design-forge.mjs](tools/design-forge.mjs) from `4` to **`7` deterministic generators**: added `type-scale` (`6` non-cliché Google Fonts pairings with mandatory weight `400` on body and strict display/body separation + `7`-step fluid readability scale), `layout` (single-gutter `.container`, `100svh` desktop `.hero-fold`, band cadence, asymmetric splits, balanced `.cta-grid`, `scroll-margin-top`), and combined single-call `foundation` bundle.
+- Fixed `forgeMosaicSurface` (`padding-inline: 0` eliminates double-gutter indentation; removed floating wire rail), tightened `forgeIsometricStage` (`viewBox="120 76 620 424"`, `17px`/`13.5px` callouts, `iso-stage:change` event), and added optional `style: "architectural"` extruded wordmark to `forgeMonumentWordmark` (keeping `style: "pixel"` 5×5 block sculpture as default).
+- Expanded [lint-slop.mjs](tools/lint-slop.mjs) from `12` to **`20` zero-token static rules**: added `tiny-font-size`, `missing-regular-weight`, `display-font-as-body`, `status-dot-eyebrow`, `disguised-step-prefix`, `control-overload`, `copy-cta-spam`, and `double-gutter-padding`.
+- Upgraded [measure.mjs](eval/measure.mjs) (`schema_version: 2`) with automated `typography`, `layout`, and `ux` telemetry plus `v6QualityGates` (`zeroSub13pxText`, `readableBodySize`, `cleanDesktopFold`, `consistentSectionAlignment`, `noEmptyHalfRow`, `noControlOverload`, `noCopySpam`).
+- Updated [typography-systems.md](kb/01-foundations/typography-systems.md), [spacing-grids-whitespace.md](kb/01-foundations/spacing-grids-whitespace.md), [originality-and-visual-storytelling.md](kb/02-art-direction/originality-and-visual-storytelling.md), [clean-ai-template-trap.md](kb/06-anti-patterns/clean-ai-template-trap.md), [copy-and-label-clutter.md](kb/06-anti-patterns/copy-and-label-clutter.md), [design-process.md](workflows/design-process.md), [design-review.md](workflows/design-review.md), and `routeTask()` priority boosts (`foundation-typography` / `foundation-spacing-grids` in `deep` and `build`).
+- Bumped `kb-mcp.mjs`, `package.json`, `AGENTS.md`, and `SKILL.md` to **`v6.0.0`**.
 
 ### `v5.0.0` (2026-12-23) — Ultra-Lean Compact Routing, Deterministic Design Forge & Zero-Token Linter
 - Added **deterministic telegraphic compression** (`compressDocument()` / `mode: "compact"`) and pre-compiled [compact-cache.json](router/compact-cache.json) (`45` docs, `9,523` total compact tokens vs `27,577` `principles` / `41,086` full; mean `212` tok/doc, min `160` / max `239`), shrinking deep routes from `~6.9k` to `2,041–2,239` tokens (`67.6%–70.7%` vs standard, `94.6%–95.0%` vs full corpus) and micro/brief/review routes under `500`/`900` tokens while preserving hard bans and exact numeric invariants.

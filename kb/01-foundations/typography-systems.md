@@ -6,11 +6,11 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1129
+tokens_est: 1156
 requires: []
 related: [foundation-hierarchy-composition, foundation-spacing-grids, anti-pattern-copy-clutter]
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-23
 ---
 
 > **Decision Header**
@@ -26,9 +26,11 @@ last_verified: 2026-12-16
 
 ### Contrast & Pairing Discipline
 - **Maximum Two Families:** One crisp functional sans/grotesque handles UI, labels, and body prose; an optional second voice (high-contrast editorial serif, compressed display, or technical mono) carries headlines or deliberate tabular metadata.
-- **Calibrate Voice to Physicality:** Do not default expressive brand, product, or editorial sites to generic corporate UI sans (`Google Sans`, `Inter`) at uniform `500` weight; choose a distinctive display voice (editorial serif, narrow grotesque, or geometric industrial face) matching the subject's world.
-- **Single-Family Architectural Authority & Anti-Cliché Pairing:** You do not need two fonts to create drama. One well-chosen grotesque family spanning giant cropped poster headings down to crisp `14px` UI rows creates effortless authority with zero font bloat. Treat the exhausted AI luxury cliché (`Space Grotesk` or `Inter` paired with italic `Instrument Serif` spans inside every `<h1>` plus monospace garnish) as an instant AI tell—pair typefaces only when grounded in distinct brand history.
-- **Scale Ratio Tension:** Avoid timid 1.15x–1.25x jumps between body copy and hero display type. Pair comfortable `15px–17px` body copy with decisive display headers (`clamp(2.5rem, 5vw, 5.5rem)`) so hierarchy reads effortlessly at a glance.
+- **Default Neo-Grotesque (Product/Tech):** Use neutral neo-grotesque sans (`Inter`, `DM Sans`, `Archivo`) via `kb_forge("type-scale", { pairing: "neo-grotesque" })`. Skip sci-fi/quirky display faces unless brand-justified.
+- **Display vs. Body Separation:** Keep expressive display fonts (`Bricolage Grotesque`, `Syne`, `Fraunces`, `Anton`, `Unbounded`) on headlines only; pair with weight-`400` body sans (`Inter`, `DM Sans`, `Archivo`, `Manrope`).
+- **Typographic World Unity:** Keep SVG callouts and UI labels in the page voice. For footer monuments, use 5×5 extruded pixel blocks (`monument --style pixel`) or `--style architectural` mirroring the display font.
+- **Fluid Scale (`>= 13px` Floor):** Keep body copy `17px–20px` (never `< 16px`) and UI/meta `>= 13px` (`14px+` preferred) via the 7-step `kb_forge("type-scale")` scale.
+- **Single-Family Authority:** One grotesque from poster headings to `14px` UI beats bloated stacks. Refuse `Space Grotesk`/`Inter` + italic `Instrument Serif` clichés.
 
 ### Measure, Leading & Tracking Calibration
 - **Comfortable Measure:** Constrain narrative prose to `45ch–70ch`. Wide 100ch paragraphs feel exhausting and signal unedited AI copy.
@@ -42,21 +44,23 @@ last_verified: 2026-12-16
 
 ```css
 :root {
-  --text-body: clamp(0.95rem, 0.9rem + 0.25vw, 1.0625rem);
-  --text-display: clamp(2.5rem, 1.6rem + 4.2vw, 5.25rem);
+  --text-meta: clamp(0.875rem, 0.84rem + 0.12vw, 0.9375rem);
+  --text-ui: clamp(0.9375rem, 0.9rem + 0.15vw, 1.03125rem);
+  --text-body: clamp(1.0625rem, 1rem + 0.28vw, 1.21875rem);
+  --text-hero: clamp(3rem, 2.1rem + 4vw, 5.25rem);
 }
 
 .display-headline {
-  font-size: var(--text-display);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-size: var(--text-hero);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
 .prose {
   font-size: var(--text-body);
-  line-height: 1.55;
-  max-width: 62ch;
+  line-height: 1.6;
+  max-width: 60ch;
   text-wrap: pretty;
 }
 
@@ -70,7 +74,7 @@ last_verified: 2026-12-16
 ## Tradeoffs & Boundaries
 
 - **When to simplify:** In high-density dashboards, keep scale ratios tighter (`1.25–1.5x` between panel titles and body) so display headers don't steal vertical real estate from live data.
-- **Accessibility & Performance:** Never drop body prose below `14px` (`0.875rem`) or micro labels below `11px` with low contrast; preload only the primary WOFF2 weights (`400`, `500`, `600`) to avoid FOIT/CLS layout shifts.
+- **Accessibility & Performance:** Hard floor **`>= 13px`** (`0.8125rem`) for metadata/captions and **`>= 16px–17px`** for body prose; never drop text below `13px` or omit weight `400` on body fonts. Preload only the primary WOFF2 weights (`400`, `500`, `600`, `700`).
 
 ## Related
 

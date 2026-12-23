@@ -65,7 +65,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '5.0.0');
+    assert.equal(init.result.serverInfo.version, '6.3.0');
 
     notify('notifications/initialized');
 
@@ -244,6 +244,41 @@ async function testMcpFromForeignDir() {
     } finally {
       fs.rmSync(dirtyDir, { recursive: true, force: true });
     }
+
+    // v6.3 kb_forge checks (conveyor-stage, icons, sprite, neo-grotesque pairing)
+    const forgeConvRes = await request(20, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'conveyor-stage', stations: ['Router', 'Forge', 'Lint', 'QA'], accentHex: '#c6f24e', theme: 'dark' },
+    });
+    assert.ok(!forgeConvRes.result.isError);
+    const forgeConv = JSON.parse(forgeConvRes.result.content[0].text);
+    assert.ok(forgeConv.svg.includes('crispEdges') && forgeConv.js.includes('conveyor-stage:change'));
+
+    const forgeIconsRes = await request(21, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'icons', size: 16, strokeWidth: 1.75 },
+    });
+    assert.ok(!forgeIconsRes.result.isError);
+    const forgeIcons = JSON.parse(forgeIconsRes.result.content[0].text);
+    assert.equal(forgeIcons.names.length, 18);
+    assert.ok(forgeIcons.icons['brand-matrix'].includes('<svg'));
+
+    const forgeSpriteRes = await request(22, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'sprite', role: 'inspector', accentHex: '#c6f24e' },
+    });
+    assert.ok(!forgeSpriteRes.result.isError);
+    const forgeSprite = JSON.parse(forgeSpriteRes.result.content[0].text);
+    assert.equal(forgeSprite.role, 'inspector');
+    assert.ok(forgeSprite.svg.includes('crispEdges'));
+
+    const forgeNeoRes = await request(23, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'type-scale', pairing: 'neo-grotesque' },
+    });
+    assert.ok(!forgeNeoRes.result.isError);
+    const forgeNeo = JSON.parse(forgeNeoRes.result.content[0].text);
+    assert.ok(forgeNeo.googleFontsHref.includes('Inter'));
 
     assert.equal(stderr.trim(), '', `Expected empty MCP stderr, got: ${stderr}`);
   } finally {
@@ -495,22 +530,169 @@ async function runTests() {
   assert.ok(compactReadOut.includes('#f4f0e6'));
 
   const forgeList = JSON.parse(runCli(['forge', 'list', '--json']));
-  assert.ok(Array.isArray(forgeList.forges) && forgeList.forges.length === 4);
+  assert.ok(Array.isArray(forgeList.forges) && forgeList.forges.length === 10, `Expected 10 forge generators, got ${forgeList.forges?.length}`);
   const forgePalCli = JSON.parse(runCli(['forge', 'palette', '--preset', 'cobalt-print', '--json']));
   assert.equal(forgePalCli.allPass, true);
+  const forgeBotanical = JSON.parse(runCli(['forge', 'palette', '--preset', 'botanical-indigo', '--json']));
+  assert.equal(forgeBotanical.allPass, true, 'Expected botanical-indigo palette preset to pass all WCAG >= 4.5:1 checks');
+  assert.equal(forgeBotanical.palette.bg, '#fff9f5');
+  assert.equal(forgeBotanical.palette.ink, '#1e1a42');
+
+  console.log('10. Testing v6.0 forge generators, iso-stage/mosaic fixes, architectural monument & 8 new lint rules...');
+  const forgeTypeCli = JSON.parse(runCli(['forge', 'type-scale', '--pairing', 'technical-precision', '--density', 'balanced', '--json']));
+  assert.ok(forgeTypeCli.googleFontsHref.includes('Plus+Jakarta+Sans') && forgeTypeCli.googleFontsHref.includes('400'));
+  assert.ok(forgeTypeCli.css.includes('--text-body') && forgeTypeCli.css.includes('--text-hero'));
+
+  const forgeLayoutCli = JSON.parse(runCli(['forge', 'layout', '--max-width', '1200', '--nav-height', '72', '--rhythm', 'spacious', '--json']));
+  assert.ok(forgeLayoutCli.css.includes('100svh') && forgeLayoutCli.css.includes('scroll-margin-top'));
+
+  const forgeFoundationCli = JSON.parse(runCli(['forge', 'foundation', '--preset', 'obsidian-lime', '--pairing', 'technical-precision', '--json']));
+  assert.equal(forgeFoundationCli.allPass, true);
+  assert.ok(forgeFoundationCli.css.includes('--ramp-1') && forgeFoundationCli.css.includes('--text-body') && forgeFoundationCli.css.includes('.hero-fold'));
+
+  const forgeIsoV6 = JSON.parse(runCli(['forge', 'iso-stage', '--layers', 'Entry,Router,Corpus,Tooling', '--json']));
+  assert.ok(forgeIsoV6.svg.includes('font-size="17"') && forgeIsoV6.svg.includes('viewBox="120 76 620 424"'));
+  assert.ok(forgeIsoV6.js.includes('iso-stage:change'));
+
+  const forgeMosaicV6 = JSON.parse(runCli(['forge', 'mosaic', '--color', '#c6f24e', '--seed', '7', '--json']));
+  assert.ok(forgeMosaicV6.css.includes('padding-inline: 0;') && !forgeMosaicV6.htmlSnippet.includes('forge-wire-rail'));
+
+  const forgeMonArch = JSON.parse(runCli(['forge', 'monument', '--text', 'DESIGN BOOK', '--style', 'architectural', '--json']));
+  assert.equal(forgeMonArch.style, 'architectural');
+  assert.ok(forgeMonArch.svg.includes('monument-wordmark--architectural'));
+
+  const forgeMonPix = JSON.parse(runCli(['forge', 'monument', '--text', 'KB6', '--style', 'pixel', '--json']));
+  assert.equal(forgeMonPix.style, 'pixel');
+  assert.ok(forgeMonPix.svg.includes('monument-front'));
+
+  // Verify deep --compact routes include foundation-typography and stay <= 2600 tok
+  assert.ok(deepCompact.docs.some((d) => d.id === 'foundation-typography'), 'Expected deep compact route to include foundation-typography');
+  assert.ok(deepStd.total_tokens_est <= 7000, `Expected standard deep <= 7000, got ${deepStd.total_tokens_est}`);
 
   const cleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-clean-'));
   try {
-    fs.writeFileSync(path.join(cleanDir, 'tokens.css'), forgePalCli.css, 'utf8');
-    fs.writeFileSync(path.join(cleanDir, 'index.html'), '<!doctype html><html><head><link rel="stylesheet" href="tokens.css"></head><body><h1>Clean Forge</h1></body></html>', 'utf8');
+    fs.writeFileSync(path.join(cleanDir, 'tokens.css'), forgeFoundationCli.css, 'utf8');
+    fs.writeFileSync(path.join(cleanDir, 'index.html'), `<!doctype html><html><head>${forgeFoundationCli.googleFontsHtml}<link rel="stylesheet" href="tokens.css"></head><body><h1>Clean Forge</h1></body></html>`, 'utf8');
     const cleanLint = JSON.parse(runCli(['lint', '--dir', cleanDir, '--json']));
     assert.equal(cleanLint.ok, true);
     assert.equal(cleanLint.errorCount, 0);
+    assert.equal(cleanLint.warningCount, 0, `Expected 0 warnings on clean v6 foundation, got: ${JSON.stringify(cleanLint.issues)}`);
   } finally {
     fs.rmSync(cleanDir, { recursive: true, force: true });
   }
 
-  console.log('All v5.0 checks passed.');
+  // Test all 8 new v6.0 lint rules on synthetic sloppy build
+  const v6DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v6-dirty-'));
+  try {
+    fs.writeFileSync(
+      path.join(v6DirtyDir, 'styles.css'),
+      `html, body { font-family: "Bricolage Grotesque", sans-serif; }
+.tiny-err { font-size: 0.68rem; }
+.tiny-warn { font-size: 12.5px; }
+.forge-mosaic-band { padding: 2rem 3rem; }`,
+      'utf8'
+    );
+    fs.writeFileSync(
+      path.join(v6DirtyDir, 'index.html'),
+      `<!doctype html><html><head>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<div class="hero__tag"><span class="hero__dot"></span><span>45 docs</span></div>
+<div class="kicker">Proof A: Compact Cache</div>
+<section class="forge-mosaic-band"><div class="container"><article class="forge-paper-card">
+<button data-copy="a">Copy 1</button><button data-copy="b">Copy 2</button><button data-copy="c">Copy 3</button><button data-copy="d">Copy 4</button>
+<button>B5</button><button>B6</button><button>B7</button>
+</article></div></section>
+</body></html>`,
+      'utf8'
+    );
+    let v6DirtyOut = '';
+    try {
+      v6DirtyOut = runCli(['lint', '--dir', v6DirtyDir, '--json']);
+    } catch (err) {
+      assert.equal(err.status, 1, 'Expected lint exit code 1 on tiny-font-size error');
+      v6DirtyOut = err.stdout;
+    }
+    const v6DirtyLint = JSON.parse(v6DirtyOut);
+    assert.equal(v6DirtyLint.ok, false);
+    const rules = new Set(v6DirtyLint.issues.map((i) => i.rule));
+    for (const expected of [
+      'tiny-font-size',
+      'missing-regular-weight',
+      'display-font-as-body',
+      'status-dot-eyebrow',
+      'disguised-step-prefix',
+      'control-overload',
+      'copy-cta-spam',
+      'double-gutter-padding',
+    ]) {
+      assert.ok(rules.has(expected), `Expected lint rule "${expected}" to fire. Fired: ${Array.from(rules).join(', ')}`);
+    }
+  } finally {
+    fs.rmSync(v6DirtyDir, { recursive: true, force: true });
+  }
+
+  console.log('11. Testing v6.3 forge generators (conveyor-stage, icons, sprite, neo-grotesque) & 2 new lint rules...');
+  const forgeNeoDefault = JSON.parse(runCli(['forge', 'type-scale', '--json']));
+  assert.ok(forgeNeoDefault.googleFontsHref.includes('Inter') && forgeNeoDefault.googleFontsHref.includes('400'));
+  const forgeGoogleClean = JSON.parse(runCli(['forge', 'type-scale', '--pairing', 'google-sans-clean', '--json']));
+  assert.ok(forgeGoogleClean.googleFontsHref.includes('DM+Sans') && forgeGoogleClean.googleFontsHref.includes('400'));
+  const forgeConvCli = JSON.parse(runCli(['forge', 'conveyor-stage', '--stations', 'Router,Forge,Lint,QA', '--accent', '#c6f24e', '--json']));
+  assert.ok(forgeConvCli.svg.includes('viewBox="0 0 1120 420"') && forgeConvCli.svg.includes('crispEdges'));
+  const forgeIconsCli = JSON.parse(runCli(['forge', 'icons', '--size', '18', '--stroke-width', '1.6', '--json']));
+  assert.equal(forgeIconsCli.names.length, 18);
+  assert.ok(forgeIconsCli.icons['brand-matrix'] && forgeIconsCli.icons.terminal && forgeIconsCli.icons.alert);
+  const forgeSpriteCli = JSON.parse(runCli(['forge', 'sprite', '--role', 'mason', '--accent', '#c6f24e', '--json']));
+  assert.equal(forgeSpriteCli.role, 'mason');
+  assert.ok(forgeSpriteCli.svg.includes('crispEdges') && forgeSpriteCli.css.includes('prefers-reduced-motion'));
+
+  const v63DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v63-dirty-'));
+  try {
+    fs.writeFileSync(
+      path.join(v63DirtyDir, 'index.html'),
+      `<!doctype html><html><head><title>Slop</title></head><body>
+<header><span class="brand__mark">wb</span><nav><a href="#a">One</a><a href="#b">Two</a></nav><button class="hamburger" aria-label="Menu">M</button></header>
+<section><h1>Simple Headline</h1></section>
+<section><button>Filter</button></section>
+<section><button>Apply</button></section>
+</body></html>`,
+      'utf8'
+    );
+    const v63DirtyLint = JSON.parse(runCli(['lint', '--dir', v63DirtyDir, '--json']));
+    assert.equal(v63DirtyLint.ok, true);
+    const v63Rules = new Set(v63DirtyLint.issues.map((i) => i.rule));
+    assert.ok(v63Rules.has('generic-monogram-badge'), `Expected generic-monogram-badge, got: ${Array.from(v63Rules).join(', ')}`);
+    assert.ok(v63Rules.has('missing-ui-icons'), `Expected missing-ui-icons, got: ${Array.from(v63Rules).join(', ')}`);
+    const monoHits = v63DirtyLint.issues.filter((i) => i.rule === 'generic-monogram-badge');
+    assert.ok(monoHits.length >= 2, `Expected both text monogram and header hamburger warnings, got ${monoHits.length}`);
+  } finally {
+    fs.rmSync(v63DirtyDir, { recursive: true, force: true });
+  }
+
+  const v63CleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v63-clean-'));
+  try {
+    const bm = forgeIconsCli.icons['brand-matrix'];
+    const ar = forgeIconsCli.icons['arrow-right'];
+    fs.writeFileSync(
+      path.join(v63CleanDir, 'index.html'),
+      `<!doctype html><html><head><title>Clean</title></head><body>
+<header><span class="brand__mark">${bm}</span><nav><a href="#a">One</a><a href="#b">Two</a></nav><a class="btn" href="#c">${ar}Go</a></header>
+<section><h1>Clean Headline</h1></section>
+<section><button>Filter</button></section>
+<section><button>Apply</button></section>
+</body></html>`,
+      'utf8'
+    );
+    const v63CleanLint = JSON.parse(runCli(['lint', '--dir', v63CleanDir, '--json']));
+    assert.equal(v63CleanLint.ok, true);
+    assert.equal(v63CleanLint.errorCount, 0);
+    assert.equal(v63CleanLint.warningCount, 0, `Expected 0 warnings on icon-equipped clean page, got: ${JSON.stringify(v63CleanLint.issues)}`);
+  } finally {
+    fs.rmSync(v63CleanDir, { recursive: true, force: true });
+  }
+
+  console.log('All v6.3 checks passed.');
 }
 
 runTests().catch((err) => {
