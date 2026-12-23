@@ -194,9 +194,222 @@ export function extractHeadings(body) {
   return headings;
 }
 
+function stripMdLinks(text) {
+  return text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+}
+
+function tightenLine(raw) {
+  let s = stripMdLinks(raw)
+    .replace(/\*\*/g, '')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/[\u2014\u2013]/g, '; ')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // Telegraphic compression: strip verbose phrasing while preserving numbers, hex codes, symbols, and hard bans.
+  s = s
+    .replace(/\b(wherever possible|whenever possible|as much as possible|in most cases|in general|essentially|effectively|typically|generally|immediately|actually|simply|just|really|often|usually)\b/gi, '')
+    .replace(/\b(instead of)\b/gi, 'vs')
+    .replace(/\b(for example|for instance)\b/gi, 'e.g.')
+    .replace(/\b(in order to)\b/gi, 'to')
+    .replace(/\b(is no longer enough)\b/gi, 'insufficient')
+    .replace(/\b(far more often than)\b/gi, '>')
+    .replace(/\b(should be|must be)\b/gi, 'be')
+    .replace(/\b(do not)\b/gi, "don't")
+    .replace(/\b(you should|you must)\b/gi, '')
+    .replace(/\b(alongside)\b/gi, '+')
+    .replace(/\b(without)\b/gi, 'w/o')
+    .replace(/\b(between)\b/gi, 'b/w')
+    .replace(/\b(and)\b/gi, '&')
+    // Only collapse space before punctuation when NOT followed by an identifier (:focus-visible, .outer)
+    .replace(/\s+([,;])(?=\s|$)/g, '$1')
+    .replace(/\s+\.(?=\s|$)/g, '.')
+    .replace(/\s+:(?=\s|$)/g, ':')
+    .replace(/;\s*;/g, ';')
+    .replace(/:\s*;/g, ':')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return s;
+}
+
+const HARD_SIGNAL_RE = /(\d|#[0-9a-f]{3,6}|>=|<=|!=|rgba?\(|oklch\(|clamp\(|aria-|role=|prefers-reduced-motion|\b(never|ban|banned|forbid|forbidden|must|zero|avoid|required|dont|don't|only|cap|max|min|fps|wcag|cls|dpr|em dash|emoji|middle dot|double bezel|space grotesk|instrument serif|terracotta|wireframe|pill nav|single-mention)\b)/i;
+
+function splitBalanced(text, sepRe) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '(') depth += 1;
+    else if (ch === ')' && depth > 0) depth -= 1;
+    if (depth === 0) {
+      const rest = text.slice(i);
+      const m = rest.match(sepRe);
+      if (m && m.index === 0) {
+        parts.push(text.slice(start, i).trim());
+        i += m[0].length - 1;
+        start = i + 1;
+      }
+    }
+  }
+  const tail = text.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts.filter(Boolean);
+}
+
+function cleanTrailingFragment(str) {
+  let s = str.replace(/[,;:\s]+$/, '').trim();
+  const danglingRe = /\s+(?:or|and|&|vs|of|the|a|an|to|in|on|for|with|as|by|at|is|are|that|from|into)$/i;
+  while (danglingRe.test(s)) {
+    s = s.replace(danglingRe, '').replace(/[,;:\s]+$/, '').trim();
+  }
+  return s.endsWith('.') ? s : `${s}.`;
+}
+
+function compactBullet(rawBullet, maxLen = 175) {
+  const cleaned = tightenLine(rawBullet.replace(/^[-*]\s+/, '').replace(/^\d+\.\s+/, ''));
+  if (!cleaned) return '';
+  if (cleaned.length <= maxLen) return cleaned;
+
+  const colonIdx = cleaned.indexOf(':');
+  const label = colonIdx > 0 && colonIdx <= 44 ? cleaned.slice(0, colonIdx + 1) : '';
+  const rest = label ? cleaned.slice(colonIdx + 1).trim() : cleaned;
+
+  // Prefer keeping short sentence(s) intact before ever trimming inside a sentence.
+  const sentences = splitBalanced(rest, /[.!?]\s+/);
+  if (sentences.length > 1) {
+    const kept = [];
+    let len = label.length;
+    // Always prioritize ban/numeric sentences over pure prose explanations.
+    const ranked = sentences.map((s, idx) => ({
+      s,
+      idx,
+      hard: HARD_SIGNAL_RE.test(s),
+    }));
+    const first = ranked[0];
+    const banOnes = ranked.slice(1).filter((x) => x.hard);
+    const chosen = [first, ...banOnes];
+    for (const item of chosen) {
+      const add = item.s.replace(/[.;]+$/, '');
+      if (kept.length > 0 && len + add.length + 2 > maxLen + 45) continue;
+      kept.push(add);
+      len += add.length + 2;
+    }
+    const joined = `${label ? `${label} ` : ''}${kept.join('. ')}`.trim();
+    if (joined.length <= maxLen + 55) return cleanTrailingFragment(joined);
+  }
+
+  // Fallback: balanced clause split (; first, never chopping inside parentheses)
+  const semiClauses = splitBalanced(rest, /;\s*/);
+  if (semiClauses.length > 1) {
+    const kept = [];
+    let len = label.length;
+    for (let i = 0; i < semiClauses.length; i += 1) {
+      const c = semiClauses[i];
+      if (i > 0 && !HARD_SIGNAL_RE.test(c)) continue;
+      if (kept.length > 0 && len + c.length + 2 > maxLen + 35) continue;
+      kept.push(c);
+      len += c.length + 2;
+    }
+    const joined = `${label ? `${label} ` : ''}${kept.join('; ')}`.trim();
+    if (joined.length <= maxLen + 45) return cleanTrailingFragment(joined);
+  }
+
+  // Word-boundary trim strictly outside open parentheses
+  let depth = 0;
+  let lastGoodSpace = -1;
+  for (let i = 0; i < Math.min(cleaned.length, maxLen + 20); i += 1) {
+    if (cleaned[i] === '(') depth += 1;
+    else if (cleaned[i] === ')' && depth > 0) depth -= 1;
+    else if (cleaned[i] === ' ' && depth === 0 && i >= maxLen * 0.6) lastGoodSpace = i;
+  }
+  const cutStr = (lastGoodSpace > 0 ? cleaned.slice(0, lastGoodSpace) : cleaned.slice(0, maxLen).replace(/\s+\S*$/, '')).trim();
+  return cleanTrailingFragment(cutStr);
+}
+
+export function compressDocument(doc) {
+  const { meta, body, decision } = doc;
+  const id = meta.id || doc.path;
+  const title = meta.title || id;
+  const rawThesis = tightenLine(decision?.core_thesis || decision?.use_when || '');
+  const thesis = rawThesis.length > 140 ? compactBullet(rawThesis, 130) : rawThesis;
+  const header = `# ${title} [${id}] (${meta.domain}/${meta.budget_tier})`;
+  const lines = body.replace(/\r\n/g, '\n').split('\n');
+
+  const extractSectionBullets = (sectionRegex) => {
+    const out = [];
+    let capturing = false;
+    let inFence = false;
+    for (const line of lines) {
+      if (/^```/.test(line.trim())) {
+        inFence = !inFence;
+        continue;
+      }
+      if (inFence) continue;
+      if (sectionRegex.test(line)) {
+        capturing = true;
+        continue;
+      }
+      if (capturing && /^##\s+/.test(line)) break;
+      if (!capturing) continue;
+      const trimmed = line.trim();
+      if (!trimmed || /^###\s+/.test(trimmed)) continue;
+      if (/^[-*]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
+        out.push(trimmed);
+      } else if (trimmed.startsWith('|')) {
+        if (/^\|[\s-:|]+\|$/.test(trimmed)) continue;
+        const cells = trimmed.split('|').map((c) => tightenLine(c)).filter(Boolean);
+        if (cells.length >= 2 && HARD_SIGNAL_RE.test(trimmed)) {
+          out.push(cells.slice(0, 3).join(': '));
+        }
+      } else if (HARD_SIGNAL_RE.test(trimmed)) {
+        out.push(trimmed);
+      }
+    }
+    return out;
+  };
+
+  let rawItems = extractSectionBullets(/^##\s+(Core Principles|Rules|Principles|Checklist|Protocol|Quick Rules|Key Invariants)\b/i);
+  if (rawItems.length < 2) {
+    const fallback = extractSectionBullets(/^##\s+(?!Related\b|Promotion Tracker\b|References\b|Examples\b)/i);
+    rawItems = [...rawItems, ...fallback];
+  }
+
+  const seen = new Set();
+  const bullets = [];
+  const HARD_CHAR_CAP = 960; // ~240 tokens ceiling per doc
+  const SOFT_CHAR_BUDGET = 860; // ~215 tokens target per doc
+  let charCount = header.length + thesis.length + 12;
+
+  const candidates = rawItems
+    .map((item) => compactBullet(item))
+    .filter((item) => {
+      if (!item || item.length < 8) return false;
+      const key = item.toLowerCase().slice(0, 42);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+  for (const item of candidates) {
+    const isHard = HARD_SIGNAL_RE.test(item);
+    const nextLen = charCount + item.length + 3;
+    if (bullets.length >= 3 && nextLen > SOFT_CHAR_BUDGET && !isHard) continue;
+    if (nextLen > HARD_CHAR_CAP && bullets.length >= 2) break;
+    bullets.push(`- ${item}`);
+    charCount = nextLen;
+  }
+
+  const parts = [header];
+  if (thesis) parts.push(`Thesis: ${thesis}`);
+  if (bullets.length > 0) parts.push(bullets.join('\n'));
+  return `${parts.join('\n')}\n`;
+}
+
 export function sliceDocument(doc, mode = 'full') {
   const { meta, body, rawContent } = doc;
   if (mode === 'full') return rawContent;
+  if (mode === 'compact') return compressDocument(doc);
 
   const lines = body.replace(/\r\n/g, '\n').split('\n');
   const headerBlock = [];
@@ -249,7 +462,7 @@ export function sliceDocument(doc, mode = 'full') {
     return `${summaryText}\n\n${principleLines.join('\n').trim()}\n`;
   }
 
-  throw new Error(`Invalid read mode "${mode}". Use summary, principles, or full.`);
+  throw new Error(`Invalid read mode "${mode}". Use compact, summary, principles, or full.`);
 }
 
 function walkFiles(dirPath) {
@@ -503,24 +716,31 @@ export function validateCorpus({ fixTokens = false } = {}) {
 
 export function buildIndexes() {
   const docs = scanCorpus();
-  const entries = docs.map((doc) => ({
-    id: doc.meta.id || doc.path,
-    title: doc.meta.title || path.basename(doc.path, '.md'),
-    path: doc.path,
-    domain: doc.meta.domain || 'unknown',
-    layer: doc.meta.layer || 'unknown',
-    applies_to: Array.isArray(doc.meta.applies_to) ? doc.meta.applies_to : [],
-    stack: Array.isArray(doc.meta.stack) ? doc.meta.stack : [],
-    budget_tier: doc.meta.budget_tier || 'standard',
-    tokens_est: typeof doc.meta.tokens_est === 'number' ? doc.meta.tokens_est : doc.computedTokens,
-    principles_tokens_est: estimateTokens(sliceDocument(doc, 'principles')),
-    requires: Array.isArray(doc.meta.requires) ? doc.meta.requires : [],
-    related: Array.isArray(doc.meta.related) ? doc.meta.related : [],
-    status: doc.meta.status || 'draft',
-    last_verified: doc.meta.last_verified || '',
-    summary: doc.decision,
-    headings: doc.headings.map((h) => h.text),
-  }));
+  const compactDocs = {};
+  const entries = docs.map((doc) => {
+    const id = doc.meta.id || doc.path;
+    const compactText = compressDocument(doc);
+    compactDocs[id] = compactText;
+    return {
+      id,
+      title: doc.meta.title || path.basename(doc.path, '.md'),
+      path: doc.path,
+      domain: doc.meta.domain || 'unknown',
+      layer: doc.meta.layer || 'unknown',
+      applies_to: Array.isArray(doc.meta.applies_to) ? doc.meta.applies_to : [],
+      stack: Array.isArray(doc.meta.stack) ? doc.meta.stack : [],
+      budget_tier: doc.meta.budget_tier || 'standard',
+      tokens_est: typeof doc.meta.tokens_est === 'number' ? doc.meta.tokens_est : doc.computedTokens,
+      principles_tokens_est: estimateTokens(sliceDocument(doc, 'principles')),
+      compact_tokens_est: estimateTokens(compactText),
+      requires: Array.isArray(doc.meta.requires) ? doc.meta.requires : [],
+      related: Array.isArray(doc.meta.related) ? doc.meta.related : [],
+      status: doc.meta.status || 'draft',
+      last_verified: doc.meta.last_verified || '',
+      summary: doc.decision,
+      headings: doc.headings.map((h) => h.text),
+    };
+  });
 
   const catalog = {
     schema_version: 1,
@@ -532,6 +752,11 @@ export function buildIndexes() {
   fs.writeFileSync(
     path.join(ROUTER_DIR, 'catalog.json'),
     `${JSON.stringify(catalog, null, 2)}\n`,
+    'utf8'
+  );
+  fs.writeFileSync(
+    path.join(ROUTER_DIR, 'compact-cache.json'),
+    `${JSON.stringify({ schema_version: 1, docs: compactDocs }, null, 2)}\n`,
     'utf8'
   );
 
@@ -577,6 +802,15 @@ export function loadCatalog() {
   return buildIndexes();
 }
 
+export function loadCompactCache() {
+  const cachePath = path.join(ROUTER_DIR, 'compact-cache.json');
+  if (fs.existsSync(cachePath)) {
+    return JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+  }
+  buildIndexes();
+  return JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+}
+
 export function getDocById(id) {
   const docs = scanCorpus();
   return docs.find((d) => d.meta.id === id) || null;
@@ -607,7 +841,8 @@ function normalizeStackToken(tok) {
   return clean;
 }
 
-export function routeTask({ task = '', archetype = '', stack = [], budget = 'standard', stage = '' } = {}) {
+export function routeTask({ task = '', archetype = '', stack = [], budget = 'standard', stage = '', compact = false } = {}) {
+  const isCompact = Boolean(compact);
   const normalizedStage = String(stage || '').trim().toLowerCase();
   const normalizedBudget = BUDGET_CAPS[budget] ? budget : 'standard';
   const catalog = loadCatalog();
@@ -628,7 +863,7 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
   };
 
   if (normalizedStage === 'brief' || normalizedStage === 'review') {
-    const cap = 2600;
+    const cap = isCompact ? 900 : 2600;
     const planIds =
       normalizedStage === 'brief'
         ? [
@@ -646,7 +881,10 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
     for (const item of planIds) {
       const doc = allById.get(item.id);
       if (!doc) continue;
-      const est = item.mode === 'full' ? doc.tokens_est : (doc.principles_tokens_est || Math.min(doc.tokens_est, 500));
+      const mode = isCompact ? 'compact' : item.mode;
+      const est = isCompact
+        ? (typeof doc.compact_tokens_est === 'number' && doc.compact_tokens_est > 0 ? doc.compact_tokens_est : Math.min(doc.tokens_est, 220))
+        : (item.mode === 'full' ? doc.tokens_est : (doc.principles_tokens_est || Math.min(doc.tokens_est, 500)));
       if (total + est <= cap || docs.length === 0) {
         total += est;
         docs.push({
@@ -656,12 +894,12 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
           domain: doc.domain,
           layer: doc.layer,
           tokens_est: est,
-          recommended_mode: item.mode,
+          recommended_mode: mode,
           reason: item.reason,
         });
       }
     }
-    return {
+    const stageRes = {
       task: task || 'general',
       archetype: effectiveArchetype || 'unspecified',
       stack: stackList,
@@ -675,9 +913,19 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
           : 'Inspect desktop-1440-fold, desktop-1440-full, and mobile-390-fold via the Art-Director Awe Gate (text-hidden silhouette, musical pacing, 0 errors/overflow/axe).',
       docs,
     };
+    if (isCompact) stageRes.compact = true;
+    return stageRes;
   }
 
-  const budgetCap = normalizedStage === 'build' ? 4200 : BUDGET_CAPS[normalizedBudget];
+  const compactCaps = {
+    micro: 500,
+    standard: 1400,
+    deep: 2600,
+    build: 1800,
+  };
+  const budgetCap = isCompact
+    ? (normalizedStage === 'build' ? compactCaps.build : compactCaps[normalizedBudget])
+    : (normalizedStage === 'build' ? 4200 : BUDGET_CAPS[normalizedBudget]);
   const maxDocs = normalizedStage === 'build' ? 6 : normalizedBudget === 'micro' ? 2 : normalizedBudget === 'standard' ? 5 : 10;
   const wantsReference = /\b(ref|reference|teardown|inspir|example|study)\b/i.test(task);
   const wantsContributing = /\b(contribut|author|add-doc|kb\b|markdown)\b/i.test(task);
@@ -839,6 +1087,13 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
   let totalTokens = 0;
 
   const getSliceInfo = (doc, remainingBudget, isRequiredPrereq = false) => {
+    if (isCompact) {
+      const compactCost =
+        typeof doc.compact_tokens_est === 'number' && doc.compact_tokens_est > 0
+          ? doc.compact_tokens_est
+          : Math.min(doc.tokens_est, 220);
+      return { mode: 'compact', estCost: Math.min(doc.tokens_est, compactCost) };
+    }
     const principlesCost =
       typeof doc.principles_tokens_est === 'number' && doc.principles_tokens_est > 0
         ? doc.principles_tokens_est
@@ -907,6 +1162,7 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
     total_tokens_est: totalTokens,
     docs: selected,
   };
+  if (isCompact) response.compact = true;
   if (normalizedStage === 'build') {
     response.stage = 'build';
     response.recommended_engines = recommendedEnginesFor(effectiveArchetype);

@@ -65,12 +65,22 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
+    assert.equal(init.result.serverInfo.version, '5.0.0');
 
     notify('notifications/initialized');
 
     const toolsList = await request(2, 'tools/list');
     const toolNames = toolsList.result.tools.map((t) => t.name);
-    assert.deepEqual(toolNames, ['kb_route', 'kb_read', 'kb_search', 'kb_checklist', 'kb_engine', 'kb_visual_refs']);
+    assert.deepEqual(toolNames, [
+      'kb_route',
+      'kb_read',
+      'kb_search',
+      'kb_checklist',
+      'kb_engine',
+      'kb_visual_refs',
+      'kb_forge',
+      'kb_lint',
+    ]);
 
     const briefStageRes = await request(8, 'tools/call', {
       name: 'kb_route',
@@ -159,6 +169,82 @@ async function testMcpFromForeignDir() {
     assert.equal(checklist.phase, 'review');
     assert.ok(checklist.items.length >= 4);
 
+    // v5.0 compact route + read via MCP
+    const compactRouteRes = await request(13, 'tools/call', {
+      name: 'kb_route',
+      arguments: { task: 'build product flagship site', archetype: 'marketing', budget: 'deep', compact: true },
+    });
+    assert.ok(!compactRouteRes.result.isError);
+    const compactRoute = JSON.parse(compactRouteRes.result.content[0].text);
+    assert.equal(compactRoute.compact, true);
+    assert.ok(compactRoute.total_tokens_est <= 2600, `MCP compact deep exceeded 2600 tok: ${compactRoute.total_tokens_est}`);
+    assert.ok(compactRoute.docs.every((d) => d.recommended_mode === 'compact'));
+
+    const compactReadRes = await request(14, 'tools/call', {
+      name: 'kb_read',
+      arguments: { ids: ['foundation-perf-a11y'], mode: 'compact' },
+    });
+    assert.ok(!compactReadRes.result.isError);
+    assert.ok(compactReadRes.result.content[0].text.includes('[foundation-perf-a11y]'));
+    assert.ok(compactReadRes.result.content[0].text.includes('4.5:1'));
+
+    // v5.0 kb_forge checks (palette, iso-stage, monument, mosaic)
+    const forgePalRes = await request(15, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'palette', preset: 'obsidian-lime' },
+    });
+    assert.ok(!forgePalRes.result.isError);
+    const forgePal = JSON.parse(forgePalRes.result.content[0].text);
+    assert.equal(forgePal.allPass, true);
+    assert.ok(forgePal.css.includes('--ramp-1'));
+
+    const forgeIsoRes = await request(16, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'iso-stage', layers: ['Entry', 'Router', 'Corpus'] },
+    });
+    assert.ok(!forgeIsoRes.result.isError);
+    const forgeIso = JSON.parse(forgeIsoRes.result.content[0].text);
+    assert.ok(forgeIso.svg.includes('data-iso-layer="0"'));
+
+    const forgeMonRes = await request(17, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'monument', text: 'KB5' },
+    });
+    assert.ok(!forgeMonRes.result.isError);
+    const forgeMon = JSON.parse(forgeMonRes.result.content[0].text);
+    assert.ok(forgeMon.svg.includes('<svg'));
+
+    const forgeMosRes = await request(18, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'mosaic', colorToken: '#c6f24e', seed: 7 },
+    });
+    assert.ok(!forgeMosRes.result.isError);
+    const forgeMos = JSON.parse(forgeMosRes.result.content[0].text);
+    assert.ok(forgeMos.css.includes('color-mix('));
+
+    // v5.0 kb_lint check on synthetic dirty fixture
+    const dirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-dirty-'));
+    try {
+      fs.writeFileSync(
+        path.join(dirtyDir, 'index.html'),
+        '<!doctype html><html><head><style>body{background:#f4f0e6;color:#a82d18;font-family:"Newsreader",serif;}</style></head><body><h1>One — Two · Three 🚀</h1><svg height="auto"></svg></body></html>',
+        'utf8'
+      );
+      const lintRes = await request(19, 'tools/call', {
+        name: 'kb_lint',
+        arguments: { dir: dirtyDir },
+      });
+      assert.ok(!lintRes.result.isError);
+      const lintReport = JSON.parse(lintRes.result.content[0].text);
+      assert.equal(lintReport.ok, false);
+      assert.ok(lintReport.errorCount >= 3, `Expected >=3 lint errors, got ${lintReport.errorCount}`);
+      assert.ok(lintReport.issues.some((i) => i.rule === 'gen4-beige-terracotta'));
+      assert.ok(lintReport.issues.some((i) => i.rule === 'svg-height-auto'));
+      assert.ok(lintReport.issues.some((i) => i.rule === 'missing-font'));
+    } finally {
+      fs.rmSync(dirtyDir, { recursive: true, force: true });
+    }
+
     assert.equal(stderr.trim(), '', `Expected empty MCP stderr, got: ${stderr}`);
   } finally {
     child.stdin.end();
@@ -167,20 +253,24 @@ async function testMcpFromForeignDir() {
 }
 
 async function runTests() {
-  console.log('1. Testing build-index and validate (44 documents)...');
+  console.log('1. Testing build-index and validate (45 documents + compact-cache.json)...');
   runCli(['build-index']);
   const valOut = runCli(['validate']);
-  assert.ok(valOut.includes('Validated 44 documents.'), `Unexpected validate output:\n${valOut}`);
+  assert.ok(valOut.includes('Validated 45 documents.'), `Unexpected validate output:\n${valOut}`);
   assert.ok(valOut.includes('0 errors, 0 broken links.'), `Unexpected validate output:\n${valOut}`);
   assert.ok(!valOut.includes('Warnings ('), `Unexpected warnings:\n${valOut}`);
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'catalog.json')));
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'INDEX.md')));
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'compact-cache.json')));
 
   const catalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'catalog.json'), 'utf8'));
-  assert.equal(catalog.doc_count, 44);
+  assert.equal(catalog.doc_count, 45);
+  const compactCache = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'compact-cache.json'), 'utf8'));
+  assert.equal(compactCache.schema_version, 1);
+  assert.equal(Object.keys(compactCache.docs).length, 45);
   assert.ok(
-    !catalog.docs.some((d) => /^(lab|eval|primitives|engines)\//.test(d.path)),
-    'Quarantined directories must never appear in catalog.json'
+    !catalog.docs.some((d) => /^(lab|eval|primitives|engines|router)\//.test(d.path)),
+    'Quarantined directories and compact-cache.json must never appear in catalog.json'
   );
 
   console.log('2. Testing Tier 0 (micro), Tier 1 (standard), and Tier 2 (deep) O(1) scaling + isolation...');
@@ -351,7 +441,7 @@ async function runTests() {
 
   console.log('7. Testing corpus audit & headless primitives line cap...');
   const auditJson = JSON.parse(runCli(['audit', '--json']));
-  assert.equal(auditJson.doc_count, 44);
+  assert.equal(auditJson.doc_count, 45);
   assert.equal(auditJson.unpromoted_references.length, 0);
   assert.equal(auditJson.stale_docs.length, 0);
 
@@ -375,7 +465,52 @@ async function runTests() {
   assert.equal(revStage.stage, 'review');
   assert.ok(revStage.total_tokens_est <= 2600);
 
-  console.log('All Phase 0 - Phase 5 checks passed.');
+  console.log('9. Testing v5.0 compact routes, read --mode compact, forge & lint CLI...');
+  const deepStd = JSON.parse(
+    runCli(['route', '--task', 'build SaaS product landing page', '--archetype', 'marketing', '--budget', 'deep', '--json'])
+  );
+  const deepCompact = JSON.parse(
+    runCli(['route', '--task', 'build SaaS product landing page', '--archetype', 'marketing', '--budget', 'deep', '--compact', '--json'])
+  );
+  assert.equal(deepCompact.compact, true);
+  assert.ok(deepCompact.total_tokens_est <= 2600, `Deep compact exceeded 2600 tok: ${deepCompact.total_tokens_est}`);
+  assert.ok(
+    deepCompact.total_tokens_est < deepStd.total_tokens_est * 0.5,
+    `Expected >50% savings vs standard deep (${deepCompact.total_tokens_est} vs ${deepStd.total_tokens_est})`
+  );
+  assert.ok(
+    JSON.parse(runCli(['route', '--task', 'build launch', '--archetype', 'marketing', '--stage', 'brief', '--compact', '--json'])).total_tokens_est <= 900
+  );
+  assert.ok(
+    JSON.parse(runCli(['route', '--task', 'build launch', '--archetype', 'marketing', '--stage', 'build', '--compact', '--json'])).total_tokens_est <= 1800
+  );
+  assert.ok(
+    JSON.parse(runCli(['route', '--task', 'review launch', '--stage', 'review', '--compact', '--json'])).total_tokens_est <= 900
+  );
+  assert.ok(
+    JSON.parse(runCli(['route', '--task', 'fix hover easing', '--budget', 'micro', '--compact', '--json'])).total_tokens_est <= 500
+  );
+  const compactReadOut = runCli(['read', 'anti-pattern-clean-ai', '--mode', 'compact']);
+  assert.ok(compactReadOut.includes('[anti-pattern-clean-ai]'));
+  assert.ok(compactReadOut.includes('#f4f0e6'));
+
+  const forgeList = JSON.parse(runCli(['forge', 'list', '--json']));
+  assert.ok(Array.isArray(forgeList.forges) && forgeList.forges.length === 4);
+  const forgePalCli = JSON.parse(runCli(['forge', 'palette', '--preset', 'cobalt-print', '--json']));
+  assert.equal(forgePalCli.allPass, true);
+
+  const cleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-clean-'));
+  try {
+    fs.writeFileSync(path.join(cleanDir, 'tokens.css'), forgePalCli.css, 'utf8');
+    fs.writeFileSync(path.join(cleanDir, 'index.html'), '<!doctype html><html><head><link rel="stylesheet" href="tokens.css"></head><body><h1>Clean Forge</h1></body></html>', 'utf8');
+    const cleanLint = JSON.parse(runCli(['lint', '--dir', cleanDir, '--json']));
+    assert.equal(cleanLint.ok, true);
+    assert.equal(cleanLint.errorCount, 0);
+  } finally {
+    fs.rmSync(cleanDir, { recursive: true, force: true });
+  }
+
+  console.log('All v5.0 checks passed.');
 }
 
 runTests().catch((err) => {

@@ -4,14 +4,23 @@ import {
   getCraftEngine,
   getDocById,
   getVisualRefs,
+  loadCompactCache,
   routeTask,
   searchCorpus,
   sliceDocument,
 } from './lib/kb-core.mjs';
+import {
+  forgeIsometricStage,
+  forgeMonumentWordmark,
+  forgeMosaicSurface,
+  forgePalette,
+  listForges,
+} from './design-forge.mjs';
+import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '4.0.0',
+  version: '5.0.0',
 };
 
 const TOOLS = [
@@ -43,7 +52,11 @@ const TOOLS = [
         stage: {
           type: 'string',
           enum: ['brief', 'build', 'review'],
-          description: 'Optional v4.0 staged workflow phase (brief <=2600 tok, build <=4200 tok + engine hints, review <=2600 tok).',
+          description: 'Optional staged workflow phase (brief <=2600 tok, build <=4200 tok + engine hints, review <=2600 tok; tightened further with compact: true).',
+        },
+        compact: {
+          type: 'boolean',
+          description: 'When true, route with telegraphic compact slices (~160-240 tok/doc; deep <=2600, build <=1800, brief/review <=900, micro <=500).',
         },
       },
       required: ['task'],
@@ -52,7 +65,7 @@ const TOOLS = [
   {
     name: 'kb_read',
     description:
-      'Read one or more KB documents by ID using progressive disclosure slices (summary, principles, or full).',
+      'Read one or more KB documents by ID using progressive disclosure slices (compact, summary, principles, or full).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -63,8 +76,8 @@ const TOOLS = [
         },
         mode: {
           type: 'string',
-          enum: ['summary', 'principles', 'full'],
-          description: 'Disclosure depth: summary (~90 tok), principles (~350-600 tok), or full.',
+          enum: ['compact', 'summary', 'principles', 'full'],
+          description: 'Disclosure depth: compact (~160-240 tok), summary (~90 tok), principles (~350-600 tok), or full.',
         },
       },
       required: ['ids'],
@@ -149,6 +162,92 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'kb_forge',
+    description:
+      'Generate zero-dependency design artifacts (WCAG-checked OKLCH palette CSS, isometric SVG stage, 3D pixel-block monument wordmark SVG, mosaic/ledge CSS).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        generator: {
+          type: 'string',
+          enum: ['list', 'palette', 'iso-stage', 'monument', 'mosaic'],
+          description: 'Forge generator to invoke.',
+        },
+        preset: {
+          type: 'string',
+          enum: ['obsidian-lime', 'cobalt-print', 'acid-graphite', 'emerald-paper', 'ultraviolet-noir'],
+          description: 'Palette preset (for generator="palette").',
+        },
+        hue: {
+          type: 'number',
+          description: 'Optional custom base hue 0-360 (for generator="palette").',
+        },
+        dark: {
+          type: 'boolean',
+          description: 'Dark or light polarity (for generator="palette", default true).',
+        },
+        layers: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Stack layer labels (for generator="iso-stage").',
+        },
+        accentHex: {
+          type: 'string',
+          description: 'Accent hex color (for generator="iso-stage").',
+        },
+        theme: {
+          type: 'string',
+          enum: ['dark', 'light'],
+          description: 'Surface theme (for generator="iso-stage").',
+        },
+        text: {
+          type: 'string',
+          description: 'Wordmark text A-Z, 0-9, space, hyphen (for generator="monument").',
+        },
+        fill: {
+          type: 'string',
+          description: 'Front face fill hex (for generator="monument").',
+        },
+        sideFill: {
+          type: 'string',
+          description: 'Extrusion side fill hex (for generator="monument").',
+        },
+        accentFill: {
+          type: 'string',
+          description: 'Accent pixel fill hex (for generator="monument").',
+        },
+        depth: {
+          type: 'number',
+          description: 'Extrusion depth layers (for generator="monument").',
+        },
+        colorToken: {
+          type: 'string',
+          description: 'Base hex or CSS var() color (for generator="mosaic").',
+        },
+        seed: {
+          type: 'number',
+          description: 'Deterministic pattern seed (for generator="mosaic").',
+        },
+      },
+      required: ['generator'],
+    },
+  },
+  {
+    name: 'kb_lint',
+    description:
+      'Run the zero-token <50ms static anti-slop linter over built HTML/CSS/JS/MJS files (punctuation, Gen-4 beige/terracotta, missing fonts, SVG/ARIA hygiene).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        dir: {
+          type: 'string',
+          description: 'Directory path containing built frontend files.',
+        },
+      },
+      required: ['dir'],
+    },
+  },
 ];
 
 function send(message) {
@@ -175,6 +274,7 @@ function handleToolCall(params) {
         stack: args.stack || [],
         budget: args.budget || 'standard',
         stage: args.stage || '',
+        compact: Boolean(args.compact),
       });
       return {
         content: [{ type: 'text', text: JSON.stringify(routed, null, 2) }],
@@ -190,8 +290,13 @@ function handleToolCall(params) {
         };
       }
       const mode = args.mode || 'principles';
+      const compactCache = mode === 'compact' ? loadCompactCache() : null;
       const chunks = [];
       for (const id of ids) {
+        if (mode === 'compact' && compactCache?.docs?.[id]) {
+          chunks.push(compactCache.docs[id]);
+          continue;
+        }
         const doc = getDocById(id);
         if (!doc) {
           return {
@@ -242,6 +347,60 @@ function handleToolCall(params) {
       });
       return {
         content: [{ type: 'text', text: JSON.stringify(refs, null, 2) }],
+      };
+    }
+
+    if (name === 'kb_forge') {
+      const gen = String(args.generator || '').trim().toLowerCase();
+      let output;
+      if (gen === 'list') {
+        output = { forges: listForges() };
+      } else if (gen === 'palette') {
+        output = forgePalette({
+          preset: args.preset || 'obsidian-lime',
+          hue: typeof args.hue === 'number' ? args.hue : undefined,
+          dark: typeof args.dark === 'boolean' ? args.dark : true,
+        });
+      } else if (gen === 'iso-stage') {
+        output = forgeIsometricStage({
+          layers: Array.isArray(args.layers) ? args.layers : undefined,
+          accentHex: args.accentHex || undefined,
+          theme: args.theme || 'dark',
+        });
+      } else if (gen === 'monument') {
+        output = forgeMonumentWordmark({
+          text: args.text || undefined,
+          fill: args.fill || undefined,
+          sideFill: args.sideFill || undefined,
+          accentFill: args.accentFill || undefined,
+          depth: typeof args.depth === 'number' ? args.depth : undefined,
+        });
+      } else if (gen === 'mosaic') {
+        output = forgeMosaicSurface({
+          colorToken: args.colorToken || undefined,
+          seed: typeof args.seed === 'number' ? args.seed : undefined,
+        });
+      } else {
+        return {
+          isError: true,
+          content: [{ type: 'text', text: `Unknown generator "${gen}". Use list, palette, iso-stage, monument, or mosaic.` }],
+        };
+      }
+      return {
+        content: [{ type: 'text', text: JSON.stringify(output, null, 2) }],
+      };
+    }
+
+    if (name === 'kb_lint') {
+      if (!args.dir) {
+        return {
+          isError: true,
+          content: [{ type: 'text', text: 'Provide a directory path in "dir".' }],
+        };
+      }
+      const report = lintBuildDir(String(args.dir));
+      return {
+        content: [{ type: 'text', text: JSON.stringify(report, null, 2) }],
       };
     }
 

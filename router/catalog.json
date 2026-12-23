@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "doc_count": 44,
+  "doc_count": 45,
   "docs": [
     {
       "id": "foundation-color-materiality",
@@ -13,16 +13,18 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1066,
-      "principles_tokens_est": 716,
+      "tokens_est": 1233,
+      "principles_tokens_est": 854,
+      "compact_tokens_est": 210,
       "requires": [],
       "related": [
         "eng-modern-css-materials",
         "anti-pattern-ai-slop",
-        "ref-tactile-glass-hardware"
+        "ref-tactile-glass-hardware",
+        "ref-caveman-world-building"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-23",
       "summary": {
         "use_when": "Defining color palettes, surface elevation, gradients, film grain texture, matte hardware surfaces, or frosted glass UI.",
         "skip_when": "Focused purely on typography, grid layout, or motion timing curves.",
@@ -36,6 +38,7 @@
         "Perceptual Restraint (60-30-10 & OKLCH Over Arbitrary Hex)",
         "Atmospheric Gradients & Grain Over Flat Digital Glows",
         "Tactile Glass & Matte Hardware Materiality",
+        "6-Stop Thematic Chapter Ramps & Physical Ledge Elevation",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",
         "Related"
@@ -54,6 +57,7 @@
       "budget_tier": "standard",
       "tokens_est": 1229,
       "principles_tokens_est": 902,
+      "compact_tokens_est": 222,
       "requires": [],
       "related": [
         "motion-choreography",
@@ -92,6 +96,7 @@
       "budget_tier": "standard",
       "tokens_est": 1083,
       "principles_tokens_est": 589,
+      "compact_tokens_est": 238,
       "requires": [],
       "related": [
         "foundation-hierarchy-composition",
@@ -130,6 +135,7 @@
       "budget_tier": "standard",
       "tokens_est": 1129,
       "principles_tokens_est": 805,
+      "compact_tokens_est": 198,
       "requires": [],
       "related": [
         "foundation-hierarchy-composition",
@@ -169,6 +175,7 @@
       "budget_tier": "standard",
       "tokens_est": 1144,
       "principles_tokens_est": 814,
+      "compact_tokens_est": 237,
       "requires": [],
       "related": [
         "foundation-typography",
@@ -208,6 +215,7 @@
       "budget_tier": "standard",
       "tokens_est": 937,
       "principles_tokens_est": 655,
+      "compact_tokens_est": 228,
       "requires": [
         "workflow-design-process"
       ],
@@ -251,8 +259,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 939,
-      "principles_tokens_est": 675,
+      "tokens_est": 1126,
+      "principles_tokens_est": 835,
+      "compact_tokens_est": 227,
       "requires": [
         "art-direction-axes-brief"
       ],
@@ -260,10 +269,11 @@
         "foundation-hierarchy-composition",
         "anti-pattern-copy-clutter",
         "anti-pattern-clean-ai",
-        "ref-frame-breaking-editorial"
+        "ref-frame-breaking-editorial",
+        "ref-caveman-world-building"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-23",
       "summary": {
         "use_when": "Designing brand storytelling, hero sections, or content presentations that must feel genuinely original rather than template-assembled.",
         "skip_when": "Building a strict operational tool or data table where familiar UI conventions outperform novelty.",
@@ -276,6 +286,7 @@
         "Core Principles",
         "Show Visually Before Explaining With Text",
         "Physical & Conceptual Metaphors Over Generic Styling",
+        "World-Building Physicality & Real-Artifact Demos",
         "Escaping Sameness & Generic AI-Demo Skeletons",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",
@@ -302,6 +313,7 @@
       "budget_tier": "standard",
       "tokens_est": 861,
       "principles_tokens_est": 557,
+      "compact_tokens_est": 235,
       "requires": [
         "foundation-perf-a11y"
       ],
@@ -342,6 +354,7 @@
       "budget_tier": "micro",
       "tokens_est": 845,
       "principles_tokens_est": 595,
+      "compact_tokens_est": 201,
       "requires": [],
       "related": [
         "motion-choreography",
@@ -380,6 +393,7 @@
       "budget_tier": "micro",
       "tokens_est": 912,
       "principles_tokens_est": 553,
+      "compact_tokens_est": 209,
       "requires": [],
       "related": [
         "anti-pattern-copy-clutter",
@@ -418,6 +432,7 @@
       "budget_tier": "standard",
       "tokens_est": 1013,
       "principles_tokens_est": 654,
+      "compact_tokens_est": 224,
       "requires": [
         "foundation-perf-a11y"
       ],
@@ -464,6 +479,7 @@
       "budget_tier": "standard",
       "tokens_est": 892,
       "principles_tokens_est": 544,
+      "compact_tokens_est": 238,
       "requires": [
         "motion-easing-springs"
       ],
@@ -513,6 +529,7 @@
       "budget_tier": "standard",
       "tokens_est": 828,
       "principles_tokens_est": 537,
+      "compact_tokens_est": 234,
       "requires": [
         "foundation-perf-a11y"
       ],
@@ -553,6 +570,7 @@
       "budget_tier": "standard",
       "tokens_est": 757,
       "principles_tokens_est": 510,
+      "compact_tokens_est": 222,
       "requires": [
         "art-direction-axes-brief",
         "foundation-color-materiality"
@@ -594,6 +612,7 @@
       "budget_tier": "standard",
       "tokens_est": 762,
       "principles_tokens_est": 537,
+      "compact_tokens_est": 221,
       "requires": [
         "art-direction-axes-brief",
         "foundation-hierarchy-composition"
@@ -635,6 +654,7 @@
       "budget_tier": "standard",
       "tokens_est": 765,
       "principles_tokens_est": 501,
+      "compact_tokens_est": 220,
       "requires": [
         "art-direction-axes-brief",
         "foundation-hierarchy-composition"
@@ -677,6 +697,7 @@
       "budget_tier": "standard",
       "tokens_est": 952,
       "principles_tokens_est": 538,
+      "compact_tokens_est": 205,
       "requires": [
         "art-direction-axes-brief",
         "foundation-hierarchy-composition"
@@ -719,6 +740,7 @@
       "budget_tier": "standard",
       "tokens_est": 861,
       "principles_tokens_est": 534,
+      "compact_tokens_est": 205,
       "requires": [
         "art-direction-axes-brief",
         "foundation-perf-a11y"
@@ -763,6 +785,7 @@
       "budget_tier": "standard",
       "tokens_est": 1011,
       "principles_tokens_est": 315,
+      "compact_tokens_est": 209,
       "requires": [
         "foundation-color-materiality",
         "foundation-perf-a11y"
@@ -817,6 +840,7 @@
       "budget_tier": "standard",
       "tokens_est": 897,
       "principles_tokens_est": 672,
+      "compact_tokens_est": 196,
       "requires": [],
       "related": [
         "eng-modern-css-materials",
@@ -863,6 +887,7 @@
       "budget_tier": "standard",
       "tokens_est": 985,
       "principles_tokens_est": 416,
+      "compact_tokens_est": 194,
       "requires": [
         "foundation-perf-a11y"
       ],
@@ -908,6 +933,7 @@
       "budget_tier": "standard",
       "tokens_est": 752,
       "principles_tokens_est": 442,
+      "compact_tokens_est": 180,
       "requires": [
         "motion-scroll-choreography"
       ],
@@ -948,6 +974,7 @@
       "budget_tier": "standard",
       "tokens_est": 790,
       "principles_tokens_est": 424,
+      "compact_tokens_est": 176,
       "requires": [
         "motion-easing-springs",
         "foundation-perf-a11y"
@@ -990,6 +1017,7 @@
       "budget_tier": "standard",
       "tokens_est": 742,
       "principles_tokens_est": 490,
+      "compact_tokens_est": 187,
       "requires": [
         "eng-native-vs-library"
       ],
@@ -1033,6 +1061,7 @@
       "budget_tier": "micro",
       "tokens_est": 711,
       "principles_tokens_est": 403,
+      "compact_tokens_est": 170,
       "requires": [],
       "related": [
         "foundation-color-materiality",
@@ -1077,6 +1106,7 @@
       "budget_tier": "standard",
       "tokens_est": 775,
       "principles_tokens_est": 477,
+      "compact_tokens_est": 160,
       "requires": [
         "foundation-perf-a11y",
         "eng-native-webgl-shaders"
@@ -1115,6 +1145,7 @@
       "budget_tier": "micro",
       "tokens_est": 967,
       "principles_tokens_est": 722,
+      "compact_tokens_est": 203,
       "requires": [],
       "related": [
         "anti-pattern-ai-slop",
@@ -1152,6 +1183,7 @@
       "budget_tier": "micro",
       "tokens_est": 803,
       "principles_tokens_est": 633,
+      "compact_tokens_est": 206,
       "requires": [],
       "related": [
         "anti-pattern-ai-slop",
@@ -1191,6 +1223,7 @@
       "budget_tier": "micro",
       "tokens_est": 726,
       "principles_tokens_est": 570,
+      "compact_tokens_est": 222,
       "requires": [],
       "related": [
         "anti-pattern-copy-clutter",
@@ -1235,6 +1268,7 @@
       "budget_tier": "standard",
       "tokens_est": 898,
       "principles_tokens_est": 666,
+      "compact_tokens_est": 205,
       "requires": [],
       "related": [
         "archetype-webgl-immersive",
@@ -1273,6 +1307,7 @@
       "budget_tier": "standard",
       "tokens_est": 973,
       "principles_tokens_est": 656,
+      "compact_tokens_est": 193,
       "requires": [],
       "related": [
         "foundation-color-materiality",
@@ -1298,6 +1333,48 @@
       ]
     },
     {
+      "id": "ref-caveman-world-building",
+      "title": "Caveman — Isometric World-Building & Real-Artifact Proof",
+      "path": "kb/07-references/caveman-world-building-craft.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 1650,
+      "principles_tokens_est": 1167,
+      "compact_tokens_est": 211,
+      "requires": [],
+      "related": [
+        "art-direction-originality",
+        "foundation-color-materiality",
+        "anti-pattern-copy-clutter",
+        "archetype-marketing-product"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-23",
+      "summary": {
+        "use_when": "Designing technical products, developer tools, or documentation flagships that want tactile physical world-building and instant artifact proof without heavy WebGL overhead.",
+        "skip_when": "Executing routine builds where promoted principles in `01`–`02` already suffice.",
+        "core_thesis": "A cohesive obsidian-and-bone canvas, crisp inline isometric SVGs, thematic chapter color ramps, and runnable before/after artifact demos outperform abstract hype and bloated 3D bundles.",
+        "key_tradeoffs": "Hand-crafted isometric SVG diagrams and real client-side reducers take tighter upfront curation than generic card grids, and pixel-block wordmarks or mascots must stay restrained so technical authority holds.",
+        "stop_reading_if": "You only need the promoted world-building, ledge-elevation, and ramp rules rather than the full site breakdown."
+      },
+      "headings": [
+        "Caveman — Isometric World-Building & Real-Artifact Proof",
+        "Core Principles",
+        "Art-Direction Profile (6 Axes)",
+        "Why the Composition Works",
+        "Transferable Principles",
+        "Implementation Patterns",
+        "Technical Blueprint",
+        "Weaknesses & Do-Not-Use Boundaries",
+        "Promotion Tracker"
+      ]
+    },
+    {
       "id": "ref-frame-breaking-editorial",
       "title": "Frame-Breaking Composition & Editorial Systems Cluster",
       "path": "kb/07-references/frame-breaking-editorial-composition.md",
@@ -1313,6 +1390,7 @@
       "budget_tier": "standard",
       "tokens_est": 1137,
       "principles_tokens_est": 788,
+      "compact_tokens_est": 239,
       "requires": [],
       "related": [
         "foundation-hierarchy-composition",
@@ -1354,6 +1432,7 @@
       "budget_tier": "standard",
       "tokens_est": 858,
       "principles_tokens_est": 630,
+      "compact_tokens_est": 203,
       "requires": [],
       "related": [
         "foundation-color-materiality",
@@ -1396,6 +1475,7 @@
       "budget_tier": "standard",
       "tokens_est": 846,
       "principles_tokens_est": 632,
+      "compact_tokens_est": 207,
       "requires": [],
       "related": [
         "motion-scroll-choreography",
@@ -1435,6 +1515,7 @@
       "budget_tier": "standard",
       "tokens_est": 843,
       "principles_tokens_est": 627,
+      "compact_tokens_est": 235,
       "requires": [],
       "related": [
         "foundation-typography",
@@ -1474,6 +1555,7 @@
       "budget_tier": "standard",
       "tokens_est": 866,
       "principles_tokens_est": 661,
+      "compact_tokens_est": 224,
       "requires": [],
       "related": [
         "art-direction-originality",
@@ -1514,6 +1596,7 @@
       "budget_tier": "standard",
       "tokens_est": 1037,
       "principles_tokens_est": 751,
+      "compact_tokens_est": 211,
       "requires": [],
       "related": [
         "foundation-color-materiality",
@@ -1555,6 +1638,7 @@
       "budget_tier": "standard",
       "tokens_est": 888,
       "principles_tokens_est": 671,
+      "compact_tokens_est": 228,
       "requires": [],
       "related": [
         "foundation-color-materiality",
@@ -1594,6 +1678,7 @@
       "budget_tier": "standard",
       "tokens_est": 992,
       "principles_tokens_est": 723,
+      "compact_tokens_est": 233,
       "requires": [],
       "related": [
         "anti-pattern-ai-slop",
@@ -1634,6 +1719,7 @@
       "budget_tier": "micro",
       "tokens_est": 658,
       "principles_tokens_est": 463,
+      "compact_tokens_est": 204,
       "requires": [],
       "related": [
         "workflow-reference-analysis"
@@ -1668,6 +1754,7 @@
       "budget_tier": "standard",
       "tokens_est": 753,
       "principles_tokens_est": 523,
+      "compact_tokens_est": 227,
       "requires": [],
       "related": [
         "workflow-design-review"
@@ -1705,6 +1792,7 @@
       "budget_tier": "standard",
       "tokens_est": 873,
       "principles_tokens_est": 580,
+      "compact_tokens_est": 205,
       "requires": [
         "workflow-design-process"
       ],
@@ -1740,6 +1828,7 @@
       "budget_tier": "micro",
       "tokens_est": 621,
       "principles_tokens_est": 527,
+      "compact_tokens_est": 220,
       "requires": [],
       "related": [
         "workflow-contributing",
@@ -1774,6 +1863,7 @@
       "budget_tier": "standard",
       "tokens_est": 705,
       "principles_tokens_est": 434,
+      "compact_tokens_est": 201,
       "requires": [],
       "related": [
         "workflow-contributing"

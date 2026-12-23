@@ -6,11 +6,11 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1066
+tokens_est: 1233
 requires: []
-related: [eng-modern-css-materials, anti-pattern-ai-slop, ref-tactile-glass-hardware]
+related: [eng-modern-css-materials, anti-pattern-ai-slop, ref-tactile-glass-hardware, ref-caveman-world-building]
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-23
 ---
 
 > **Decision Header**
@@ -39,6 +39,10 @@ last_verified: 2026-12-16
   3. Clean background separation so underlying light warms or shifts through the glass without hurting text legibility.
 - **Matte Industrial Surfaces:** Inspired by physical instruments (Teenage Engineering, anodized aluminum rails, soft-matte panels), use crisp `1px` tonal shifts (`oklch` lightness steps of `2–4%`) and hairline dividers instead of heavy drop shadows or stacked white cards on gray panels ("card-soup").
 
+### 6-Stop Thematic Chapter Ramps & Physical Ledge Elevation
+- **Chapter-Mapped Hue Ramps:** For multi-layer technical stories, pair a hue-tinted obsidian canvas and warm bone inks with a curated 6-stop thematic ramp so each stack layer or scroll chapter owns one unmistakable hue.
+- **Physical Ledge Elevation & Mosaic Framing:** Contrast dark chrome with crisp inverted paper simulation cards grounded by a hard vertical ledge shadow (`0 4px 0 rgba(13,9,20,0.3)`) instead of soft blur soup, optionally framed by subtle pixelated mosaic chapter bands.
+
 ## Implementation Patterns
 
 - **Surface Hierarchy Without Card-Soup:** Limit nested containers to at most **two** elevation levels. Use hairline dividers (`1px` at `6%–10%` ink opacity) or subtle surface value shifts rather than shadow-boxed cards inside cards.
@@ -54,4 +58,5 @@ last_verified: 2026-12-16
 
 - [Modern CSS Motion & Materials](../05-engineering/native/modern-css-motion-and-materials.md)
 - [Tactile Glass & Hardware UI Reference](./../07-references/tactile-glass-and-hardware-ui.md)
+- [Caveman — Isometric World-Building & Real-Artifact Proof](../07-references/caveman-world-building-craft.md)
 - [Performance & Accessibility](./performance-accessibility.md)

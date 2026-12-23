@@ -6,11 +6,11 @@ layer: art-direction
 applies_to: [marketing, portfolio, ecommerce, experimental, webgl]
 stack: []
 budget_tier: standard
-tokens_est: 939
+tokens_est: 1126
 requires: [art-direction-axes-brief]
-related: [foundation-hierarchy-composition, anti-pattern-copy-clutter, anti-pattern-clean-ai, ref-frame-breaking-editorial]
+related: [foundation-hierarchy-composition, anti-pattern-copy-clutter, anti-pattern-clean-ai, ref-frame-breaking-editorial, ref-caveman-world-building]
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-23
 ---
 
 > **Decision Header**
@@ -33,6 +33,10 @@ last_verified: 2026-12-16
 ### Physical & Conceptual Metaphors Over Generic Styling
 Ground the site in a domain-authentic physical frame instead of default card styling: architectural hairlines & callouts, directional light washes with fine film grain, diegetic viewports, or sculptural fluid surfaces.
 
+### World-Building Physicality & Real-Artifact Demos
+- **Isometric Architectural Worlds Over Heavy Bundles:** When explaining systems, build radial-masked isometric SVG floors, spotlight-able stacked machine layers, animated dashed circuit wires, and extruded footer monuments—fast zero-WebGL vector craft with real spatial identity.
+- **Real-Artifact Proof Over Hype:** Replace abstract feature claims with runnable before/after demos (e.g., toggling good/bad inputs to flip `PASSED exit 0` vs `FAILED exit 5`, live token/log reducers preserving exact lines). Pair with terse declarative copy (*"An agent, in 12 lines of Markdown."*).
+
 ### Escaping Sameness & Generic AI-Demo Skeletons
 - **Whole-Canvas Playability & Chromatic Commitment:** Refuse warm-beige/terracotta editorial defaults and miniature card-widget demos; let a single bold control transform the **entire live page's lighting, type, or Z-depth** and break edge-to-edge on at least two chapters.
 - **Product-Native Direct Manipulation:** Derive controls directly from the physical object (e.g., turning a stepped aluminum dial or visualizing live acoustics across the product's perforated speaker grille).
@@ -53,3 +57,4 @@ Ground the site in a domain-authentic physical frame instead of default card sty
 - [Visual Hierarchy & Frame-Breaking Composition](../01-foundations/visual-hierarchy-composition.md)
 - [Copy & Label Clutter Anti-Patterns](../06-anti-patterns/copy-and-label-clutter.md)
 - [Frame-Breaking Editorial Composition](../07-references/frame-breaking-editorial-composition.md)
+- [Caveman — Isometric World-Building & Real-Artifact Proof](../07-references/caveman-world-building-craft.md)

@@ -6,11 +6,12 @@ You are operating with a modular frontend design intelligence system. Your goal 
 
 **Never** scan or read the entire `kb/` tree. Retrieve only what the current task needs:
 
-- **Path A — MCP Server (v4.0 3-Stage Creative Loop — Recommended for Flagship/Full-Page):**
-  1. **Brief Stage (`3 Concepts — Kill #1`):** Call `kb_route({ task, archetype, stage: "brief" })` + `kb_visual_refs({ mood, archetype })`, inspect 2–3 images, sketch 3 divergent spatial concepts and discard Concept #1 (the safe stacked-2-column page), lock 1 non-box centerpiece + 6 axes.
-  2. **Build Stage:** Call `kb_route({ task, archetype, stack, stage: "build" })` + `kb_engine({ name })`, build whole-canvas transformations instead of slider+card boxes.
-  3. **Review Stage:** Call `kb_route({ task, archetype, stage: "review" })` + `kb_checklist({ phase: "review" })` and run `node g:/Antigravity/web-design-book/eval/measure.mjs --dir <build> --out <qa>` to pass browser QA (`0` axe/font/runtime errors) and the Art-Director Awe Gate.
-  *(For quick Tier 0/1 edits, call `kb_route({ task, budget: "micro" | "standard" })` in one shot.)*
+- **Path A — MCP Server (v5.0 Ultra-Lean Workflow — Recommended for Flagship/Full-Page):**
+  1. **Compact Route:** Call `kb_route({ task, archetype, stack, budget, compact: true })` (or staged `stage: "brief" | "build" | "review"` with `compact: true`) and read slices via `kb_read({ ids, mode: "compact" })` (~160–240 tok/doc, backed by `router/compact-cache.json`). Inspect 2–3 images via `kb_visual_refs({ mood, archetype })`, sketch 3 divergent spatial concepts, kill Concept #1, and lock 1 non-box centerpiece + 6 axes.
+  2. **Deterministic Asset Forge:** Call `kb_forge` (`palette` for WCAG-checked OKLCH 6-stop ramps & ledge shadows, `iso-stage` for interactive isometric SVG stacks, `monument` for 3D extruded pixel-block wordmarks, `mosaic` for `color-mix()` backdrops) + `kb_engine({ name })` for WebGL/scroll/spring engines.
+  3. **Zero-Token Static Lint:** Call `kb_lint({ dir })` (`node tools/lint-slop.mjs --dir <build>`, `<50ms`, `0` LLM tokens) to catch punctuation tells, Gen-4 beige/terracotta slop, cliché fonts, double bezels, missing fonts, and SVG/ARIA defects before opening a browser.
+  4. **Browser QA Gate:** Run `node g:/Antigravity/web-design-book/eval/measure.mjs --dir <build> --out <qa>` + `kb_checklist({ phase: "review" })` to verify `0` axe/font/runtime errors and pass the Art-Director Awe Gate.
+  *(For non-compact deep study, omit `compact: true` — existing `principles`/`full` routes remain strictly `<= 7,000` tokens.)*
 - **Path B — Direct Markdown (2-Hop Fallback):**
   1. Hop 1: Read [router/task-router.md](./router/task-router.md) to match your task type and context budget.
   2. Hop 2: Read only the listed files in `workflows/` and `kb/`.
@@ -18,7 +19,7 @@ You are operating with a modular frontend design intelligence system. Your goal 
 ### Context-Budget Tiers
 - **Tier 0 (`micro`, 500–1,200 tokens):** Tweak spacing, type scale, contrast, or hover feel. Load 1 slice + 1 targeted anti-pattern.
 - **Tier 1 (`component`, 1,500–3,500 tokens):** Build a navigation system, hero, scroll reveal, or table. Load art-direction slice + 1–2 domain docs + 1 tech doc.
-- **Tier 2 (`full-page`, 3,500–7,000 tokens):** Build a landing page, portfolio, dashboard, or product page using the 3-Stage Creative Loop (`brief` <=2.6k -> `build` <=4.2k -> `review` <=2.6k, ~6.5k total with zero bloat).
+- **Tier 2 (`full-page`, 2,600 compact / 3,500–7,000 standard tokens):** Build a landing page, portfolio, dashboard, or product page using the v5.0 Ultra-Lean Workflow (`kb_route({ compact: true })` -> `kb_forge` -> `kb_lint` -> `eval/measure.mjs`). Standard 3-Stage Creative Loop remains available (`brief` <=2.6k -> `build` <=4.2k -> `review` <=2.6k; compact: `<=900` -> `<=1,800` -> `<=900`).
 - **Tier 3 (`flagship`, ~2,500–3,500 tokens/phase):** Multi-page or WebGL-heavy experience staged across phases—never all upfront.
 
 **Stop-Retrieval Rule:** Stop reading once you have calibrated your centerpiece, motion mechanics, and pattern. Never scan `engines/`, `primitives/`, `lab/`, `eval/`, or `templates/` directly—retrieve craft engines strictly through `kb_engine` (`node tools/kb-cli.mjs engine`).

@@ -10,12 +10,13 @@ Use this skill to retrieve calibrated design judgment, motion craft, and technic
 
 ## How to Retrieve Knowledge
 
-### 1. If the `frontend-design-kb` MCP server is connected (Recommended — v4.1 3-Stage Creative Loop)
-For flagship or full-page builds (`deep`), retrieve incrementally across three creative stages rather than dumping everything before ideation:
-1. **Brief Stage (`3 Concepts — Kill #1`):** `kb_route({ task, archetype, stage: "brief" })` + `kb_visual_refs({ mood, archetype })` -> inspect 2–3 moodboard images via `read_file`, sketch 3 divergent spatial concepts and **kill Concept #1** (the safe stacked 2-column widget page), refuse warm-beige/terracotta Gen-4 editorial uniform, and lock 1 non-box centerpiece (imagery, WebGL, or `14vw+` kinetic type) + Hero Density Cap (`<= 6`-word headline).
-2. **Build Stage:** `kb_route({ task, archetype, stack, stage: "build" })` + `kb_engine({ name })` -> load archetype/stack craft and plug in parameterized `webgl-light-field`, `kinetic-scroll-stage`, or `tactile-spring-controls` engines, favoring whole-canvas interaction over bordered mini-widget boxes.
-3. **Review Stage (Mandatory Playwright + Font QA):** `kb_route({ task, archetype, stage: "review" })` + `kb_checklist({ phase: "review" })`, then execute `node g:/Antigravity/web-design-book/eval/measure.mjs --dir <build-dir> --out <qa-dir>` to verify `0` `axe-core` contrast/ARIA violations, `missingDeclaredFonts: []`, `0` console/network errors, `0 px` overflow, and inspect the rendered PNGs through the **Art-Director Awe Gate**.
-*(For quick `micro`/`standard` tasks, single-call `kb_route({ task, budget })` remains fast and self-contained.)*
+### 1. If the `frontend-design-kb` MCP server is connected (Recommended — v5.0 Ultra-Lean Workflow)
+Use the 4-step ultra-lean loop to cut context and QA tokens dramatically without sacrificing craft:
+1. **Compact Route:** `kb_route({ task, archetype, stack, budget, compact: true })` (or staged `stage: "brief" | "build" | "review"` with `compact: true`) + `kb_read({ ids, mode: "compact" })` (~160–240 tok/doc; deep `<= 2,600`, build `<= 1,800`, brief/review `<= 900`, micro `<= 500`). Pair with `kb_visual_refs({ mood, archetype })` to inspect 2–3 moodboard images, sketch 3 divergent concepts, **kill Concept #1**, and lock 1 non-box centerpiece + Hero Density Cap (`<= 6`-word headline).
+2. **Deterministic Asset Forge:** `kb_forge({ generator: "palette" | "iso-stage" | "monument" | "mosaic", ... })` emits WCAG-checked OKLCH 6-stop ramps & ledge shadows, interactive isometric SVG stacks, 3D pixel-block footer wordmarks, and `color-mix()` mosaic surfaces. Load `kb_engine({ name })` for WebGL, scroll-stage, or spring physics engines.
+3. **Zero-Token Static Lint:** `kb_lint({ dir: "<build-dir>" })` (`<50ms`, `0` LLM tokens) catches punctuation tells, Gen-4 beige/terracotta slop, cliché fonts, double bezels, missing fonts, and SVG/ARIA bugs before opening a browser.
+4. **Browser QA Gate:** Execute `node g:/Antigravity/web-design-book/eval/measure.mjs --dir <build-dir> --out <qa-dir>` + `kb_checklist({ phase: "review" })` to verify `0` `axe-core` violations, `missingDeclaredFonts: []`, `0` console/network errors, `0 px` overflow, and pass the **Art-Director Awe Gate**.
+*(Omit `compact: true` or pass `mode: "principles" | "full"` whenever deeper prose examples are needed.)*
 
 ### 2. If working directly via local files (No MCP)
 Follow strict 2-hop Markdown retrieval starting from this repository root:

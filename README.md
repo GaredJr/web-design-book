@@ -1,24 +1,25 @@
 # Advanced Frontend Design Knowledge Base
 
-A modular, offline-first design intelligence system for **Google Antigravity**, **OpenAI Codex**, and **Obsidian**. Engineered to teach genuine art direction, hierarchy calibration, fluid motion choreography, native-first + modern stack engineering, and anti-slop judgment across **44 validated Markdown modules** (`39,082` corpus tokens total, `0` external runtime dependencies), backed by **3 zero-dependency generative craft engines** and **multimodal local moodboard routing**.
+A modular, offline-first design intelligence system for **Google Antigravity**, **OpenAI Codex**, and **Obsidian**. Engineered to teach genuine art direction, hierarchy calibration, fluid motion choreography, native-first + modern stack engineering, and anti-slop judgment across **45 validated Markdown modules** (`41,086` corpus tokens total, `0` external runtime dependencies), backed by **v5.0 telegraphic compact routing** (`router/compact-cache.json`, `9,523` tokens total), **deterministic asset forging** ([design-forge.mjs](tools/design-forge.mjs)), **zero-token static anti-slop linting** ([lint-slop.mjs](tools/lint-slop.mjs)), **3 generative craft engines**, and **multimodal local moodboard routing**.
 
 ---
 
 ## Token Efficiency & O(1) Scaling
 
-Without progressive routing, an agent loading the full 44-document corpus before starting work would spend **`39,082` tokens** of context. Using [`kb_route`](tools/lib/kb-core.mjs) + progressive `principles` slicing keeps retrieval strictly **O(1)**—even after growing `2.32x` from `19` MVI seed documents to `44` validated modules, per-task context stays flat inside hard `1,200` / `3,500` / `7,000` token ceilings (or split cleanly across v4.0's **3-Stage Creative Loop**: `brief <= 2.6k` -> `build <= 4.2k` -> `review <= 2.6k`):
+Without progressive routing, an agent loading the full 45-document corpus before starting work would spend **`41,086` tokens** of context. Using [`kb_route`](tools/lib/kb-core.mjs) keeps retrieval strictly **O(1)**—and **v5.0 `compact: true` mode** (`router/compact-cache.json`, mean `212` tok/doc, min `160` / max `239`, `65.4%` smaller than `principles`) cuts routed context by another **64%–75%**:
 
-| Retrieval Tier / Workload | Baseline (Full Corpus) | Routed KB Cost | Token Reduction | Docs Loaded (`principles` / `full`) |
-|---|---:|---:|---:|---|
-| **Tier 0 (`micro`)** — Hover easing polish | `39,082` | **`1,184`** | **`97.0%`** | 2 targeted modules |
-| **Tier 1 (`standard`)** — Hero scroll reveal | `39,082` | **`3,306`** | **`91.5%`** | Art direction + motion + native CSS |
-| **Stage 1 (`stage: "brief"`)** — Creative lock | `39,082` | **`1,853`** | **`95.3%`** | Process, 6 axes, originality (+ `kb_visual_refs`) |
-| **Stage 2 (`stage: "build"`)** — Archetype + motion | `39,082` | **`3,980`** | **`89.8%`** | Archetype, stack, motion (+ `kb_engine`) |
-| **Stage 3 (`stage: "review"`)** — Awe & QA gate | `39,082` | **`2,497`** | **`93.6%`** | Review protocol, Clean-AI, Perf & A11y |
-| **Tier 2 (`deep`)** — Ops Dashboard (`native,css`) | `39,082` | **`6,742`** | **`82.7%`** | Process, archetype, anti-slop, a11y, review |
-| **Tier 2 (`deep`)** — Hardware / E-Commerce (`native,css`) | `39,082` | **`6,966`** | **`82.2%`** | Process, originality, archetype, anti-slop, scroll, review |
-| **Tier 2 (`deep`)** — 3D Exhibition (`r3f,threejs,tailwind`) | `39,082` | **`6,805`** | **`82.6%`** | Isolated stack + WebGL + anti-slop + review |
-| **6-Brief A/B Benchmark Mean** | `39,082` | **`5,853`** | **`85.0%`** | Tier 0 + Tier 2 mix across 6 archetypes |
+| Retrieval Tier / Workload | Full Corpus | Standard Route | Compact Route (`compact: true`) | Savings vs Standard | Savings vs Full Corpus |
+|---|---:|---:|---:|---:|---:|
+| **Tier 0 (`micro`)** — Hover easing polish (`2` docs, cap `500`) | `41,086` | `1,165` | **`423`** | `63.7%` | **`99.0%`** |
+| **Tier 1 (`standard`)** — Hero scroll reveal (`5` docs, cap `1,400`) | `41,086` | `3,473` | **`1,110`** | `68.0%` | **`97.3%`** |
+| **Stage 1 (`stage: "brief"`)** — Creative lock (`3` docs, cap `900`) | `41,086` | `2,013` | **`682`** | `66.1%` | **`98.3%`** |
+| **Stage 2 (`stage: "build"`)** — E-Commerce + engines (`6` docs, cap `1,800`) | `41,086` | `4,069` | **`1,332`** | `67.3%` | **`96.8%`** |
+| **Stage 3 (`stage: "review"`)** — Awe & QA gate (`3` docs, cap `900`) | `41,086` | `2,497` | **`630`** | `74.8%` | **`98.5%`** |
+| **Tier 2 (`deep`)** — Ops Dashboard (`10` docs, cap `2,600`) | `41,086` | `6,880` | **`2,176`** | `68.4%` | **`94.7%`** |
+| **Tier 2 (`deep`)** — Marketing Landing (`10` docs, cap `2,600`) | `41,086` | `6,914` | **`2,239`** | `67.6%` | **`94.6%`** |
+| **Tier 2 (`deep`)** — Hardware / E-Commerce (`10` docs, cap `2,600`) | `41,086` | `6,949` | **`2,179`** | `68.6%` | **`94.7%`** |
+| **Tier 2 (`deep`)** — 3D Exhibition (`10` docs, cap `2,600`) | `41,086` | `6,965` | **`2,041`** | `70.7%` | **`95.0%`** |
+| **Full Corpus (`45` docs)** | `41,086` | `27,577` (`principles`) | **`9,523`** (`compact`) | `65.5%` | **`76.8%`** |
 
 - **Zero cross-stack / reference bleed:** Unselected stack guides (`gsap`, `lenis`, `threejs`, `tailwind`, `motion`), unrelated archetypes, and study-only teardowns (`kb/07-references/`) stay completely out of routine build routes.
 - **High efficiency per token:** On targeted micro tasks (`06-surgical-polish`), **`1,123` tokens** produced a **`+6.6 pt`** quality jump (**`+5.88` pts per 1,000 tokens**).
@@ -51,7 +52,7 @@ Isolated A/B evaluations compared identical briefs built **without the KB (Basel
 ## 4-Layer Architecture
 
 1. **Layer 0 — Entry Points ([AGENTS.md](AGENTS.md), [SKILL.md](SKILL.md))**: Minimal 2-hop retrieval protocol, context-budget tiers, and the 4-step design judgment loop ([design-process.md](workflows/design-process.md)).
-2. **Layer 1 — Deterministic Router (`router/`)**: [task-router.md](router/task-router.md) for Markdown navigation, plus auto-generated [catalog.json](router/catalog.json) and [INDEX.md](router/INDEX.md) (**44 validated documents**).
+2. **Layer 1 — Deterministic Router (`router/`)**: [task-router.md](router/task-router.md) for Markdown navigation, plus auto-generated [catalog.json](router/catalog.json), [INDEX.md](router/INDEX.md), and [compact-cache.json](router/compact-cache.json) (**45 validated documents**, pre-compiled telegraphic slices excluded from `doc_count`).
 3. **Layer 2 — Modular Corpus (`kb/`, `workflows/`)**:
    - `01-foundations/`: Hierarchy, typography, color/materiality, spacing/grids, 60fps performance & WCAG accessibility.
    - `02-art-direction/`: 6 calibratable art-direction axes, originality, visual medium gate, anti-demo architecture.
@@ -59,10 +60,10 @@ Isolated A/B evaluations compared identical briefs built **without the KB (Basel
    - `04-archetypes/`: Marketing/product, SaaS/dashboard, portfolio/studio, tactile e-commerce, immersive WebGL.
    - `05-engineering/`: Native Web APIs (`modern-css-motion-and-materials`, `webgl-canvas-and-shaders`, library matrix) + isolated `stack/` guides (`React/Next/Astro`, `Tailwind`, `Motion`, `GSAP/Lenis`, `Three.js/R3F`).
    - `06-anti-patterns/`: Gen-1/2 AI slop, copy/punctuation clutter, and [clean-ai-template-trap.md](kb/06-anti-patterns/clean-ai-template-trap.md) (Gen-3 Clean-AI homogenization).
-   - `07-references/`: Distilled teardowns (Linear, Stripe, Teenage Engineering, Locomotive, Obys, Active Theory & Resn, plus local visual clusters).
+   - `07-references/`: Distilled teardowns (Linear, Stripe, Teenage Engineering, Locomotive, Obys, Active Theory & Resn, [caveman-world-building-craft.md](kb/07-references/caveman-world-building-craft.md), plus local visual clusters).
    - `workflows/`: Design process, adversarial visual QA ([design-review.md](workflows/design-review.md)), reference dissection, contribution rules, and steady-state maintenance ([maintenance-ops.md](workflows/maintenance-ops.md)).
 4. **Layer 3 — Tooling, Generative Craft Engines & Quarantined Sandbox (`tools/`, `engines/`, `lab/`, `eval/`, `primitives/`)**:
-   - `tools/`: Zero-dependency CLI (`kb-cli.mjs`), cross-repo stdio MCP server v4.0 (`kb-mcp.mjs`: `kb_route`, `kb_read`, `kb_search`, `kb_checklist`, `kb_engine`, `kb_visual_refs`), Windows/macOS global installer (`setup.mjs`), and automated suite (`test.mjs`).
+   - `tools/`: Zero-dependency CLI ([kb-cli.mjs](tools/kb-cli.mjs)), cross-repo stdio MCP server **v5.0.0** ([kb-mcp.mjs](tools/kb-mcp.mjs): **8 tools** — `kb_route`, `kb_read`, `kb_search`, `kb_checklist`, `kb_engine`, `kb_visual_refs`, `kb_forge`, `kb_lint`), deterministic asset generator ([design-forge.mjs](tools/design-forge.mjs)), zero-token static anti-slop linter ([lint-slop.mjs](tools/lint-slop.mjs)), Windows/macOS global installer ([setup.mjs](tools/setup.mjs)), and automated suite ([test.mjs](tools/test.mjs)).
    - `engines/`: 3 parameterized generative engines (`<= 140` lines each, `833–1,388` tok on demand via `kb_engine`): [webgl-light-field.mjs](engines/webgl-light-field.mjs), [kinetic-scroll-stage.mjs](engines/kinetic-scroll-stage.mjs), and [tactile-spring-controls.mjs](engines/tactile-spring-controls.mjs) ([engines/README.md](engines/README.md)).
    - `lab/`: 3 empirical CSS Scroll-Driven, WebGL DPR, and View Transitions studies (`~241 FPS` / `4.3 ms` p95).
    - `eval/`: 6 benchmark briefs, scoring rubric, Playwright + `axe-core` runner (`measure.mjs`), Option B batch runner (`run-batch.mjs`), and A/B reports.
@@ -78,12 +79,26 @@ Requires **Node.js >= 18** (`0` dependencies for all core tooling).
 # Validate frontmatter, relative links, token estimates, and media hygiene
 npm run validate
 
-# Rebuild router/catalog.json and router/INDEX.md
+# Rebuild router/catalog.json, router/INDEX.md, and router/compact-cache.json
 npm run index
 
-# Route a task across 3 creative stages (or single deep budget)
-node tools/kb-cli.mjs route --task "build hardware launch page" --archetype ecommerce --stage brief --json
-node tools/kb-cli.mjs route --task "build hardware launch page" --archetype ecommerce --stack native,css --stage build --json
+# v5.0 Ultra-Lean compact routing & reading (~160-240 tok/doc)
+node tools/kb-cli.mjs route --task "build product flagship" --archetype marketing --budget deep --compact --json
+node tools/kb-cli.mjs read anti-pattern-clean-ai --mode compact
+
+# Route across 3 creative stages (append --compact for <=900 / <=1,800 / <=900 tok caps)
+node tools/kb-cli.mjs route --task "build hardware launch page" --archetype ecommerce --stage brief --compact --json
+node tools/kb-cli.mjs route --task "build hardware launch page" --archetype ecommerce --stack native,css --stage build --compact --json
+
+# Generate zero-dependency design artifacts (palette, iso-stage, monument, mosaic)
+node tools/design-forge.mjs palette --preset obsidian-lime --out tokens.css
+node tools/kb-cli.mjs forge iso-stage --layers Entry,Router,Corpus,Tooling --json
+node tools/kb-cli.mjs forge monument --text DESIGN --depth 8 --json
+node tools/kb-cli.mjs forge mosaic --color "#c6f24e" --seed 7 --json
+
+# Run zero-token static anti-slop linter (<50ms, exit 1 on errors)
+node tools/lint-slop.mjs --dir ./dist --json
+node tools/kb-cli.mjs lint --dir ./dist
 
 # Inspect local moodboard references or load a generative craft engine
 node tools/kb-cli.mjs refs --mood dark-atmospheric --archetype marketing --json
@@ -110,6 +125,14 @@ node tools/setup.mjs --apply
 ---
 
 ## Version Log
+
+### `v5.0.0` (2026-12-23) — Ultra-Lean Compact Routing, Deterministic Design Forge & Zero-Token Linter
+- Added **deterministic telegraphic compression** (`compressDocument()` / `mode: "compact"`) and pre-compiled [compact-cache.json](router/compact-cache.json) (`45` docs, `9,523` total compact tokens vs `27,577` `principles` / `41,086` full; mean `212` tok/doc, min `160` / max `239`), shrinking deep routes from `~6.9k` to `2,041–2,239` tokens (`67.6%–70.7%` vs standard, `94.6%–95.0%` vs full corpus) and micro/brief/review routes under `500`/`900` tokens while preserving hard bans and exact numeric invariants.
+- Added **two zero-dependency scripts** wired into `kb-mcp.mjs` (`v5.0.0`, **`8` tools**: added `kb_forge` and `kb_lint`) and `kb-cli.mjs` (`forge`, `lint`, `route --compact`, `read --mode compact`):
+  - [design-forge.mjs](tools/design-forge.mjs): WCAG-checked OKLCH 6-stop palette generator (`5` non-beige presets + custom hue, `--ledge: 0 4px 0`), accessible isometric SVG stage with click/hover spotlighting, 3D extruded 5×5 pixel-block footer monument wordmark, and `color-mix()` mosaic/paper-card surface CSS.
+  - [lint-slop.mjs](tools/lint-slop.mjs): `<50ms`, `0`-LLM-token static scanner covering 12 anti-slop rules (middle dots, em dashes, emojis, antithesis slogans, Gen-4 warm-beige/terracotta uniform, `Space Grotesk` + italic `Instrument Serif`, double bezels, missing fonts, `role="list"` + `<button>`, `<svg height="auto">`, hero `<h1>` length, missing `tabular-nums`).
+- Added [caveman-world-building-craft.md](kb/07-references/caveman-world-building-craft.md) (**45th validated doc**, `0` unpromoted items), promoting world-building physicality / real-artifact demos into [originality-and-visual-storytelling.md](kb/02-art-direction/originality-and-visual-storytelling.md) and 6-stop thematic ramps + physical ledge shadows into [color-surfaces-materiality.md](kb/01-foundations/color-surfaces-materiality.md).
+- Updated [AGENTS.md](AGENTS.md), [SKILL.md](SKILL.md), and [test.mjs](tools/test.mjs) to codify and verify the v5.0 Ultra-Lean Workflow (`kb_route({ compact: true }) -> kb_forge -> kb_lint -> eval/measure.mjs`).
 
 ### `v4.1.0` (2026-12-18) — Ban Gen-4 Editorial AI Slop, 3-Concept Divergence & Font/Axe CLI Gate
 - Diagnosed the "warm-beige + charcoal + terracotta + uppercase eyebrow + HTML widget-box" attractor across external builds (`p01`–`p03`) and codified it as **Gen-4 Editorial AI Slop** in [clean-ai-template-trap.md](kb/06-anti-patterns/clean-ai-template-trap.md), [originality-and-visual-storytelling.md](kb/02-art-direction/originality-and-visual-storytelling.md), and [design-process.md](workflows/design-process.md).

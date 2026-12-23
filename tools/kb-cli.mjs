@@ -1,15 +1,25 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
 import {
   auditCorpus,
   buildIndexes,
   getCraftEngine,
   getDocById,
   getVisualRefs,
+  loadCompactCache,
   routeTask,
   searchCorpus,
   sliceDocument,
   validateCorpus,
 } from './lib/kb-core.mjs';
+import {
+  forgeIsometricStage,
+  forgeMonumentWordmark,
+  forgeMosaicSurface,
+  forgePalette,
+  listForges,
+} from './design-forge.mjs';
+import { lintBuildDir } from './lint-slop.mjs';
 
 function parseArgs(argv) {
   const positional = [];
@@ -37,12 +47,14 @@ function printHelp() {
 
 Commands:
   validate [--fix-tokens]                 Validate frontmatter, links, token budgets, media hygiene
-  build-index                             Regenerate router/catalog.json and router/INDEX.md
-  route [--task <t>] [--archetype <a>] [--stack <s1,s2>] [--budget micro|standard|deep] [--stage brief|build|review] [--json]
-  read <id...> [--mode summary|principles|full]
+  build-index                             Regenerate router/catalog.json, INDEX.md, and compact-cache.json
+  route [--task <t>] [--archetype <a>] [--stack <s1,s2>] [--budget micro|standard|deep] [--stage brief|build|review] [--compact] [--json]
+  read <id...> [--mode compact|summary|principles|full]
   search <query> [--domain <d>] [--layer <l>] [--json]
   engine [name] [--json]                    List or output a generative craft engine from engines/
   refs [--mood <m>] [--archetype <a>] [--limit <n>] [--json]   List visual moodboard refs in .local/references/
+  forge <palette|iso-stage|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
+  lint --dir <path> [--json]                Run zero-token static anti-slop linter (<50ms)
   audit [--stale-days <n>] [--json]        Audit corpus health, staleness, and reference promotions`);
 }
 
@@ -73,7 +85,7 @@ function main() {
 
   if (command === 'build-index') {
     const catalog = buildIndexes();
-    console.log(`Built router/catalog.json and router/INDEX.md (${catalog.doc_count} docs).`);
+    console.log(`Built router/catalog.json, router/INDEX.md, and router/compact-cache.json (${catalog.doc_count} docs).`);
     process.exit(0);
   }
 
@@ -84,13 +96,15 @@ function main() {
       stack: typeof flags.stack === 'string' ? flags.stack : '',
       budget: typeof flags.budget === 'string' ? flags.budget : 'standard',
       stage: typeof flags.stage === 'string' ? flags.stage : '',
+      compact: Boolean(flags.compact),
     });
     if (flags.json) {
       console.log(JSON.stringify(result, null, 2));
     } else {
       const stageTag = result.stage ? `, stage:${result.stage}` : '';
+      const compactTag = result.compact ? ', compact' : '';
       console.log(
-        `Route (${result.budget}${stageTag}, cap ${result.budget_cap} tok, est ${result.total_tokens_est} tok):`
+        `Route (${result.budget}${stageTag}${compactTag}, cap ${result.budget_cap} tok, est ${result.total_tokens_est} tok):`
       );
       for (const d of result.docs) {
         console.log(`  - ${d.id} [${d.recommended_mode}, ~${d.tokens_est} tok] -> ${d.path} (${d.reason})`);
@@ -109,8 +123,13 @@ function main() {
       process.exit(1);
     }
     const mode = typeof flags.mode === 'string' ? flags.mode : 'full';
+    const compactCache = mode === 'compact' ? loadCompactCache() : null;
     const outputs = [];
     for (const id of ids) {
+      if (mode === 'compact' && compactCache?.docs?.[id]) {
+        outputs.push(compactCache.docs[id]);
+        continue;
+      }
       const doc = getDocById(id);
       if (!doc) {
         console.error(`Error: document id "${id}" not found.`);
@@ -173,6 +192,82 @@ function main() {
       }
     }
     process.exit(0);
+  }
+
+  if (command === 'forge') {
+    const gen = (positional[0] || 'list').toLowerCase();
+    let result;
+    let fileText = '';
+    if (gen === 'list') {
+      result = { forges: listForges() };
+      fileText = result.forges.map((f) => `  - ${f.name}: ${f.description} (${f.flags.join(' ')})`).join('\n');
+    } else if (gen === 'palette') {
+      const hue = typeof flags.hue === 'string' ? Number.parseFloat(flags.hue) : undefined;
+      const dark = flags.light ? false : flags.dark !== 'false';
+      result = forgePalette({
+        preset: typeof flags.preset === 'string' ? flags.preset : 'obsidian-lime',
+        hue: Number.isFinite(hue) ? hue : undefined,
+        dark,
+      });
+      fileText = result.css;
+    } else if (gen === 'iso-stage') {
+      const layers = typeof flags.layers === 'string' ? flags.layers.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+      result = forgeIsometricStage({
+        layers,
+        accentHex: typeof flags.accent === 'string' ? flags.accent : undefined,
+        theme: typeof flags.theme === 'string' ? flags.theme : 'dark',
+      });
+      fileText = result.svg;
+    } else if (gen === 'monument') {
+      const depth = typeof flags.depth === 'string' ? Number.parseInt(flags.depth, 10) : undefined;
+      result = forgeMonumentWordmark({
+        text: typeof flags.text === 'string' ? flags.text : undefined,
+        fill: typeof flags.fill === 'string' ? flags.fill : undefined,
+        sideFill: typeof flags.side === 'string' ? flags.side : undefined,
+        accentFill: typeof flags.accent === 'string' ? flags.accent : undefined,
+        depth: Number.isFinite(depth) ? depth : undefined,
+      });
+      fileText = result.svg;
+    } else if (gen === 'mosaic') {
+      const seed = typeof flags.seed === 'string' ? Number.parseInt(flags.seed, 10) : undefined;
+      result = forgeMosaicSurface({
+        colorToken: typeof flags.color === 'string' ? flags.color : undefined,
+        seed: Number.isFinite(seed) ? seed : undefined,
+      });
+      fileText = result.css;
+    } else {
+      console.error(`Unknown forge generator: ${gen}`);
+      process.exit(1);
+    }
+    if (typeof flags.out === 'string') {
+      fs.writeFileSync(flags.out, fileText, 'utf8');
+    }
+    if (flags.json) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      console.log(fileText);
+    }
+    process.exit(0);
+  }
+
+  if (command === 'lint') {
+    const dir = typeof flags.dir === 'string' ? flags.dir : positional[0];
+    if (!dir) {
+      console.error('Error: provide --dir <path> to lint.');
+      process.exit(1);
+    }
+    const report = lintBuildDir(dir);
+    if (flags.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(
+        `Lint ${report.ok ? 'PASS' : 'FAIL'} (${report.filesScanned} files, ${report.durationMs}ms): ${report.errorCount} errors, ${report.warningCount} warnings.`
+      );
+      for (const issue of report.issues) {
+        console.log(`  [${issue.severity}] ${issue.rule} (${issue.file}${issue.line ? `:${issue.line}` : ''}): ${issue.message}`);
+      }
+    }
+    process.exit(report.errorCount > 0 ? 1 : 0);
   }
 
   if (command === 'audit') {
