@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getChecklist } from './lib/kb-core.mjs';
+import { listForges } from './design-forge.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -65,7 +67,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '6.3.0');
+    assert.equal(init.result.serverInfo.version, '6.5.0');
 
     notify('notifications/initialized');
 
@@ -693,6 +695,127 @@ async function runTests() {
   }
 
   console.log('All v6.3 checks passed.');
+
+  console.log('12. Testing v6.4 hygiene-only lint scope, 2 new lint rules, review checklist & setup pointer...');
+  const v64DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v64-dirty-'));
+  try {
+    fs.writeFileSync(
+      path.join(v64DirtyDir, 'index.html'),
+      `<!doctype html><html><head><title>Template</title></head><body>
+<section class="content-band"><span class="section-label">One</span><h2>A</h2></section>
+<section class="content-band"><span class="section-label">Two</span><h2>B</h2></section>
+<section class="content-band"><span class="section-label">Three</span><h2>C</h2></section>
+<section class="content-band"><span class="section-label">Four</span><h2>D</h2></section>
+</body></html>`,
+      'utf8',
+    );
+    const v64DirtyLint = JSON.parse(runCli(['lint', '--dir', v64DirtyDir, '--json']));
+    assert.equal(v64DirtyLint.ok, true);
+    assert.equal(v64DirtyLint.scope, 'hygiene-only');
+    assert.ok(typeof v64DirtyLint.advisory === 'string' && v64DirtyLint.advisory.includes('hygiene only'));
+    const v64Rules = new Set(v64DirtyLint.issues.map((i) => i.rule));
+    assert.ok(v64Rules.has('repeated-section-eyebrow'), `Expected repeated-section-eyebrow, got: ${Array.from(v64Rules).join(', ')}`);
+    assert.ok(v64Rules.has('uniform-section-cadence'), `Expected uniform-section-cadence, got: ${Array.from(v64Rules).join(', ')}`);
+  } finally {
+    fs.rmSync(v64DirtyDir, { recursive: true, force: true });
+  }
+
+  const v64CleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v64-clean-'));
+  try {
+    fs.writeFileSync(
+      path.join(v64CleanDir, 'index.html'),
+      `<!doctype html><html><head><title>Varied</title></head><body>
+<section class="hero-stage"><h1>Bold Title</h1></section>
+<section class="band-dark"><h2>A</h2></section>
+<section class="band-split"><h2>B</h2></section>
+<section class="band-ledger"><h2>C</h2></section>
+</body></html>`,
+      'utf8',
+    );
+    const v64CleanLint = JSON.parse(runCli(['lint', '--dir', v64CleanDir, '--json']));
+    assert.equal(v64CleanLint.scope, 'hygiene-only');
+    assert.equal(v64CleanLint.errorCount, 0);
+    assert.equal(v64CleanLint.warningCount, 0, `Expected 0 warnings on varied clean page, got: ${JSON.stringify(v64CleanLint.issues)}`);
+  } finally {
+    fs.rmSync(v64CleanDir, { recursive: true, force: true });
+  }
+
+  const reviewCheck = getChecklist({ phase: 'review' });
+  const reviewBlob = reviewCheck.items.join(' ');
+  for (const term of ['Composition', 'Hierarchy', 'Alignment', 'Section Connection', 'Unverified', 'hygiene-only']) {
+    assert.ok(reviewBlob.includes(term), `Expected review checklist to include "${term}"`);
+  }
+
+  const setupSrc = fs.readFileSync(path.join(REPO_ROOT, 'tools', 'setup.mjs'), 'utf8');
+  assert.ok(setupSrc.includes('v6.5 Ultra-Lean Workflow') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'));
+
+  console.log('All v6.4 checks passed.');
+
+  console.log('13. Testing v6.5 ARIA generic/tabpanel rules, kb-house-uniform & forge categories...');
+  const forges = listForges();
+  const byName = new Map(forges.map((f) => [f.name, f]));
+  assert.equal(byName.get('foundation')?.category, 'utility');
+  assert.equal(byName.get('icons')?.category, 'utility');
+  assert.equal(byName.get('palette')?.category, 'utility');
+  assert.equal(byName.get('conveyor-stage')?.category, 'optional-workshop');
+  assert.equal(byName.get('mosaic')?.category, 'optional-workshop');
+  assert.equal(byName.get('monument')?.category, 'optional-workshop');
+
+  const v65DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v65-dirty-'));
+  try {
+    fs.writeFileSync(
+      path.join(v65DirtyDir, 'index.html'),
+      `<!doctype html><html><head><title>Uniform</title></head><body>
+<div class="forge-conveyor-stage" aria-label="Pipeline"></div>
+<article role="tabpanel">Panel</article>
+<section class="forge-mosaic-band"><svg class="monument-wordmark"></svg></section>
+</body></html>`,
+      'utf8',
+    );
+    let v65DirtyOut = '';
+    try {
+      v65DirtyOut = runCli(['lint', '--dir', v65DirtyDir, '--json']);
+    } catch (err) {
+      assert.equal(err.status, 1, 'Expected lint exit code 1 on aria-label-on-generic error');
+      v65DirtyOut = err.stdout;
+    }
+    const v65DirtyLint = JSON.parse(v65DirtyOut);
+    assert.equal(v65DirtyLint.ok, false);
+    const v65Rules = new Set(v65DirtyLint.issues.map((i) => i.rule));
+    assert.ok(v65Rules.has('aria-label-on-generic'), `Expected aria-label-on-generic, got: ${Array.from(v65Rules).join(', ')}`);
+    assert.ok(v65Rules.has('invalid-tabpanel-element'), `Expected invalid-tabpanel-element, got: ${Array.from(v65Rules).join(', ')}`);
+    assert.ok(v65Rules.has('kb-house-uniform'), `Expected kb-house-uniform, got: ${Array.from(v65Rules).join(', ')}`);
+  } finally {
+    fs.rmSync(v65DirtyDir, { recursive: true, force: true });
+  }
+
+  const v65CleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v65-clean-'));
+  try {
+    fs.writeFileSync(
+      path.join(v65CleanDir, 'index.html'),
+      `<!doctype html><html><head><title>Clean</title></head><body>
+<div role="region" aria-label="Pipeline"></div>
+<div role="tabpanel">Panel</div>
+<svg class="monument-wordmark"></svg>
+</body></html>`,
+      'utf8',
+    );
+    const v65CleanLint = JSON.parse(runCli(['lint', '--dir', v65CleanDir, '--json']));
+    assert.equal(v65CleanLint.ok, true);
+    assert.equal(v65CleanLint.errorCount, 0);
+    assert.equal(v65CleanLint.warningCount, 0, `Expected 0 warnings on clean v6.5 fixture, got: ${JSON.stringify(v65CleanLint.issues)}`);
+  } finally {
+    fs.rmSync(v65CleanDir, { recursive: true, force: true });
+  }
+
+  const briefBlob = getChecklist({ phase: 'brief' }).items.join(' ');
+  assert.ok(briefBlob.includes('Aesthetic Territory') && briefBlob.includes('brand-matrix'));
+  const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
+  assert.ok(buildBlob.includes('blank boxes') && buildBlob.includes('44px'));
+  const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('27 static rules'));
+
+  console.log('All v6.5 checks passed.');
 }
 
 runTests().catch((err) => {

@@ -60,7 +60,7 @@ Commands:
   engine [name] [--json]                    List or output a generative craft engine from engines/
   refs [--mood <m>] [--archetype <a>] [--limit <n>] [--json]   List visual moodboard refs in .local/references/
   forge <palette|type-scale|layout|foundation|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
-  lint --dir <path> [--json]                Run zero-token static anti-slop linter (22 rules, <50ms)
+  lint --dir <path> [--json]                Run zero-token static anti-slop linter (27 rules, <50ms)
   audit [--stale-days <n>] [--json]        Audit corpus health, staleness, and reference promotions`);
 }
 

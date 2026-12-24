@@ -6,11 +6,11 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 817
+tokens_est: 898
 requires: []
 related: [workflow-design-review]
 status: validated
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 ---
 
 > **Decision Header**
@@ -25,14 +25,16 @@ last_verified: 2026-12-23
 ## Core Principles
 
 ### Phase A — Art-Direction Lock & Divergence (Before Coding)
-1. **3-Concept Divergence (Kill #1):** Sketch 3 radically different spatial concepts and **discard Concept #1** (always the safe top-nav + stacked 2-column widget page). Commit to one daring emotional register.
-2. **Calibrate the 6 Axes (`1–10`):** Expressiveness, Motion Temp, Visual Density, Visual-to-Copy, Materiality, Layout Experimentation.
-3. **Refuse Clichés & Ground Visually:** Inspect 2–3 images via `kb_visual_refs` and ban warm-beige/terracotta editorial uniform, uppercase eyebrows, and pill navs on brand sites.
-4. **Non-Box Visual Centerpiece:** Commit to seamless imagery, lit GPU WebGL/GLSL (`kb_engine("webgl-light-field")`), or monumental `14vw+` kinetic typography (`kb_engine("kinetic-scroll-stage")`). Never build a hero from flat boxes.
+1. **3-Concept Divergence (Kill #1):** Sketch 3 spatial concepts; discard Concept #1 (safe stacked widget page).
+2. **Fresh Aesthetic Territory (Anti-Clone):** Pick 1 world matched to the subject (Swiss Poster, Darkroom/WebGL, Tactile Hardware, Editorial Monograph, Color-Block, or Isometric Workshop only if playful craft fits). **Refuse the KB house formula** (`brand-matrix` + conveyor + `0 4px 0` paper card + mosaic + pixel monument). Author a **unique bespoke brand mark**.
+3. **Lock 6 Axes (`1–10`):** Expressiveness, Motion Temp, Density, Visual-to-Copy, Materiality, Layout Experimentation.
+4. **Refuse Clichés & Ground Visually:** Inspect 2–3 images via `kb_visual_refs`; ban beige/terracotta uniform, uppercase eyebrows, and pill navs on brand sites.
+5. **Centerpiece & Section Connection:** Commit to imagery, WebGL (`kb_engine("webgl-light-field")`), or kinetic type (`kb_engine("kinetic-scroll-stage")`). Vary spatial idioms across chapters and define the Hero→Chapter 2 handoff.
 
-### Phase B — Whole-Canvas Interaction & Budgets
-- **Hero & Control Caps:** Hero holds **1** headline (`<= 6` words), **1** crisp line, **1** primary CTA + centerpiece (no floating hero note cards). Cap interactive chapters to **3–5** visible controls.
-- **Forges & Anti-Generic Composition:** Build palette + neo-grotesque scale + `100svh` layout via `kb_forge("foundation")`, plus `conveyor-stage`, `icons`, and `sprite` for living stages, `16–18px` SVG micro-icons, and perched sprites. Refuse 2-col hero + twin boxes + 4-col grids; use living stage + proof bar, sticky-rail workbench, open terminal/mosaic split, or hairline ledger. Switches transform the live page (`<= 5` controls/module); proofs default to the revealing problem state.
+### Phase B — Interaction, Icons & Budgets
+- **Caps:** Hero = 1 headline (`<= 6` words), 1 line, 1 primary CTA + centerpiece. Max `3–5` controls/module.
+- **Utility vs. Opt-In Forges:** Use neutral utilities (`palette --hue`, `type-scale`, `layout`, `icons` or bundled Lucide). Treat `iso-stage`, `conveyor-stage`, `sprite`, `monument`, `mosaic` as **opt-in (max 1)** only when brief fits. Integrate interactive tools into the page world, never boxed widgets.
+- **Mobile & Perf:** Give CLI/code/diagram blocks `min-width: 0; max-width: 100%; overflow-x: auto;` (`<= 640px`), short tab IDs `white-space: nowrap`, nav/tabs `min-height: 44px`. Native CSS/WAAPI first (`<= 30 KB` gzipped JS without WebGL/R3F). Render static SVGs inline with `content-visibility: auto` (no scroll-only blank boxes; lazy-mount WebGL/canvas/video only).
 
 ## Implementation Patterns
 

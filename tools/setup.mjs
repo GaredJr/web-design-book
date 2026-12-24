@@ -21,16 +21,20 @@ description: >-
   Modular frontend design intelligence system for building exceptional, non-generic websites and web apps—covering art direction, visual hierarchy, typography, fluid motion choreography, native-first + modern stack engineering, WebGL craft, and AI-slop avoidance. Activate on any UI, landing page, portfolio, dashboard, e-commerce, or interactive web design/review task.
 ---
 
-# Frontend Design Knowledge Base (Global Pointer)
+# Frontend Design Knowledge Base (Global Pointer — v6.5)
 
 Central KB repository on this machine: \`${repoRootPosix}\`
 
-## Retrieval Protocol
+## Retrieval Protocol (v6.5 Ultra-Lean Workflow)
 
-1. **Preferred (MCP):** Call \`kb_route({ task, archetype, stack, budget })\`, then \`kb_read({ ids, mode: "principles" | "full" })\` and \`kb_checklist({ phase, archetype })\`.
-2. **Fallback (Direct files / CLI):** Run \`node "${repoRootPosix}/tools/kb-cli.mjs" route --task "<task>"\` or read \`${repoRootPosix}/AGENTS.md\` and \`${repoRootPosix}/router/task-router.md\`.
+1. **Compact Route & Fresh Territory:** Call \`kb_route({ task, archetype, stack, budget, compact: true })\` + \`kb_read({ ids, mode: "compact" })\` and inspect 2–3 images via \`kb_visual_refs({ mood, archetype })\`. Sketch 3 divergent concepts, **kill Concept #1**, pick a fresh **Aesthetic Territory** + **unique bespoke brand mark** (never clone the KB showcase formula), assign distinct chapter idioms + Hero→Ch2 handoff, and keep 1 focal anchor per viewport (incl. maps/pins).
+2. **Utility Forges vs. Opt-In Aesthetics:** Use neutral utility forges (\`palette --hue\`, \`type-scale\`, \`layout\`, \`icons\` or bundled Lucide from Pass 1). Treat \`iso-stage\`, \`conveyor-stage\`, \`sprite\`, \`monument\`, and \`mosaic\` as **strictly opt-in** (max 1 only when playful craft fits; skip for editorial, cinema, hardware, luxury, or dashboards). Render lightweight SVGs inline with \`content-visibility: auto\` (never scroll-only blank boxes), guard mobile \`overflow-x\` + \`44px\` touch targets, and keep JS lean (\`<= 30 KB\` gzipped without WebGL/R3F). Load \`kb_engine({ name })\` on demand.
+3. **Static Lint (Hygiene Floor Only):** Call \`kb_lint({ dir })\` (\`27\` rules, \`<50ms\`, \`0\` tokens). **Never treat a clean build + zero-warning lint as proof of strong design.**
+4. **Visual + Perf QA & Honest Handoff:** Run \`node "${repoRootPosix}/eval/measure.mjs" --dir <build> --out <qa>\` + \`kb_checklist({ phase: "review" })\`. Answer **Composition, Hierarchy, Alignment, Section Connection, and Anti-Clone Check** separately on rendered viewports + Lighthouse mobile perf. If browser QA or Lighthouse is skipped or delegated, explicitly list every **Unverified** visual, interaction, and performance claim.
 
-Never copy the KB into project repos and never read \`lab/\` or \`eval/\` during project builds.
+**Fallback (No MCP):** Run \`node "${repoRootPosix}/tools/kb-cli.mjs" route --task "<task>" --compact\` or read \`${repoRootPosix}/AGENTS.md\` and \`${repoRootPosix}/router/task-router.md\`.
+
+Never copy the KB into project repos and never read \`lab/\` or \`eval/\` source Markdown during project builds.
 `;
 }
 

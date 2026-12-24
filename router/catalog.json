@@ -55,7 +55,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1229,
+      "tokens_est": 1499,
       "principles_tokens_est": 902,
       "compact_tokens_est": 222,
       "requires": [],
@@ -65,7 +65,7 @@
         "workflow-design-review"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-24",
       "summary": {
         "use_when": "Planning or implementing any animated UI, scroll choreography, interactive canvas, WebGL scene, or contrast-sensitive overlay.",
         "skip_when": "Making purely static copy edits with zero layout, color, or motion changes.",
@@ -173,9 +173,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1097,
-      "principles_tokens_est": 768,
-      "compact_tokens_est": 214,
+      "tokens_est": 1240,
+      "principles_tokens_est": 910,
+      "compact_tokens_est": 219,
       "requires": [],
       "related": [
         "foundation-typography",
@@ -183,7 +183,7 @@
         "art-direction-originality"
       ],
       "status": "validated",
-      "last_verified": "2026-12-23",
+      "last_verified": "2026-12-24",
       "summary": {
         "use_when": "Structuring any viewport, hero, landing page, or workspace so attention flows unmistakably without generic horizontal box stacks.",
         "skip_when": "Performing an isolated CSS color, easing, or spacing tweak on an already-locked composition.",
@@ -260,8 +260,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1226,
-      "principles_tokens_est": 935,
+      "tokens_est": 1321,
+      "principles_tokens_est": 1030,
       "compact_tokens_est": 227,
       "requires": [
         "art-direction-axes-brief"
@@ -274,7 +274,7 @@
         "ref-caveman-world-building"
       ],
       "status": "validated",
-      "last_verified": "2026-12-23",
+      "last_verified": "2026-12-24",
       "summary": {
         "use_when": "Designing brand storytelling, hero sections, or content presentations that must feel genuinely original rather than template-assembled.",
         "skip_when": "Building a strict operational tool or data table where familiar UI conventions outperform novelty.",
@@ -287,7 +287,8 @@
         "Core Principles",
         "Show Visually Before Explaining With Text",
         "Physical & Conceptual Metaphors Over Generic Styling",
-        "World-Building Physicality & Real-Artifact Demos",
+        "Domain-Native Visual Territories & Unique Marks",
+        "Optional Workshop Aesthetic (Opt-In Only, Never Default)",
         "Escaping Sameness & Generic AI-Demo Skeletons",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",
@@ -1144,9 +1145,9 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 1019,
-      "principles_tokens_est": 775,
-      "compact_tokens_est": 203,
+      "tokens_est": 1174,
+      "principles_tokens_est": 930,
+      "compact_tokens_est": 204,
       "requires": [],
       "related": [
         "anti-pattern-ai-slop",
@@ -1155,7 +1156,7 @@
         "foundation-hierarchy-composition"
       ],
       "status": "validated",
-      "last_verified": "2026-12-23",
+      "last_verified": "2026-12-24",
       "summary": {
         "use_when": "Reviewing or building any website to catch Gen-3 AI tells: synthetic punctuation, cliché font pairings, crude SVG schematics, floating pill navs, and generic 4-band demo templates.",
         "skip_when": "Auditing only Gen-1/Gen-2 visual bloat (`gen1-gen2-ai-slop`) or isolated headline verbosity (`copy-and-label-clutter`).",
@@ -1753,15 +1754,15 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 817,
-      "principles_tokens_est": 587,
-      "compact_tokens_est": 227,
+      "tokens_est": 898,
+      "principles_tokens_est": 667,
+      "compact_tokens_est": 203,
       "requires": [],
       "related": [
         "workflow-design-review"
       ],
       "status": "validated",
-      "last_verified": "2026-12-23",
+      "last_verified": "2026-12-24",
       "summary": {
         "use_when": "Starting any component, landing page, application interface, or flagship experience above Tier 0.",
         "skip_when": "Making an isolated CSS bugfix or single-token tweak with locked layout and motion.",
@@ -1773,7 +1774,7 @@
         "4-Step Design Judgment Loop & Art-Direction Axes",
         "Core Principles",
         "Phase A — Art-Direction Lock & Divergence (Before Coding)",
-        "Phase B — Whole-Canvas Interaction & Budgets",
+        "Phase B — Interaction, Icons & Budgets",
         "Implementation Patterns",
         "Phase C — Craft, Copy Discipline & Micro-Detail Execution",
         "Phase D — Adversarial Visual QA",
@@ -1791,15 +1792,15 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 903,
-      "principles_tokens_est": 580,
-      "compact_tokens_est": 205,
+      "tokens_est": 1407,
+      "principles_tokens_est": 951,
+      "compact_tokens_est": 230,
       "requires": [
         "workflow-design-process"
       ],
       "related": [],
       "status": "validated",
-      "last_verified": "2026-12-23",
+      "last_verified": "2026-12-24",
       "summary": {
         "use_when": "Reviewing any generated or existing website, component, or prototype before delivery.",
         "skip_when": "Still in Phase A conceptual briefing with no rendered output to inspect.",
@@ -1810,6 +1811,7 @@
       "headings": [
         "Adversarial Visual QA & Critique Protocol",
         "Core Principles",
+        "The 4 Separate Visual Review Questions",
         "The 5-Axis Critique Audit",
         "Implementation Patterns",
         "Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)",

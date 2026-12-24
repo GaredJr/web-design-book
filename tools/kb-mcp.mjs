@@ -26,7 +26,7 @@ import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '6.3.0',
+  version: '6.5.0',
 };
 
 const TOOLS = [
@@ -171,7 +171,7 @@ const TOOLS = [
   {
     name: 'kb_forge',
     description:
-      'Generate zero-dependency design artifacts (WCAG-checked OKLCH palette, fluid neo-grotesque type-scale, single-gutter layout rhythm, combined foundation bundle, isometric SVG stage, animated conveyor stage with pixel craft workers, 18-icon SVG UI kit, animated pixel sprites, architectural/pixel monument wordmark, mosaic CSS).',
+      'Generate zero-dependency design artifacts. Neutral utility forges: foundation, palette (prefer custom --hue), type-scale, layout, icons (author unique brand marks per project; brand-matrix is sample-only). Optional workshop-style generators (iso-stage, conveyor-stage, sprite, monument, mosaic): use at most 1 ONLY when a playful isometric/pixel aesthetic genuinely fits the brief — skip completely for editorial, cinema, hardware, luxury, architectural, or dashboard sites.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -288,7 +288,7 @@ const TOOLS = [
   {
     name: 'kb_lint',
     description:
-      'Run the zero-token <50ms static anti-slop linter (22 rules) over built HTML/CSS/JS/MJS files: punctuation, Gen-4 beige/terracotta, missing fonts/weights, sub-13px sizes, double gutters, status dots, disguised step prefixes, control overload, copy spam, monogram badges/burger headers, missing UI icons, SVG/ARIA hygiene.',
+      'Run the zero-token <50ms static anti-slop linter (27 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, hierarchy, transition, or performance review). Catches punctuation, Gen-4 beige/terracotta, missing fonts/weights, sub-13px sizes, double gutters, status dots, disguised step prefixes, control overload, copy spam, monogram/burger headers, missing UI icons, repeated section eyebrows, uniform section cadence, aria-label-on-generic, invalid-tabpanel-element, kb-house-uniform, and SVG/ARIA hygiene.',
     inputSchema: {
       type: 'object',
       properties: {

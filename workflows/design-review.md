@@ -6,11 +6,11 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 903
+tokens_est: 1407
 requires: [workflow-design-process]
 related: []
 status: validated
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 ---
 
 > **Decision Header**
@@ -24,7 +24,17 @@ last_verified: 2026-12-23
 
 ## Core Principles
 
-Never judge visual quality from source code alone. Render the running site in a real browser at both desktop (`1440×900` / `1280×800`) and mobile (`390×844`) viewports, and actively test scroll, hover, focus, and state transitions.
+> **Clean Build + Zero-Warning Lint != Strong Design.** Static linting (`kb_lint`) checks code hygiene only; it cannot verify composition, focal hierarchy, section continuity, visual transitions, rendered label bounds, or mobile performance.
+
+Never judge visual quality from source code alone. Render the running site in a real browser at desktop (`1440×900` / `1280×800`), tablet, and mobile (`390×844`) viewports, and actively test scroll, hover, focus, and state transitions.
+
+### The 4 Separate Visual Review Questions
+Answer each individually from rendered pixels (never lump into "looks clean"):
+1. **Composition:** Does each chapter earn its own spatial idiom with real pacing (rest vs. peaks), or do repeated labels, boxed widgets, and identical spacing read as a template?
+2. **Hierarchy:** Does each viewport (including maps, diagrams, and heroes) have ONE unmistakable primary focal anchor rather than equal-weight pins, badges, or competing cards?
+3. **Alignment:** Are headings, controls, gutters, and floating/rotated labels optically aligned across desktop, tablet, and mobile with zero clipping or overlap?
+4. **Section Connection:** Does the hero hand off naturally into the next chapter, and do interactive modules belong to one unified visual world rather than feeling like bolted-on widgets?
+5. **Originality / Anti-Clone Check:** Put this side-by-side with the KB's own showcase — would someone assume both used the same house template (`brand-matrix` + conveyor + `0 4px 0` paper card + mosaic + pixel monument)? Confirm static SVGs visibly render (no blank `IntersectionObserver` holes on full-page views). If cloned, strip the borrowed kit and rebuild around the subject's own visual world.
 
 ### The 5-Axis Critique Audit
 1. **Art-Direction Alignment:** Does the rendered result genuinely match the 6-axis brief locked in [design-process.md](./design-process.md), or did it drift back toward a generic SaaS template?
@@ -40,8 +50,9 @@ Never judge visual quality from source code alone. Render the running site in a 
 ### Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)
 - [ ] **Art-Director Awe Gate (Above-the-Fold & Full-Page):** Hide the text mentally on `desktop-1440-fold`—does the centerpiece command silhouette, lighting, and focal magnetism? Zoom out on `desktop-1440-full`—is there clear musical pacing (silent rest vs. monumental peaks) rather than stacked widget boxes or warm-beige/terracotta Gen-4 editorial uniform?
 - [ ] **Radical Revision Mandate:** If the result reads like a polite docs datasheet or stacked HTML cards, redesign its spatial metaphor or switch to whole-canvas transformation before delivery.
-- [ ] **Automated Browser, Font & v6.0 Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, `missingDeclaredFonts: []`, and all `v6QualityGates` green (`zeroSub13pxText`, `readableBodySize`, `cleanDesktopFold`, `consistentSectionAlignment`, `noEmptyHalfRow`, `noControlOverload`, `noCopySpam`).
-- [ ] **Performance & Accessibility:** Smooth ~60fps pacing, visible focus rings, `inert`/`hidden` on closed drawers, accessible ARIA labels, and `>= 4.5:1` contrast even on muted copy.
+- [ ] **Automated Browser, Font & v6.4 Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, `missingDeclaredFonts: []`, and all `v6QualityGates` green (`zeroSub13pxText`, `readableBodySize`, `cleanDesktopFold`, `consistentSectionAlignment`, `noEmptyHalfRow`, `noControlOverload`, `noCopySpam`).
+- [ ] **Performance & Accessibility:** Smooth ~60fps pacing, Lighthouse mobile target `>= 90` (rerun after layout or bundle refactors), visible focus rings, `inert`/`hidden` on closed drawers, accessible ARIA labels, and `>= 4.5:1` contrast even on muted copy.
+- [ ] **Honest Verification Ledger (Mandatory Handoff):** Separate **Verified** claims (exact tool, viewports, measure/Lighthouse scores) from **Unverified** claims. If browser testing, scroll transitions, rendered label placement, or a post-refactor Lighthouse mobile rerun was skipped or delegated to the user, explicitly list every unverified visual, interaction, and performance item; never imply visual or performance sign-off from build + lint alone.
 
 ## Related
 

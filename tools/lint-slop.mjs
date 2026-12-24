@@ -408,6 +408,7 @@ export function lintBuildDir(dirPath) {
   const bandClassesWithHorizPad = new Set();
   const bandClassesWrappingContainer = [];
   const beigeHits = [];
+  const workshopFingerprints = new Set();
   const terracottaHits = [];
   let hasSpaceGrotesk = null;
   let hasInstrumentSerifItalic = null;
@@ -476,6 +477,13 @@ export function lintBuildDir(dirPath) {
     while ((cm = terraRe.exec(strippedForColors)) !== null) {
       terracottaHits.push({ hex: cm[0].toLowerCase(), file, line: lineNumberAt(raw, cm.index), snippet: snippetAt(raw, cm.index) });
     }
+
+    // v6.5 kb-house-uniform fingerprint scan across HTML/CSS/JS
+    if (/\bforge-conveyor(?:-stage)?\b|data-conveyor-stage|conveyor-chunk/i.test(raw)) workshopFingerprints.add('conveyor-stage');
+    if (/\bforge-iso-stage\b|data-iso-stage/i.test(raw)) workshopFingerprints.add('iso-stage');
+    if (/\bforge-mosaic-band\b/i.test(raw)) workshopFingerprints.add('mosaic-band');
+    if (/\bmonument-wordmark\b|monument-extrusion-/i.test(raw)) workshopFingerprints.add('monument-wordmark');
+    if (/\bforge-pixel-sprite\b/i.test(raw)) workshopFingerprints.add('pixel-sprite');
 
     // Google Fonts links & @font-face
     for (const f of parseGoogleFontFamilies(raw)) loadedFonts.add(f);
@@ -804,6 +812,92 @@ export function lintBuildDir(dirPath) {
           );
         }
       }
+
+      // 17. v6.4 repeated-section-eyebrow (>=3 sections opening with repeated eyebrow/kicker/section-label)
+      const sectionBlocks = findNestedElements(
+        noComments,
+        /<(section)\b([^>]*)>/gi,
+        (m) => m[1],
+      );
+      const eyebrowSections = [];
+      const eyebrowClassRe = /class\s*=\s*["'][^"']*\b(?:eyebrow|kicker|section-label|section-tag|section-badge|category-tag|pill-label|chapter-tag)\b[^"']*["']/i;
+      for (const sb of sectionBlocks) {
+        const openingChunk = sb.inner.slice(0, 400);
+        if (eyebrowClassRe.test(openingChunk)) {
+          eyebrowSections.push(sb);
+        }
+      }
+      if (eyebrowSections.length >= 3) {
+        add(
+          'repeated-section-eyebrow',
+          'warning',
+          file,
+          lineNumberAt(raw, eyebrowSections[0].index),
+          `${eyebrowSections.length} sections open with repeated eyebrow/kicker/section-label elements; cut repetitive tags so page rhythm breathes.`,
+          snippetAt(raw, eyebrowSections[0].index),
+        );
+      }
+
+      // 18. v6.4 uniform-section-cadence (>=4 sections sharing the exact same non-empty class signature)
+      if (sectionBlocks.length >= 4) {
+        const classCounts = new Map();
+        for (const sb of sectionBlocks) {
+          const cm = /\bclass\s*=\s*["']([^"']*)["']/i.exec(sb.match[2] || '');
+          if (!cm) continue;
+          const normCls = cm[1].trim().split(/\s+/).filter(Boolean).sort().join(' ');
+          if (!normCls) continue;
+          const entry = classCounts.get(normCls) || { count: 0, first: sb };
+          entry.count += 1;
+          classCounts.set(normCls, entry);
+        }
+        for (const [normCls, entry] of classCounts.entries()) {
+          if (entry.count >= 4) {
+            add(
+              'uniform-section-cadence',
+              'warning',
+              file,
+              lineNumberAt(raw, entry.first.index),
+              `${entry.count} sections share identical layout class "${normCls}"; vary spatial idioms and chapter pacing instead of repeating one template.`,
+              snippetAt(raw, entry.first.index),
+            );
+          }
+        }
+      }
+
+      // 19. v6.5 aria-label-on-generic (axe-core aria-prohibited-attr)
+      const genericLabelRe = /<(div|span)\b([^>]*\baria-label\s*=\s*["'][^"']+["'][^>]*)>/gi;
+      let glm;
+      while ((glm = genericLabelRe.exec(noComments)) !== null) {
+        const tag = glm[1].toLowerCase();
+        const attrs = glm[2] || '';
+        const roleMatch = /\brole\s*=\s*["']([^"']+)["']/i.exec(attrs);
+        const roleVal = roleMatch ? roleMatch[1].trim().toLowerCase() : '';
+        if (!roleVal || roleVal === 'generic' || roleVal === 'presentation' || roleVal === 'none') {
+          add(
+            'aria-label-on-generic',
+            'error',
+            file,
+            lineNumberAt(raw, glm.index),
+            `aria-label on generic <${tag}> without a valid ARIA role causes axe-core aria-prohibited-attr; add role="region" / role="img" / role="group" or use a semantic landmark.`,
+            snippetAt(raw, glm.index),
+          );
+        }
+      }
+
+      // 20. v6.5 invalid-tabpanel-element (axe-core aria-allowed-role)
+      const tabpanelRe = /<(article|section|main|aside|nav|header|footer)\b[^>]*\brole\s*=\s*["']tabpanel["'][^>]*>/gi;
+      let tpm;
+      while ((tpm = tabpanelRe.exec(noComments)) !== null) {
+        const tag = tpm[1].toLowerCase();
+        add(
+          'invalid-tabpanel-element',
+          'warning',
+          file,
+          lineNumberAt(raw, tpm.index),
+          `role="tabpanel" on semantic <${tag}> triggers axe-core aria-allowed-role; use <div role="tabpanel"> instead.`,
+          snippetAt(raw, tpm.index),
+        );
+      }
     }
 
     if (ext === '.js' || ext === '.mjs') {
@@ -936,12 +1030,27 @@ export function lintBuildDir(dirPath) {
     );
   }
 
+  if (workshopFingerprints.size >= 3) {
+    const list = Array.from(workshopFingerprints).sort().join(', ');
+    add(
+      'kb-house-uniform',
+      'warning',
+      files[0] || absDir,
+      1,
+      `Detected ${workshopFingerprints.size} optional KB workshop generators stacked together (${list}). Avoid cloning the KB's own showcase formula; pick at most 1 opt-in stylistic forge only when the brief fits, and invent a domain-native visual world.`,
+      list,
+    );
+  }
+
   const errorCount = issues.filter((i) => i.severity === 'error').length;
   const warningCount = issues.filter((i) => i.severity === 'warning').length;
   const durationMs = Math.round((performance.now() - t0) * 100) / 100;
 
   return {
     ok: errorCount === 0,
+    scope: 'hygiene-only',
+    advisory:
+      'Static lint verifies code hygiene only; it cannot verify composition, focal hierarchy, section continuity, visual transitions, or mobile performance. Run separate visual & performance QA or declare them unverified.',
     dir: absDir,
     filesScanned: files.length,
     durationMs,
@@ -981,6 +1090,9 @@ function runCli() {
   } else {
     console.log(
       `lint-slop: ${report.ok ? 'PASS' : 'FAIL'} (${report.filesScanned} files, ${report.durationMs}ms, ${report.errorCount} errors, ${report.warningCount} warnings)`,
+    );
+    console.log(
+      '  Note: hygiene-only gate — does NOT verify composition, hierarchy, section continuity, transitions, or Lighthouse performance.',
     );
     for (const issue of report.issues) {
       const tag = issue.severity === 'error' ? 'ERROR' : 'WARN ';

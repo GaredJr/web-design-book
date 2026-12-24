@@ -6,11 +6,11 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1097
+tokens_est: 1240
 requires: []
 related: [foundation-typography, foundation-spacing-grids, art-direction-originality]
 status: validated
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 ---
 
 > **Decision Header**
@@ -28,6 +28,7 @@ last_verified: 2026-12-23
 - When everything shouts at the same scale, weight, and box border, nothing stands out. Each screen should have a single primary focal anchor (hero headline, live interactive preview, or primary metric/canvas), a secondary supporting band, and quiet tertiary metadata.
 - **CTA Scale & Contrast Authority:** Primary actions must separate cleanly in surface contrast and scale from adjacent ghost links. Never shrink a primary CTA to the same visual weight as secondary navigation pills.
 - **Figure-Ground Separation:** Separate foreground elements from backdrops through value contrast, scale jump, or sharp depth planes rather than wrapping every block in a visible border.
+- **Marker, Pin & Callout Hierarchy:** On interactive maps, diagrams, or annotated heroes, never give 4+ pins or markers equal visual weight; anchor 1 primary marker/focus state and keep secondary markers quiet until hovered or selected.
 
 ### Escaping the Horizontal Rectangle Stack
 Break stacked box grids using one of four idioms:
@@ -39,6 +40,7 @@ Break stacked box grids using one of four idioms:
 ### Anti-Generic Compositions
 - **Ban the SaaS Template:** Refuse 2-column left-copy/right-graphic heroes + twin centered white boxes + 4-column feature grids.
 - **Proven Alternatives:** Centered monumental hero over a full-width living stage + bottom hairline proof bar; sticky left-rail + right paper workbench; open terminal + open mosaic typography split; hairline specification ledger instead of 4-column grids.
+- **Cross-Chapter Continuity & Connected Tools:** Never repeat the same colored eyebrow + boxed grid across consecutive sections, never present the same hero subject twice with disconnected framing, and integrate interactive calculators or explorers into the section's visual metaphor instead of dropping them in as isolated cards.
 
 ### Optical Alignment Over Mathematical Stubbornness
 - Geometric centering often looks off-balance with heavy display type, curved glyphs, or play-triangle icons. Nudge icons optically (e.g., shifting a play triangle `+1–2px` right inside a circle) and align text baselines to visual edges rather than invisible padding boxes.

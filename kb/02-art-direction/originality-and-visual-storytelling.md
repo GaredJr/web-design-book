@@ -6,11 +6,11 @@ layer: art-direction
 applies_to: [marketing, portfolio, ecommerce, experimental, webgl]
 stack: []
 budget_tier: standard
-tokens_est: 1226
+tokens_est: 1321
 requires: [art-direction-axes-brief]
 related: [foundation-hierarchy-composition, anti-pattern-copy-clutter, anti-pattern-clean-ai, ref-frame-breaking-editorial, ref-caveman-world-building]
 status: validated
-last_verified: 2026-12-23
+last_verified: 2026-12-24
 ---
 
 > **Decision Header**
@@ -33,10 +33,12 @@ last_verified: 2026-12-23
 ### Physical & Conceptual Metaphors Over Generic Styling
 Ground the site in a domain-authentic physical frame instead of default card styling: architectural hairlines & callouts, directional light washes with fine film grain, diegetic viewports, or sculptural fluid surfaces.
 
-### World-Building Physicality & Real-Artifact Demos
-- **Isometric Architectural Worlds:** Build radial-masked isometric SVG floors, spotlight-able stacked layers, animated dashed wires, and extruded footer monuments for zero-WebGL spatial depth.
-- **Living Mechanical Storytelling:** Animate isometric conveyor lines and pixel craft sprites working at stations or perched on card/footer ledges via `kb_forge("conveyor-stage")` and `kb_forge("sprite")`.
-- **Purposeful Inline SVG Micro-Iconography:** Equip nav, buttons, tabs, and proof strips with crisp `16–18px` inline SVGs via `kb_forge("icons")`—never emojis.
+### Domain-Native Visual Territories & Unique Marks
+Never assemble unrelated projects from the same house template. Pick ONE distinct visual territory matched to the subject—**Swiss Typographic Poster**, **Atmospheric Darkroom / WebGL**, **Tactile Industrial Hardware**, **Editorial Monograph**, **Saturated Color-Block**, or **Isometric/Pixel Workshop**—and invent a **unique bespoke brand mark** per project (never reuse `brand-matrix` across unrelated brands).
+
+### Optional Workshop Aesthetic (Opt-In Only, Never Default)
+- **Isometric, Pixel & Real-Artifact Demos:** Use `kb_forge("conveyor-stage")`, `sprite`, `mosaic`, or extruded `monument` **only** when playful mechanical/workshop craft genuinely fits the brief (**max 1 per project**—never stack 3+ together across unrelated brands).
+- **Purposeful Inline SVG Micro-Iconography:** Equip nav, buttons, tabs, and proof strips with crisp `16–18px` inline SVGs via `kb_forge("icons")` or bundled Lucide—never emojis or ad-hoc sketches.
 - **Real-Artifact Proof (Default to Drama):** Use runnable before/after demos (`FAILED exit 5` vs `PASSED exit 0`) defaulting to the revealing problem state with one toggle to fix, plus terse copy (*"An agent, in 12 lines of Markdown."*).
 - **Self-Evident Direct Manipulation:** Let interactive stages respond on hover/click with one quiet readout line—never bordered explainer boxes or duplicate buttons below the stage.
 

@@ -1250,21 +1250,21 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
   const checklists = {
     brief: [
       'Call kb_visual_refs to inspect 2–3 moodboard images, sketch 3 divergent spatial concepts, and KILL Concept #1 (the safe stacked-2-column widget page).',
-      'Refuse warm-beige/charcoal/terracotta Gen-4 editorial slop and commit to 1 non-box centerpiece (imagery, GPU WebGL/GLSL via kb_engine, or 14vw+ kinetic typography).',
-      'Lock 1–10 scores on all 6 Art-Direction Axes, choose a non-cliche font pairing (weight 400 on body, display strictly on headlines), and enforce Hero Density Cap (<=6 words, zero status-dot eyebrows).',
-      'Cut 50% of prose before coding.',
+      'Pick ONE fresh Aesthetic Territory suited to the brief (Swiss Poster, Atmospheric Darkroom/WebGL, Tactile Hardware, Editorial Monograph, Saturated Color-Block, or Isometric/Pixel Workshop ONLY when playful craft fits). Refuse the KB own conveyor+mosaic+monument house formula and invent a unique bespoke brand mark (never reuse brand-matrix).',
+      'Assign each chapter a distinct spatial idiom (no repeated colored section labels or identical boxed grids), define how the Hero hands off physically into Chapter 2, and anchor 1 primary marker/focus state on maps or diagrams.',
+      'Refuse warm-beige/charcoal/terracotta Gen-4 editorial slop; lock 1–10 scores on all 6 Art-Direction Axes, choose a non-cliche font pairing (weight 400 on body), enforce Hero Density Cap (<=6 words, zero status-dot eyebrows), and cut 50% of prose before coding.',
     ],
     build: [
-      'Generate palette + neo-grotesque readability scale (>=17px body, >=13px floor, weight 400) + single-gutter 100svh layout CSS via kb_forge("foundation"); load kb_engine on demand.',
-      'Build living, non-generic composition (conveyor-stage + pixel sprites perched on ledges, crisp 16-18px UI icons via kb_forge("icons"), sticky split or hairline ledger instead of twin white boxes / 4-col grids).',
-      'Cap visible controls per module to 3–5, default interactive proofs to the revealing problem state, and limit Copy-CLI affordances to <=2 primary spots.',
-      'Verify every declared font-family is loaded via <link> or @font-face (zero silent fallback), 0px horizontal gutter drift across chapters, zero generic monogram-box/burger header slop, and prefers-reduced-motion.',
+      'Use neutral utility forges (palette --hue, type-scale, layout, icons) or locally bundled Lucide from Pass 1 — never hand-draw improvised UI icons. Treat iso-stage/conveyor-stage/sprite/monument/mosaic as strictly opt-in (max 1 only when brief fits; 0 for editorial, cinema, hardware, luxury, or dashboards).',
+      'Render lightweight static SVGs inline with content-visibility: auto (or preload via requestIdleCallback) — NEVER gate static SVG stages or wordmarks behind scroll-only IntersectionObserver dynamic imports that leave blank boxes. Reserve lazy-mount strictly for WebGL/canvas/video.',
+      'Enforce mobile hygiene: min-width: 0; max-width: 100%; overflow-x: auto; on CLI/code/diagram blocks below 640px, white-space: nowrap on short tab IDs, min-height: 44px on all nav links & tabs, and <=30 KB gzipped JS without WebGL/R3F.',
+      'ARIA & font hygiene: never put aria-label on generic <div>/<span> without a non-generic role; use <div role="tabpanel"> (never <article>); verify all declared fonts load, 0px gutter drift, and prefers-reduced-motion.',
     ],
     review: [
-      'Run kb_lint (22 static rules, <50ms) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow, 0 axe-core violations, missingDeclaredFonts: [], and all v6QualityGates true.',
-      'Run the Art-Director Awe Gate on desktop-1440-fold and desktop-1440-full: living non-generic hero composition, crisp UI icons, 0px section alignment drift, balanced CTA geometry, and readable type scale.',
-      'Scan adversarially for Gen-4 AI slop: sub-13px squint text, missing 400 weight, display font forced into body, monogram-box/burger header slop, missing UI icons, status-dot eyebrows, disguised step prefixes, control overload (>6 buttons/card), copy-CTA spam.',
-      'Radical Revision Mandate: if the site reads like a polite docs datasheet or widget infographic, redesign its spatial metaphor before handoff.',
+      'Run kb_lint (27 static rules, <50ms, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow, 0 axe-core violations, missingDeclaredFonts: [], and all v6QualityGates true.',
+      'Answer 4 separate visual review questions + Anti-Clone Check from rendered desktop/tablet/mobile pixels: (1) Composition (distinct chapter pacing), (2) Hierarchy (1 focal anchor per viewport, incl. map pins), (3) Alignment (zero clipping/overlap/blank SVG boxes), (4) Section Connection (hero-to-next handoff + integrated tools), (5) Anti-Clone (does NOT clone the KB own showcase formula?).',
+      'Performance & AI-Slop Audit: check Lighthouse mobile (target >=90) after layout or bundle refactors, and scan for sub-13px text, missing 400 weight, repeated section labels, uniform section cadences, stacked workshop forges, monogram/burger slop, missing UI icons, control overload, and copy spam.',
+      'Honest Verification Ledger: separate Verified (tool, viewports, scores) from Unverified. If browser inspection, scroll transitions, rendered label bounds, or a post-refactor Lighthouse rerun was skipped/delegated, list every unverified claim explicitly.',
     ],
   };
 
