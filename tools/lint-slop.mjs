@@ -417,10 +417,38 @@ export function lintBuildDir(dirPath) {
   let hasInstrumentSerifItalic = null;
   let hasTabularNums = false;
   let kpiSignalCount = 0;
+  // v7.0 corpus accumulators
+  const hardwareMetaphorHits = [];
+  const devSoftwareHits = [];
+  const hardwareProductHits = [];
+  let hasLightGroundSignal = false;
+  let hasDarkBodyGround = false;
+  let paleGroundHits = 0;
+  let obsidianSlateHits = 0;
+  let neonCyanHits = 0;
+  let hasFixedBottomDock = null;
+  let hasDockClearance = false;
+  const darkWidgetCardClasses = new Set();
+  const htmlWidgetCandidates = [];
+  const htmlDockNavs = [];
+  const darkCssVars = new Set();
+
+  // Pass 0: collect CSS custom properties holding dark hex colors (e.g. --chassis: #0b1216)
+  for (const f of files) {
+    if (!/\.(?:css|html|htm)$/i.test(f)) continue;
+    const rawVarSrc = fs.readFileSync(f, 'utf8');
+    const varDefRe = /(--[a-z0-9_-]+)\s*:\s*(#(?:0[0-9a-f]{5}|1[0-9a-f]{5}|0[0-9a-f]{2}|1[0-9a-f]{2})\b)/gi;
+    let vdm;
+    while ((vdm = varDefRe.exec(rawVarSrc)) !== null) {
+      darkCssVars.add(vdm[1].toLowerCase());
+    }
+  }
 
   const inspectCssForV6 = (cleanCss, raw, file, baseOffset) => {
     scanCssFontSizes(cleanCss, raw, file, baseOffset, add);
     for (const cls of scanDoubleGutterCss(cleanCss)) bandClassesWithHorizPad.add(cls);
+
+    if (/color-scheme\s*:\s*light\b/i.test(cleanCss)) hasLightGroundSignal = true;
 
     const blockRe = /([^{}]+)\{([^{}]*)\}/g;
     let bm;
@@ -428,6 +456,57 @@ export function lintBuildDir(dirPath) {
       const selector = bm[1].trim();
       const decls = bm[2];
       if (/^@font-face/i.test(selector) || /^@keyframes/i.test(selector)) continue;
+
+      const absBlockIdx = baseOffset + bm.index;
+      // v7.0 detect light/dark primary ground & dark rounded widget card classes
+      const bgMatch = /\bbackground(?:-color)?\s*:\s*([^;]+)/i.exec(decls);
+      const bgVal = bgMatch ? bgMatch[1] : '';
+      const bgVarMatch = /var\(\s*(--[a-z0-9_-]+)/i.exec(bgVal);
+      const isDarkVarBg = Boolean(bgVarMatch && darkCssVars.has(bgVarMatch[1].toLowerCase()));
+      const isDarkBgDecl = bgMatch && (isDarkVarBg || /#(?:0[0-9a-f]{5}|1[0-9a-f]{5}|0[0-9a-f]{2}|1[0-9a-f]{2})\b|rgba?\(\s*(?:[0-9]|[12][0-9]|3[0-2])\s*,\s*(?:[0-9]|[12][0-9]|3[0-2])\s*,\s*(?:[0-9]|[12][0-9]|3[0-8])/i.test(bgVal));
+      const isLightBgDecl = bgMatch && /#(?:f[0-9a-f]{5}|e[8-9a-f][0-9a-f]{4}|fff|ffffff)\b/i.test(bgVal);
+      const hasRadiusDecl = /\bborder-radius\s*:\s*(?!0(?:px|rem|em|%)?\s*(?:;|$))/i.test(decls);
+
+      if (/(?:^|,)\s*(?:html|body)\s*(?:,|$)/i.test(selector)) {
+        if (isDarkBgDecl) hasDarkBodyGround = true;
+        if (isLightBgDecl) hasLightGroundSignal = true;
+      }
+      if (/--bg\s*:\s*#(?:f[0-9a-f]{5}|e[8-9a-f][0-9a-f]{4})\b/i.test(decls)) hasLightGroundSignal = true;
+      if (/--bg\s*:\s*#(?:0[0-9a-f]{5}|1[0-9a-f]{5})\b/i.test(decls)) hasDarkBodyGround = true;
+
+      if (isDarkBgDecl && hasRadiusDecl) {
+        const clsMatches = selector.match(/\.[a-z0-9_-]+/gi) || [];
+        for (const c of clsMatches) darkWidgetCardClasses.add(c.slice(1).toLowerCase());
+      }
+
+      // v7.0 floating-dock-collision check
+      if (/\bposition\s*:\s*fixed\b/i.test(decls) && /\bbottom\s*:\s*(?:0|[0-9]+(?:\.[0-9]+)?(?:px|rem|em)|calc\(|env\()/i.test(decls)) {
+        if (/\b(?:dock|bottom-nav|floating-nav|cmd-dock)\b/i.test(selector) && !hasFixedBottomDock) {
+          hasFixedBottomDock = { file, line: lineNumberAt(raw, absBlockIdx), selector, snippet: snippetAt(raw, absBlockIdx) };
+        }
+      }
+      if (/--dock-clearance\b/i.test(decls) || (/(?:hero|body|main)/i.test(selector) && /\bpadding-bottom\s*:\s*(?:calc\(|(?:[6-9]\d|\d{3,})(?:\.\d+)?px|(?:[4-9]|\d{2,})(?:\.\d+)?rem)/i.test(decls))) {
+        hasDockClearance = true;
+      }
+
+      // v7.0 dimmed-contrast-trap: low opacity (0.08–0.65) on readable content selectors
+      const opMatch = /(?:^|;|\s)opacity\s*:\s*(0?\.\d+)\b/i.exec(decls);
+      if (opMatch) {
+        const opVal = Number.parseFloat(opMatch[1]);
+        const isSkippedSel = /:(?:disabled|hover|focus|active)|\[disabled\]|::(?:before|after)|\bsr-only\b|\bvisually-hidden\b|\b(?:grid|line|track|bg|backdrop|overlay|glow|pulse|led|sweep|ring|shadow|divider|rule|hairline|border|decor|skeleton|ghost-bg|watermark|noise|grain|fade-in|reveal|hidden|entering|leaving)\b/i.test(selector);
+        const isReadableSel = /\b(?:article|section|p|h[1-6]|li|beat|step|stage|card|item|row|copy|text|caption|inactive|dim|muted|desc|lead|note|body|title|label|span|meta)\b/i.test(selector);
+        if (opVal > 0.08 && opVal <= 0.65 && !isSkippedSel && isReadableSel) {
+          const absOpIdx = absBlockIdx + bm[1].length + 1 + opMatch.index;
+          add(
+            'dimmed-contrast-trap',
+            'warning',
+            file,
+            lineNumberAt(raw, absOpIdx),
+            `Low opacity (${opVal}) on readable selector "${selector}" risks WCAG < 4.5:1 text contrast; use a verified --ink-dim / --ink-dim-inv token instead.`,
+            snippetAt(raw, absOpIdx),
+          );
+        }
+      }
 
       const varRe = /(--font(?:-[a-z0-9-]+)?)\s*:\s*([^;]+)/gi;
       let vm;
@@ -480,6 +559,22 @@ export function lintBuildDir(dirPath) {
     while ((cm = terraRe.exec(strippedForColors)) !== null) {
       terracottaHits.push({ hex: cm[0].toLowerCase(), file, line: lineNumberAt(raw, cm.index), snippet: snippetAt(raw, cm.index) });
     }
+
+    // v7.0 cyan-obsidian-dev-cliche palette signals
+    const paleMatches = strippedForColors.match(/#(?:f[0-9a-f][f][0-9a-f]{3}|e[8-f]f[0-9a-f]{3})\b/gi);
+    if (paleMatches) paleGroundHits += paleMatches.length;
+    const obsMatches = strippedForColors.match(/#(?:0[5-9a-f]1[0-9a-f]{3}|0[6-9a-f]0[a-f]1[0-9a-f]|1[0-4]2[0-9a-f]{3})\b/gi);
+    if (obsMatches) obsidianSlateHits += obsMatches.length;
+    const cyanMatches = strippedForColors.match(/#(?:38d6e8|22d3ee|06b6d4|00e5ff|6ee7f2|00d4ff)\b/gi);
+    if (cyanMatches) neonCyanHits += cyanMatches.length;
+
+    // v7.0 bolted-hardware-metaphor cues (scan non-comment source)
+    const hwMatch = /\b(?:click audio|rotary[-_]dial|dial[-_]knob|audio[-_]toggle)\b/i.exec(strippedForColors);
+    if (hwMatch) hardwareMetaphorHits.push({ match: hwMatch[0], file, line: lineNumberAt(raw, hwMatch.index), snippet: snippetAt(raw, hwMatch.index) });
+    const devMatch = /\b(?:curl|cargo|npm|pip|brew|syscall|ebpf|cli|sdk|kubernetes|docker|dockerfile|monorepo|rustc)\b/i.exec(strippedForColors);
+    if (devMatch) devSoftwareHits.push(devMatch[0]);
+    const hwProdMatch = /\b(?:synth|synthesizer|preamp|amplifier|speaker|turntable|dac|modular|eurorack|guitar|mixer|headphones|camera|lens)\b/i.exec(strippedForColors);
+    if (hwProdMatch) hardwareProductHits.push(hwProdMatch[0]);
 
     // v6.5 kb-house-uniform fingerprint scan across HTML/CSS/JS
     if (/\bforge-conveyor(?:-stage)?\b|data-conveyor-stage|conveyor-chunk/i.test(raw)) workshopFingerprints.add('conveyor-stage');
@@ -660,7 +755,7 @@ export function lintBuildDir(dirPath) {
       const numericMatches = visible.match(/\b\d{1,3}(?:,\d{3})+\b|\b\d+(?:\.\d+)?\s*(?:%|ms|fps|px|kb|tokens?|dae|kr)(?=[\s.,;:!?)\]}]|$)/gi);
       if (numericMatches) kpiSignalCount += numericMatches.length;
 
-      // 10. v6.0 status-dot-eyebrow
+      // 10. v6.0/v7.0 status-dot-eyebrow (eyebrow pills + LED/pulse dots inside <figure>/<header>/widget bars)
       const eyebrowWrappers = findNestedElements(
         noComments,
         /<([a-z][a-z0-9-]*)\b[^>]*class\s*=\s*["'][^"']*\b(?:hero__tag|eyebrow|kicker|badge)\b[^"']*["'][^>]*>/gi,
@@ -670,6 +765,11 @@ export function lintBuildDir(dirPath) {
         if (/class\s*=\s*["'][^"']*\b(?:hero__dot|eyebrow-dot|status-dot)\b/i.test(ew.inner)) {
           add('status-dot-eyebrow', 'warning', file, lineNumberAt(raw, ew.index), 'Status-dot hero/eyebrow pill detected; remove synthetic status dots from static headlines.', snippetAt(raw, ew.index));
         }
+      }
+      const ledDotRe = /<(?:span|i|div)\b[^>]*class\s*=\s*["'][^"']*\b(?:bus-led|status-led|live-dot|pulse-dot)\b[^"']*["'][^>]*>/gi;
+      let ledm;
+      while ((ledm = ledDotRe.exec(noComments)) !== null) {
+        add('status-dot-eyebrow', 'warning', file, lineNumberAt(raw, ledm.index), 'Decorative LED/pulsing status dot detected inside widget chrome or header; remove fake live indicators.', snippetAt(raw, ledm.index));
       }
 
       // 11. v6.0 disguised-step-prefix (Proof A:, Step A, Step 01, 01 /, or bare 01/02/03 chapter numerals)
@@ -986,6 +1086,106 @@ export function lintBuildDir(dirPath) {
           );
         }
       }
+
+      // 23. v7.0 toy-svg-diagram (Mermaid <rect>+arrow flowcharts & flat-bar lane placeholders)
+      const svgBlocks = findNestedElements(noComments, /<(svg)\b([^>]*)>/gi, (m) => m[1]);
+      for (const sv of svgBlocks) {
+        const attrs = sv.match[2] || '';
+        if (/\b(?:forge-iso-stage|forge-conveyor|monument-wordmark|forge-pixel-sprite)\b/i.test(attrs)) continue;
+        if (/shape-rendering\s*=\s*["']crispEdges["']/i.test(attrs)) continue;
+        const wAttr = /\bwidth\s*=\s*["']?(\d+(?:\.\d+)?)(?:px)?["']?/i.exec(attrs);
+        if (wAttr && Number.parseFloat(wAttr[1]) <= 64) continue;
+        const vbAttr = /\bviewBox\s*=\s*["']\s*[-\d.]+\s+[-\d.]+\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*["']/i.exec(attrs);
+        const vbW = vbAttr ? Number.parseFloat(vbAttr[1]) : 0;
+        if (vbAttr && vbW < 220) continue;
+
+        const rectCount = (sv.inner.match(/<rect\b/gi) || []).length;
+        const lineCount = (sv.inner.match(/<line\b/gi) || []).length;
+        const pathCount = (sv.inner.match(/<path\b/gi) || []).length;
+        const textCount = (sv.inner.match(/<text\b/gi) || []).length;
+        const hasMarkers = /<marker\b|\bmarker-end\s*=/i.test(sv.inner);
+
+        const isFlowchartSlop = rectCount >= 3 && (hasMarkers || pathCount + lineCount >= 3) && textCount >= 3;
+        const isFlatBarSlop = rectCount >= 5 && lineCount >= 3 && textCount <= 12;
+        if (isFlowchartSlop || isFlatBarSlop) {
+          add(
+            'toy-svg-diagram',
+            'warning',
+            file,
+            lineNumberAt(raw, sv.index),
+            isFlowchartSlop
+              ? `Toy inline-SVG flowchart detected (${rectCount} <rect>, ${pathCount + lineCount} connectors, ${textCount} labels); replace with a real interactive DOM workbench or HiDPI <canvas> stage.`
+              : `Toy flat-bar inline-SVG placeholder detected (${rectCount} <rect> bars, ${lineCount} grid/sweep lines); replace with real DOM waterfall rows or HiDPI <canvas> visualization.`,
+            snippetAt(raw, sv.index),
+          );
+        }
+      }
+
+      // 24. v7.0 heading-order-skip (h1 -> h3 without h2)
+      const htmlNoTemplates = noComments.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, maskKeepNewlines);
+      const headingRe = /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
+      let prevLevel = 0;
+      let hm;
+      while ((hm = headingRe.exec(htmlNoTemplates)) !== null) {
+        const level = Number.parseInt(hm[1], 10);
+        if (prevLevel > 0 && level > prevLevel + 1) {
+          const hText = hm[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+          add(
+            'heading-order-skip',
+            'error',
+            file,
+            lineNumberAt(raw, hm.index),
+            `Heading order skipped from <h${prevLevel}> to <h${level}> ("${hText}"); keep headings sequential (h1 -> h2 -> h3).`,
+            snippetAt(raw, hm.index),
+          );
+        }
+        prevLevel = level;
+      }
+
+      // 25. v7.0 staccato-slogan-spam ("X. Zero Y." / short period-terminated h1/h2 slogans)
+      const topHeadings = [];
+      const h12Re = /<h([12])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
+      let h12m;
+      while ((h12m = h12Re.exec(htmlNoTemplates)) !== null) {
+        const txt = h12m[2].replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+        if (txt) topHeadings.push({ txt, index: h12m.index });
+      }
+      const staccatoHits = topHeadings.filter((h) => /^[A-Z][^.!?\n]{2,40}\.\s+(?:Zero|No)\s+[^.!?\n]{2,30}\.?$/i.test(h.txt));
+      const shortPeriodHits = topHeadings.filter((h) => /\.$/.test(h.txt) && h.txt.split(/\s+/).filter(Boolean).length <= 6);
+      if (staccatoHits.length >= 2 || shortPeriodHits.length >= 4 || (staccatoHits.length >= 1 && shortPeriodHits.length >= 3)) {
+        const firstHit = staccatoHits[0] || shortPeriodHits[0];
+        add(
+          'staccato-slogan-spam',
+          'warning',
+          file,
+          lineNumberAt(raw, firstHit.index),
+          `Repetitive staccato AI headline cadence detected (${staccatoHits.length} "X. Zero/No Y." pattern(s), ${shortPeriodHits.length} short period-ended h1/h2 headings). Write natural, concrete headlines.`,
+          firstHit.txt.slice(0, 80),
+        );
+      }
+
+      // 26. v7.0 collect widget-card candidates & dock navs for cross-file checks
+      const widgetRe = /<(figure|div|pre|aside)\b([^>]*\b(?:class|id)\s*=\s*["'][^"']*["'][^>]*)>/gi;
+      let wm;
+      while ((wm = widgetRe.exec(noComments)) !== null) {
+        const attrs = wm[2] || '';
+        const clsMatch = /\bclass\s*=\s*["']([^"']*)["']/i.exec(attrs);
+        const idMatch = /\bid\s*=\s*["']([^"']*)["']/i.exec(attrs);
+        const tokens = `${clsMatch ? clsMatch[1] : ''} ${idMatch ? idMatch[1] : ''}`.toLowerCase().split(/\s+/).filter(Boolean);
+        const matchesWidgetName = tokens.some((t) => /\b(?:syscall-bus|trace-instrument|terminal|console|transcript|install-card|install-panel|code-card|code-panel|cli-box|cli-card|dag-card|command-card)\b/i.test(t));
+        if (matchesWidgetName || tokens.length > 0) {
+          htmlWidgetCandidates.push({ tokens, matchesWidgetName, file, line: lineNumberAt(raw, wm.index), snippet: snippetAt(raw, wm.index) });
+        }
+      }
+
+      for (const nb of navBlocks) {
+        const openTag = nb.match[0] || '';
+        if (/\b(?:dock|bottom-nav|floating-nav|cmd-dock)\b/i.test(openTag)) {
+          const linkCount = (nb.inner.match(/<(?:a|button)\b/gi) || []).length;
+          const svgCount = (nb.inner.match(/<svg\b/gi) || []).length;
+          htmlDockNavs.push({ file, line: lineNumberAt(raw, nb.index), linkCount, svgCount, snippet: snippetAt(raw, nb.index) });
+        }
+      }
     }
 
     if (ext === '.js' || ext === '.mjs') {
@@ -1143,6 +1343,82 @@ export function lintBuildDir(dirPath) {
       'Multi-section page has 0 CSS @keyframes, 0 animation-timeline rules, and 0 JS animation hooks; add at least 2 lightweight living motion layers (ambient centerpiece + scroll/tactile response).',
       'Add @keyframes / animation-timeline / requestAnimationFrame',
     );
+  }
+
+  // v7.0 bolted-hardware-metaphor
+  if (hardwareMetaphorHits.length > 0 && devSoftwareHits.length > 0 && hardwareProductHits.length === 0) {
+    const first = hardwareMetaphorHits[0];
+    add(
+      'bolted-hardware-metaphor',
+      'warning',
+      first.file,
+      first.line,
+      `Hardware dial/audio gimmick ("${first.match}") bolted onto a software/CLI/dev-tool page. Reserve rotary controls and click audio for actual hardware/audio products.`,
+      first.snippet,
+    );
+  }
+
+  // v7.0 cyan-obsidian-dev-cliche
+  if ((hasLightGroundSignal || paleGroundHits > 0) && obsidianSlateHits > 0 && neonCyanHits >= 3) {
+    add(
+      'cyan-obsidian-dev-cliche',
+      'warning',
+      files[0] || absDir,
+      1,
+      `Pale ground + dark obsidian/slate + neon cyan accent cliché detected (${neonCyanHits} cyan hits). Pick a fresh brief-calibrated hue via kb_forge("palette", { hue }).`,
+      'Avoid pale-mint + obsidian + neon-cyan dev-tool uniform.',
+    );
+  }
+
+  // v7.0 dark-widget-card-stack (>=3 dark rounded widget cards on a light ground)
+  if (hasLightGroundSignal && !hasDarkBodyGround) {
+    const matchedWidgets = new Set();
+    let firstWidget = null;
+    for (const cand of htmlWidgetCandidates) {
+      const matchedDarkCls = cand.tokens.find((t) => darkWidgetCardClasses.has(t));
+      if (matchedDarkCls && (cand.matchesWidgetName || /\b(?:bus|trace|dag|terminal|console|transcript|install|code|cli|instrument|card|panel|box|shell|demo)\b/i.test(matchedDarkCls))) {
+        const key = `${cand.file}:${matchedDarkCls}`;
+        if (!matchedWidgets.has(key)) {
+          matchedWidgets.add(key);
+          if (!firstWidget) firstWidget = cand;
+        }
+      }
+    }
+    if (matchedWidgets.size >= 3 && firstWidget) {
+      add(
+        'dark-widget-card-stack',
+        'warning',
+        firstWidget.file,
+        firstWidget.line,
+        `${matchedWidgets.size} distinct dark rounded widget/terminal cards stacked on a light ground; commit to surface polarity via hairline paper tables or one full-bleed dark chapter.`,
+        firstWidget.snippet,
+      );
+    }
+  }
+
+  // v7.0 floating-dock-collision (fixed bottom dock missing hero clearance or icons)
+  if (hasFixedBottomDock) {
+    if (!hasDockClearance) {
+      add(
+        'floating-dock-collision',
+        'warning',
+        hasFixedBottomDock.file,
+        hasFixedBottomDock.line,
+        `Fixed bottom dock ("${hasFixedBottomDock.selector}") has no bottom hero/body clearance (add --dock-clearance / padding-bottom >= 4rem so it never overlaps hero content).`,
+        hasFixedBottomDock.snippet,
+      );
+    }
+    const iconlessDock = htmlDockNavs.find((d) => d.linkCount >= 2 && d.svgCount === 0);
+    if (iconlessDock) {
+      add(
+        'floating-dock-collision',
+        'warning',
+        iconlessDock.file,
+        iconlessDock.line,
+        `Floating bottom dock nav has ${iconlessDock.linkCount} controls with 0 inline SVG icons; add crisp 16-18px icons inside each dock item.`,
+        iconlessDock.snippet,
+      );
+    }
   }
 
   const errorCount = issues.filter((i) => i.severity === 'error').length;

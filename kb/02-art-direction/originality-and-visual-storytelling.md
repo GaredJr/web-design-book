@@ -6,7 +6,7 @@ layer: art-direction
 applies_to: [marketing, portfolio, ecommerce, experimental, webgl]
 stack: []
 budget_tier: standard
-tokens_est: 1158
+tokens_est: 1008
 requires: [art-direction-axes-brief]
 related: [foundation-hierarchy-composition, anti-pattern-copy-clutter, anti-pattern-clean-ai, ref-frame-breaking-editorial, ref-caveman-world-building]
 status: validated
@@ -24,11 +24,10 @@ last_verified: 2026-12-24
 
 ## Core Principles
 
-### Show Visually Before Explaining With Text
-- **UI as Proof, Not Decoration:** Stage live previews where hovering, scrubbing, or toggling demonstrates mechanics directly instead of writing explanatory paragraphs.
-- **Visual Centerpiece Medium Gate:** Commit upfront to bespoke studio photography/imagery, lit WebGL/Canvas dynamics, or monumental Swiss typography—never fake hardware with `<rect>`/`<circle>` wireframe SVGs or empty gray boxes.
-- **Real Morphing UI Over Dummy Rectangles:** Live calibrators and previews must morph actual legible UI (real typography scale, contrast, spacing, and live controls)—never abstract gray/colored placeholder rectangles.
-- **Single-Mention Rule (Facts & Visuals):** State each numeric spec **once** and never repeat the same chart or dataset across consecutive bands.
+### Visual Centerpiece & Real-Medium Proof
+- **UI as Proof, Not Decoration:** Stage live previews where hovering, scrubbing, or filtering demonstrates mechanics directly.
+- **Real-Medium Gate:** Software/CLI/SaaS demos use real DOM workbenches (`live-dom-workbench`) or HiDPI `<canvas>` (`canvas-viz-stage`). Never fake demos with toy `<svg><rect>` flowcharts, flat cyan lane bars, or bolted-on rotary synth knobs (`tactile-spring-controls` is hardware/audio only).
+- **Single-Mention Rule:** State each numeric spec **once**; never duplicate charts across consecutive bands.
 
 ### Physical & Conceptual Metaphors Over Generic Styling
 Ground the site in a domain-authentic physical frame instead of default card styling: architectural hairlines & callouts, directional light washes with fine film grain, diegetic viewports, or sculptural fluid surfaces.
@@ -37,9 +36,7 @@ Ground the site in a domain-authentic physical frame instead of default card sty
 Never assemble unrelated projects from the same template. Pick ONE visual territory—**Swiss Poster**, **Darkroom / WebGL**, **Tactile Hardware**, **Editorial Monograph**, **Color-Block**, or **Isometric/Pixel Workshop**—invent a **unique bespoke brand mark**, rotate font pairings, and pick a territory-matched nav (Split Masthead, Corner-Pinned Chrome, Vertical Index Rail, Bottom Dock, or Icon Toolbar — never stock `[logo | 3 links | dark CTA]`). Never repeat `left-heading + right-block` across chapters.
 
 ### Escaping Sameness & Generic AI-Demo Skeletons
-- **Ban Boring Slider Demos:** Never build `<input type="range">` + 3-tab simulator boxes. Use direct canvas manipulation, live animated playback, scroll-scrubbing, or hover lens/X-ray inspection.
-- **Whole-Canvas Playability & Chromatic Commitment:** Refuse warm-beige/terracotta editorial defaults and miniature card-widget demos; let a single bold control transform the **entire live page's lighting, type, or Z-depth** and break edge-to-edge on at least two chapters.
-- **Product-Native Direct Manipulation:** Derive controls directly from the physical object (e.g., turning a stepped aluminum dial or visualizing live acoustics across the product's perforated speaker grille).
+- **Ban Boring Sliders & Dark-Widget Stacking:** Refuse `<input type="range">` + 3-tab sliders, stacked dark rounded cards on pale grounds, cyan-on-obsidian dev defaults, and `"X. Zero Y."` staccato slogans. Transform the whole viewport/stage via hairline tables, full-bleed polarity chapters, or direct manipulation.
 - Vary silhouette, surface temperature, and typographic voice on every brief; treat centered glow blobs, pulsing dots, and gradient bento cards as exhausted.
 
 ## Implementation Patterns

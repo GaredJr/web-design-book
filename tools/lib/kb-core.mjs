@@ -853,13 +853,18 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
   const effectiveArchetype = inferArchetype(task, archetype);
   const allById = new Map(catalog.docs.map((d) => [d.id, d]));
 
-  const recommendedEnginesFor = (arch) => {
-    if (arch === 'ecommerce') return ['tactile-spring-controls', 'kinetic-scroll-stage'];
-    if (arch === 'dashboard' || arch === 'saas') return ['tactile-spring-controls'];
+  const recommendedEnginesFor = (arch, taskText = '') => {
+    const t = String(taskText || '').toLowerCase();
+    const isHardware = /\b(hardware|audio|synth|synthesizer|preamp|speaker|camera|lens|watch|tactile|physical|turntable|dac)\b/i.test(t);
+    const isDevSoftware = /\b(cli|devtool|developer|sdk|api|compiler|database|build|infra|cloud|terminal|syscall|ebpf|saas|dashboard|console|observability|ci)\b/i.test(t);
+    if (isHardware || arch === 'ecommerce') return ['tactile-spring-controls', 'webgl-light-field'];
+    if (isDevSoftware || arch === 'dashboard' || arch === 'saas') return ['live-dom-workbench', 'canvas-viz-stage'];
     if (arch === 'marketing' || arch === 'portfolio' || arch === 'webgl' || arch === 'experimental') {
-      return ['webgl-light-field', 'kinetic-scroll-stage'];
+      return /\b(data|trace|chart|graph|viz|timeline|metrics|benchmark)\b/i.test(t)
+        ? ['canvas-viz-stage', 'kinetic-scroll-stage']
+        : ['webgl-light-field', 'kinetic-scroll-stage'];
     }
-    return ['kinetic-scroll-stage', 'tactile-spring-controls'];
+    return ['kinetic-scroll-stage', 'canvas-viz-stage'];
   };
 
   if (normalizedStage === 'brief' || normalizedStage === 'review') {
@@ -1023,6 +1028,10 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
     }
 
     if (normalizedStage === 'build') {
+      if (doc.id === 'motion-real-demos') {
+        score += 32;
+        reasons.push('real-medium interactive proof');
+      }
       if (doc.id === 'foundation-typography') {
         score += 28;
         reasons.push('readable fluid type scale');
@@ -1050,6 +1059,10 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
         reasons.push('visual QA protocol');
       }
     } else if (normalizedBudget === 'deep') {
+      if (doc.id === 'motion-real-demos' && !wantsContributing && !wantsRefWorkflow) {
+        score += 36;
+        reasons.push('real-medium demo architecture');
+      }
       if (doc.id === 'foundation-typography' && !wantsContributing && !wantsRefWorkflow) {
         score += 34;
         reasons.push('readable fluid type scale');
@@ -1185,8 +1198,8 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
   if (isCompact) response.compact = true;
   if (normalizedStage === 'build') {
     response.stage = 'build';
-    response.recommended_engines = recommendedEnginesFor(effectiveArchetype);
-    response.next_step = 'Call kb_engine for the recommended generative craft engine(s) before implementing layout or motion.';
+    response.recommended_engines = recommendedEnginesFor(effectiveArchetype, task);
+    response.next_step = 'Call kb_engine for the domain-matched craft engine(s) before implementing layout or demos.';
   }
   return response;
 }
@@ -1249,21 +1262,21 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
   const normalized = (phase || 'review').toLowerCase();
   const checklists = {
     brief: [
-      'Call kb_visual_refs to inspect 2–3 moodboard images, sketch 3 divergent spatial concepts, and KILL Concept #1 (the safe stacked-2-column widget page).',
-      'Pick ONE fresh Aesthetic Territory (Swiss Poster, Darkroom/WebGL, Tactile Hardware, Editorial Monograph, Color-Block, or Isometric/Pixel Workshop only when playful craft fits). Refuse the KB house formula, invent a unique bespoke brand mark (never reuse brand-matrix), and rotate fonts (avoid defaulting to Sora + Plus Jakarta Sans).',
-      'Pick 1 of 5 nav architectures (Split Masthead, Corner-Pinned Chrome, Vertical Index Rail, Bottom Command Dock, Icon Toolbar — never stock [logo | 3 links | dark CTA]). Rotate section silhouettes (max 1 left-heading + right-block band), define Hero→Ch2 handoff, and anchor 1 focal marker on maps/diagrams.',
-      'Refuse warm-beige/terracotta Gen-4 slop; lock 1–10 scores on all 6 Axes, enforce Hero Density Cap (<=6 words, zero status-dot eyebrows, zero bare 01/02 numerals), and cut 50% of prose before coding.',
+      'Call kb_forge({ generator: "blueprint", archetype, domain }) for 0-token divergence, call kb_visual_refs for 2–3 moodboard images, sketch 3 spatial concepts, and KILL Concept #1.',
+      'Pick a real-medium interactive proof matched to domain: live-dom-workbench or canvas-viz-stage for software/CLI/SaaS (NEVER toy <svg><rect> flowcharts or bolted rotary knobs); tactile-spring-controls ONLY for hardware/audio/physical products.',
+      'Commit to surface polarity (no 3+ dark rounded widget cards on pale ground, no pale-mint + obsidian + neon-cyan dev cliché, no warm-beige/terracotta uniform). Pick 1 of 5 non-cloned navs and rotate chapter silhouettes (max 1 left-heading+right-block).',
+      'Lock 1–10 scores on all 6 Axes, rotate fonts (unique bespoke brand mark), ban "X. Zero Y." staccato slogan spam, status-dot eyebrows, LED dots, and bare 01/02 numerals.',
     ],
     build: [
-      'Mandatory Living Motion Budget (>=2 pure-CSS/WAAPI/lightweight-JS layers): continuous subtle ambient centerpiece life (never a frozen hero SVG) + scroll-linked choreography or tactile pointer/spring feedback. Lean JS (<=30 KB gzipped without WebGL/R3F) never means zero motion.',
-      'Use neutral utility forges (palette --hue, type-scale, layout, icons) or bundled Lucide (>=3 inline UI icons across nav/CTAs/tabs). Treat iso-stage/conveyor-stage/sprite/monument/mosaic as strictly opt-in (max 1 only when brief fits). Ban <input type="range"> + 3-tab slider demos — use direct manipulation or live playback.',
-      'Render static SVGs inline (apply content-visibility: auto only to heavy offscreen SVG/canvas illustrations, never primary copy rows); lazy-mount WebGL/canvas/video only. Enforce mobile min-width: 0; max-width: 100%; overflow-x: auto; on CLI/code/diagrams below 640px, white-space: nowrap on short tab IDs, and min-height: 44px on nav links/tabs.',
-      'ARIA & font hygiene: never put aria-label on generic <div>/<span> without a role; use <div role="tabpanel"> (never <article>); omit mismatched aria-label on labeled buttons (label-content-name-mismatch); verify all declared fonts load, 0px gutter drift, and prefers-reduced-motion.',
+      'Use palette --hue --scheme (with WCAG >=4.5:1 --ink-dim / --ink-dim-inv for inactive scroll beats — never low opacity) and layout (--dock-clearance: 5.5rem for fixed bottom docks; put inline icons inside every dock control).',
+      'Mandatory Living Motion Budget (>=2 lightweight layers): continuous subtle ambient centerpiece life + scroll choreography or tactile response. Build software demos with live-dom-workbench / canvas-viz-stage, never toy SVG flowcharts. Keep data bars >=3:1 fill-to-track contrast.',
+      'Use utility forges (blueprint, palette, type-scale, layout, icons / bundled Lucide, >=3 UI icons); opt-in workshop forges max 1. Render static SVGs inline; enforce mobile overflow-x + 44px touch targets.',
+      'HTML/ARIA hygiene: sequential headings (h1 -> h2 -> h3, zero heading-order-skip), never put aria-label on generic <div>/<span> without a role, use <div role="tabpanel">, match button aria-labels verbatim, verify fonts load & prefers-reduced-motion.',
     ],
     review: [
-      'Run kb_lint (30 static rules, <50ms, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow, 0 axe-core violations, missingDeclaredFonts: [], and all v6QualityGates true.',
-      'Answer 6 separate visual review questions from rendered desktop/tablet/mobile pixels: (1) Composition (nav diversity, max 1 left-heading+right-block, no boring slider demos), (2) Hierarchy (1 focal anchor/viewport), (3) Alignment (zero clipping/overlap/blank boxes), (4) Section Connection, (5) Living Motion (ambient + scroll/tactile life), (6) Anti-Clone Check (does NOT clone KB showcase formula).',
-      'Performance & AI-Slop Audit: check Lighthouse mobile (target >=90) after refactors, and scan for sub-13px text, missing 400 weight, bare 01/02 numerals, repeated section labels, uniform cadences, stacked workshop forges, monogram/burger slop, icon-starved controls, control overload, and copy spam.',
+      'Run kb_lint (38 static rules, <60ms, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow, 0 axe-core violations, missingDeclaredFonts: [], and all 15 v7QualityGates true (incl. cleanLaptopFold, noFixedChromeOverlap, noInvisibleVisuals, zeroSmallTouchTargets).',
+      'Answer 7 separate visual review questions from rendered desktop/tablet/mobile pixels: (1) Composition, (2) Hierarchy (1 focal anchor/viewport), (3) Alignment (zero clipping/overlap), (4) Section Connection, (5) Living Motion, (6) Anti-Clone Check, (7) Real-Medium Proof Check (no toy SVG flowcharts, no bolted hardware knobs, no stacked dark widget boxes, visible data bars).',
+      'Performance & AI-Slop Audit: check Lighthouse mobile (target >=90) after refactors, and scan for dimmed-opacity contrast traps, staccato slogan spam, LED dots, bare 01/02 numerals, sub-13px text, repeated labels, and copy spam.',
       'Honest Verification Ledger: separate Verified (tool, viewports, scores) from Unverified. If browser inspection, scroll transitions, rendered label bounds, or a post-refactor Lighthouse rerun was skipped/delegated, list every unverified claim explicitly.',
     ],
   };
@@ -1340,9 +1353,11 @@ export const ENGINES_DIR = path.join(REPO_ROOT, 'engines');
 export const REFS_DIR = path.join(REPO_ROOT, '.local', 'references');
 
 const ENGINE_PURPOSES = {
+  'canvas-viz-stage': 'HiDPI 2D <canvas> interactive stage (dpr<=2, offscreen sleep, spring-damped pointer scrub, reduced-motion static frame) for software/CLI/data proofs.',
+  'live-dom-workbench': 'Real clickable/filterable DOM product-proof controller (keyboard nav, ARIA states, sliding translate3d indicator) replacing toy SVG flowcharts.',
   'webgl-light-field': 'Parameterized GLSL fBM optical caustics, specular pointer light drift, scroll uniform & film-grain dither.',
   'kinetic-scroll-stage': 'Native-scroll --stage-progress, bounded <=12% parallax, clip-path reveals & sticky chapter switching.',
-  'tactile-spring-controls': 'Damped spring physics, accessible role="slider" rotary dial with relay clicks, and bounded magnetic pull.',
+  'tactile-spring-controls': 'Hardware/audio/physical products ONLY: damped spring physics, accessible role="slider" rotary dial with relay clicks, and bounded magnetic pull.',
 };
 
 export function getCraftEngine(name = '') {

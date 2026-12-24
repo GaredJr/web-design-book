@@ -6,7 +6,7 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1462
+tokens_est: 1552
 requires: [workflow-design-process]
 related: []
 status: validated
@@ -28,14 +28,15 @@ last_verified: 2026-12-24
 
 Never judge visual quality from source code alone. Render the running site in a real browser at desktop (`1440×900` / `1280×800`), tablet, and mobile (`390×844`) viewports, and actively test scroll, hover, focus, and state transitions.
 
-### The 4 Separate Visual Review Questions
+### The 7 Separate Visual Review Questions
 Answer each individually from rendered pixels (never lump into "looks clean"):
 1. **Composition:** Does each chapter earn its own spatial silhouette (no consecutive `left-heading + right-block` sections), non-cloned navbar architecture, crisp icons across controls, and zero boring `<input type="range">` + preset-tab slider widgets?
 2. **Hierarchy:** Does each viewport (including maps, diagrams, and heroes) have ONE unmistakable primary focal anchor rather than equal-weight pins, badges, or competing cards?
-3. **Alignment:** Are headings, controls, gutters, and floating/rotated labels optically aligned across desktop, tablet, and mobile with zero clipping or overlap?
+3. **Alignment:** Are headings, controls, gutters, and floating/rotated labels optically aligned across desktop, tablet, and mobile with zero clipping or fixed-dock overlap?
 4. **Section Connection:** Does the hero hand off naturally into the next chapter, and do interactive modules belong to one unified visual world rather than feeling like bolted-on widgets?
 5. **Living Motion Check:** Does the centerpiece actually feel alive (ambient motion + scroll/tactile response) rather than a dead static mockup?
-6. **Originality / Anti-Clone Check:** Put this side-by-side with the KB's own showcase — would someone assume both used the same house template (`brand-matrix` + conveyor + `0 4px 0` paper card + mosaic + pixel monument)? Confirm static SVGs visibly render (no blank `IntersectionObserver` holes on full-page views). If cloned, strip the borrowed kit and rebuild around the subject's own visual world.
+6. **Originality / Anti-Clone Check:** Put this side-by-side with the KB's own showcase — would someone assume both used the same house template (`brand-matrix` + conveyor + `0 4px 0` paper card + mosaic + pixel monument)? Confirm static SVGs visibly render (no blank `IntersectionObserver` holes on full-page views).
+7. **Real-Medium Proof Check:** Are product demos built with real interactive media (`live-dom-workbench`, HiDPI `<canvas>`, or WebGL) instead of toy `<svg><rect>` flowcharts, flat cyan lane bars, or bolted-on rotary synth knobs on software tools? Are data/benchmark bars clearly visible (`>= 3:1` fill-to-track contrast) and dark widget cards NOT stacked 3+ deep on pale ground?
 
 ### The 5-Axis Critique Audit
 1. **Art-Direction Alignment:** Does the rendered result genuinely match the 6-axis brief locked in [design-process.md](./design-process.md), or did it drift back toward a generic SaaS template?
@@ -51,7 +52,7 @@ Answer each individually from rendered pixels (never lump into "looks clean"):
 ### Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)
 - [ ] **Art-Director Awe Gate (Above-the-Fold & Full-Page):** Hide the text mentally on `desktop-1440-fold`—does the centerpiece command silhouette, lighting, and focal magnetism? Zoom out on `desktop-1440-full`—is there clear musical pacing (silent rest vs. monumental peaks) rather than stacked widget boxes or warm-beige/terracotta Gen-4 editorial uniform?
 - [ ] **Radical Revision Mandate:** If the result reads like a polite docs datasheet or stacked HTML cards, redesign its spatial metaphor or switch to whole-canvas transformation before delivery.
-- [ ] **Automated Browser, Font & v6.4 Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, `missingDeclaredFonts: []`, and all `v6QualityGates` green (`zeroSub13pxText`, `readableBodySize`, `cleanDesktopFold`, `consistentSectionAlignment`, `noEmptyHalfRow`, `noControlOverload`, `noCopySpam`).
+- [ ] **Automated Browser, Font & v7.0 Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, `missingDeclaredFonts: []`, and all **15 `v7QualityGates`** green (all 11 `v6QualityGates` + `cleanLaptopFold`, `noFixedChromeOverlap`, `noInvisibleVisuals`, `zeroSmallTouchTargets`). Run `kb_lint` (38 rules, hygiene-only) as the floor before browser QA.
 - [ ] **Performance & Accessibility:** Smooth ~60fps pacing, Lighthouse mobile target `>= 90` (rerun after layout or bundle refactors), visible focus rings, `inert`/`hidden` on closed drawers, accessible ARIA labels, and `>= 4.5:1` contrast even on muted copy.
 - [ ] **Honest Verification Ledger (Mandatory Handoff):** Separate **Verified** claims (exact tool, viewports, measure/Lighthouse scores) from **Unverified** claims. If browser testing, scroll transitions, rendered label placement, or a post-refactor Lighthouse mobile rerun was skipped or delegated to the user, explicitly list every unverified visual, interaction, and performance item; never imply visual or performance sign-off from build + lint alone.
 

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import {
   auditCorpus,
   buildIndexes,
+  getChecklist,
   getCraftEngine,
   getDocById,
   getVisualRefs,
@@ -13,6 +14,7 @@ import {
   validateCorpus,
 } from './lib/kb-core.mjs';
 import {
+  forgeBriefBlueprint,
   forgeConveyorStage,
   forgeFoundationBundle,
   forgeIconKit,
@@ -58,9 +60,10 @@ Commands:
   read <id...> [--mode compact|summary|principles|full]
   search <query> [--domain <d>] [--layer <l>] [--json]
   engine [name] [--json]                    List or output a generative craft engine from engines/
+  checklist [--phase brief|build|review] [--archetype <a>] [--json]   Return milestone checklist
   refs [--mood <m>] [--archetype <a>] [--limit <n>] [--json]   List visual moodboard refs in .local/references/
-  forge <palette|type-scale|layout|foundation|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
-  lint --dir <path> [--json]                Run zero-token static anti-slop linter (30 rules, <50ms)
+  forge <blueprint|palette|type-scale|layout|foundation|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
+  lint --dir <path> [--json]                Run zero-token static anti-slop linter (38 rules, <60ms)
   audit [--stale-days <n>] [--json]        Audit corpus health, staleness, and reference promotions`);
 }
 
@@ -180,6 +183,19 @@ function main() {
     process.exit(0);
   }
 
+  if (command === 'checklist') {
+    const phase = typeof flags.phase === 'string' ? flags.phase : (positional[0] || 'review');
+    const archetype = typeof flags.archetype === 'string' ? flags.archetype : '';
+    const res = getChecklist({ phase, archetype });
+    if (flags.json) {
+      console.log(JSON.stringify(res, null, 2));
+    } else {
+      console.log(`Checklist (${res.phase}, ${res.archetype}):`);
+      for (const item of res.items) console.log(`  - ${item}`);
+    }
+    process.exit(0);
+  }
+
   if (command === 'refs') {
     const res = getVisualRefs({
       mood: typeof flags.mood === 'string' ? flags.mood : '',
@@ -207,6 +223,14 @@ function main() {
     if (gen === 'list') {
       result = { forges: listForges() };
       fileText = result.forges.map((f) => `  - ${f.name}: ${f.description} (${f.flags.join(' ')})`).join('\n');
+    } else if (gen === 'blueprint') {
+      const seed = typeof flags.seed === 'string' ? Number.parseInt(flags.seed, 10) : 1;
+      result = forgeBriefBlueprint({
+        archetype: typeof flags.archetype === 'string' ? flags.archetype : 'marketing',
+        domain: typeof flags.domain === 'string' ? flags.domain : '',
+        seed: Number.isFinite(seed) ? seed : 1,
+      });
+      fileText = JSON.stringify(result, null, 2);
     } else if (gen === 'palette') {
       const hue = typeof flags.hue === 'string' ? Number.parseFloat(flags.hue) : undefined;
       const dark = flags.light ? false : flags.dark ? true : undefined;
@@ -214,6 +238,7 @@ function main() {
         preset: typeof flags.preset === 'string' ? flags.preset : 'obsidian-lime',
         hue: Number.isFinite(hue) ? hue : undefined,
         dark,
+        scheme: typeof flags.scheme === 'string' ? flags.scheme : 'minimal',
       });
       fileText = result.css;
     } else if (gen === 'type-scale') {
@@ -240,6 +265,7 @@ function main() {
         preset: typeof flags.preset === 'string' ? flags.preset : 'obsidian-lime',
         hue: Number.isFinite(hue) ? hue : undefined,
         dark,
+        scheme: typeof flags.scheme === 'string' ? flags.scheme : 'minimal',
         pairing: typeof flags.pairing === 'string' ? flags.pairing : 'neo-grotesque',
         density: typeof flags.density === 'string' ? flags.density : 'balanced',
         maxWidth: Number.isFinite(maxWidth) ? maxWidth : undefined,

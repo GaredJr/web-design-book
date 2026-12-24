@@ -6,7 +6,7 @@ layer: anti-pattern
 applies_to: [all]
 stack: []
 budget_tier: micro
-tokens_est: 1257
+tokens_est: 1413
 requires: []
 related: [anti-pattern-ai-slop, anti-pattern-copy-clutter, art-direction-originality, foundation-hierarchy-composition]
 status: validated
@@ -33,6 +33,7 @@ Eliminating neon glow blobs and card-soup is no longer enough. Modern AI sites s
 5. **Wireframe SVGs, Header Monograms & Boxed Stacks:** Ban flat `<rect>`/`<circle>` hardware wireframes, static stacked-slab "burger" cubes, fake offset plinths, 2-letter rounded-square header badges (`[wb]`), unmotivated header burger icons, `999px` brand pill docks, and alternating centered-box layouts. Use bespoke SVG marks, photography, living stages, or Swiss type.
 6. **Gen-5 "KB Forge-Uniform" Cloning:** Reusing the KB's own showcase formula (`brand-matrix` 3×3 logo + CLI copy bar + `conveyor-stage` + `0 4px 0` paper card + `mosaic` band + pixel `monument` footer) across unrelated projects turns the KB itself into a recognizable template. Treat optional stylistic forges as rare ingredients (max 1, only when the brief fits), never a default starter kit.
 7. **Static Dead Pages, Cloned Navbars & Boring Slider Demos:** Zero ambient/scroll motion, stock `[logo | 3 links | dark CTA]` topbars, repeated `left-heading + right-block` chapters, bare `01`/`02`/`03` numerals, icon-starved controls, and `<input type="range">` + 3-tab simulator widgets read instantly as generated templates.
+8. **Gen-6 Toy-SVG Demos, Dark-Card Stacking, Cyan-Obsidian Cliché & Bolted Knobs:** Hand-coded 3–6 box `<svg><rect>` + `<marker>` flowcharts, flat cyan swimlane hero bars, pulsing LED dots inside widget headers, bolted-on rotary synth knobs or `"Click audio: off"` on software CLIs, 3+ dark rounded terminal/widget cards stacked down a pale-mint ground, repetitive `"X. Zero Y."` staccato headings, low-opacity dimmed scroll beats (`< 4.5:1`), skipped heading levels (`h1→h3`), and un-cleared fixed bottom docks scream AI generation. Use real DOM workbenches (`live-dom-workbench`) or HiDPI `<canvas>` (`canvas-viz-stage`).
 
 ## Implementation Patterns
 

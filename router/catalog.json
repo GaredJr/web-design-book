@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "doc_count": 45,
+  "doc_count": 46,
   "docs": [
     {
       "id": "foundation-color-materiality",
@@ -13,8 +13,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1233,
-      "principles_tokens_est": 854,
+      "tokens_est": 1401,
+      "principles_tokens_est": 1022,
       "compact_tokens_est": 210,
       "requires": [],
       "related": [
@@ -38,6 +38,7 @@
         "Perceptual Restraint (60-30-10 & OKLCH Over Arbitrary Hex)",
         "Atmospheric Gradients & Grain Over Flat Digital Glows",
         "Tactile Glass & Matte Hardware Materiality",
+        "Surface Polarity Commitment & Safe Dimmed Ink",
         "6-Stop Thematic Chapter Ramps & Physical Ledge Elevation",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",
@@ -260,9 +261,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1158,
-      "principles_tokens_est": 867,
-      "compact_tokens_est": 227,
+      "tokens_est": 1008,
+      "principles_tokens_est": 717,
+      "compact_tokens_est": 231,
       "requires": [
         "art-direction-axes-brief"
       ],
@@ -285,7 +286,7 @@
       "headings": [
         "Originality & Visual-First Storytelling",
         "Core Principles",
-        "Show Visually Before Explaining With Text",
+        "Visual Centerpiece & Real-Medium Proof",
         "Physical & Conceptual Metaphors Over Generic Styling",
         "Domain-Native Visual Territories, Navs & Unique Marks",
         "Escaping Sameness & Generic AI-Demo Skeletons",
@@ -509,6 +510,49 @@
       ]
     },
     {
+      "id": "motion-real-demos",
+      "title": "Real-Medium Interactive Proof & Anti-Toy-SVG Architecture",
+      "path": "kb/03-motion-interaction/real-medium-interactive-demos.md",
+      "domain": "motion-interaction",
+      "layer": "motion",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [],
+      "budget_tier": "standard",
+      "tokens_est": 1371,
+      "principles_tokens_est": 991,
+      "compact_tokens_est": 234,
+      "requires": [],
+      "related": [
+        "art-direction-originality",
+        "anti-pattern-clean-ai",
+        "motion-choreography",
+        "foundation-color-materiality"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-24",
+      "summary": {
+        "use_when": "Designing hero centerpieces, interactive product demos, architecture visuals, benchmarks, or developer-tool proofs.",
+        "skip_when": "Tuning isolated text spacing, typography weights, or static footer links with no interactive showcase.",
+        "core_thesis": "Visitors spot synthetic LLM sites instantly when demos are drawn as toy 5-box inline SVGs, cyan bar placeholders, or bolted-on gimmick knobs instead of real interactive product media.",
+        "key_tradeoffs": "Real DOM workbenches and HiDPI `<canvas>` simulations require real state wiring and data structures, but outperform crude diagrams by an order of magnitude in perceived craft and trust.",
+        "stop_reading_if": "You already committed to a domain-matched real medium and verified surface polarity, contrast, and dock clearance."
+      },
+      "headings": [
+        "Real-Medium Interactive Proof & Anti-Toy-SVG Architecture",
+        "Core Principles",
+        "1. Ban Toy Inline-SVG Diagrams & Flat-Bar Placeholders",
+        "2. Domain-to-Medium Proof Matrix",
+        "3. Surface Polarity Commitment (Kill Dark-Card Stacking)",
+        "4. Safe Contrast on Inactive Beats & Clear Fixed Chrome",
+        "5. Grounded Copy Voice Over Staccato Slogans",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
       "id": "motion-scroll-choreography",
       "title": "Scroll-Driven Choreography & Narrative Pacing",
       "path": "kb/03-motion-interaction/scroll-choreography.md",
@@ -611,8 +655,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 762,
-      "principles_tokens_est": 537,
+      "tokens_est": 840,
+      "principles_tokens_est": 615,
       "compact_tokens_est": 221,
       "requires": [
         "art-direction-axes-brief",
@@ -1144,8 +1188,8 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 1257,
-      "principles_tokens_est": 1012,
+      "tokens_est": 1413,
+      "principles_tokens_est": 1169,
       "compact_tokens_est": 204,
       "requires": [],
       "related": [
@@ -1753,9 +1797,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1051,
-      "principles_tokens_est": 821,
-      "compact_tokens_est": 213,
+      "tokens_est": 998,
+      "principles_tokens_est": 768,
+      "compact_tokens_est": 235,
       "requires": [],
       "related": [
         "workflow-design-review"
@@ -1773,7 +1817,7 @@
         "4-Step Design Judgment Loop & Art-Direction Axes",
         "Core Principles",
         "Phase A — Art-Direction Lock & Divergence (Before Coding)",
-        "Phase B — Living Motion, Icons & Budgets",
+        "Phase B — Real-Medium Proof, Living Motion & Budgets",
         "Implementation Patterns",
         "Phase C — Craft, Copy Discipline & Micro-Detail Execution",
         "Phase D — Adversarial Visual QA",
@@ -1791,9 +1835,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1462,
-      "principles_tokens_est": 1006,
-      "compact_tokens_est": 235,
+      "tokens_est": 1552,
+      "principles_tokens_est": 1082,
+      "compact_tokens_est": 238,
       "requires": [
         "workflow-design-process"
       ],
@@ -1810,7 +1854,7 @@
       "headings": [
         "Adversarial Visual QA & Critique Protocol",
         "Core Principles",
-        "The 4 Separate Visual Review Questions",
+        "The 7 Separate Visual Review Questions",
         "The 5-Axis Critique Audit",
         "Implementation Patterns",
         "Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)",

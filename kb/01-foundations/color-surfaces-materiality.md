@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1233
+tokens_est: 1401
 requires: []
 related: [eng-modern-css-materials, anti-pattern-ai-slop, ref-tactile-glass-hardware, ref-caveman-world-building]
 status: validated
@@ -38,6 +38,10 @@ last_verified: 2026-12-23
   2. Directional specular rim highlight (brighter top/left edge fading into soft shadow).
   3. Clean background separation so underlying light warms or shifts through the glass without hurting text legibility.
 - **Matte Industrial Surfaces:** Inspired by physical instruments (Teenage Engineering, anodized aluminum rails, soft-matte panels), use crisp `1px` tonal shifts (`oklch` lightness steps of `2–4%`) and hairline dividers instead of heavy drop shadows or stacked white cards on gray panels ("card-soup").
+
+### Surface Polarity Commitment & Safe Dimmed Ink
+- **Stop Dark-Card Stacking:** Never drop 3+ dark rounded terminal, diagram, or install boxes onto a pale light page, and avoid the pale-mint + obsidian + neon-cyan dev-tool cliché. Use cohesive hairline paper tables, at most one full-bleed dark structural chapter, or unified dark obsidian tonal layers matched via `palette --hue --scheme` (`minimal`, `editorial`, `darkroom`, `hardware`, `swiss`).
+- **WCAG-Safe Inactive Beats:** Never dim inactive scroll-stage text with `opacity: 0.25–0.45` (fails `4.5:1`). Use forged `--ink-dim` (`>= 4.5:1` on primary ground) and `--ink-dim-inv` (`>= 4.5:1` on inverted chapters).
 
 ### 6-Stop Thematic Chapter Ramps & Physical Ledge Elevation
 - **Chapter-Mapped Hue Ramps:** For multi-layer technical stories, pair a hue-tinted obsidian canvas and warm bone inks with a curated 6-stop thematic ramp so each stack layer or scroll chapter owns one unmistakable hue.

@@ -10,6 +10,7 @@ import {
   sliceDocument,
 } from './lib/kb-core.mjs';
 import {
+  forgeBriefBlueprint,
   forgeConveyorStage,
   forgeFoundationBundle,
   forgeIconKit,
@@ -26,7 +27,7 @@ import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '6.6.0',
+  version: '7.0.0',
 };
 
 const TOOLS = [
@@ -135,7 +136,7 @@ const TOOLS = [
   {
     name: 'kb_engine',
     description:
-      'List or retrieve parameterized zero-dependency craft engines (webgl-light-field, kinetic-scroll-stage, tactile-spring-controls) on demand.',
+      'List or retrieve parameterized zero-dependency craft engines (canvas-viz-stage, live-dom-workbench, webgl-light-field, kinetic-scroll-stage, tactile-spring-controls) on demand. Match engine to domain.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -171,14 +172,27 @@ const TOOLS = [
   {
     name: 'kb_forge',
     description:
-      'Generate zero-dependency design artifacts. Neutral utility forges: foundation, palette (prefer custom --hue), type-scale, layout, icons (author unique brand marks per project; brand-matrix is sample-only). Optional workshop-style generators (iso-stage, conveyor-stage, sprite, monument, mosaic): use at most 1 ONLY when a playful isometric/pixel aesthetic genuinely fits the brief — skip completely for editorial, cinema, hardware, luxury, architectural, or dashboard sites.',
+      'Generate zero-dependency design artifacts. Neutral utility forges: blueprint (0-token creative divergence plan), foundation, palette (prefer custom --hue + --scheme + safe --ink-dim), type-scale, layout (includes --dock-clearance), icons (author unique brand marks per project). Optional workshop-style generators (iso-stage, conveyor-stage, sprite, monument, mosaic): max 1 ONLY when a playful isometric/pixel aesthetic genuinely fits the brief.',
     inputSchema: {
       type: 'object',
       properties: {
         generator: {
           type: 'string',
-          enum: ['list', 'palette', 'type-scale', 'layout', 'foundation', 'iso-stage', 'conveyor-stage', 'icons', 'sprite', 'monument', 'mosaic'],
+          enum: ['list', 'blueprint', 'palette', 'type-scale', 'layout', 'foundation', 'iso-stage', 'conveyor-stage', 'icons', 'sprite', 'monument', 'mosaic'],
           description: 'Forge generator to invoke.',
+        },
+        archetype: {
+          type: 'string',
+          description: 'Site archetype (for generator="blueprint").',
+        },
+        domain: {
+          type: 'string',
+          description: 'Product domain keywords e.g. "cli build tool", "audio synth", "architecture studio" (for generator="blueprint").',
+        },
+        scheme: {
+          type: 'string',
+          enum: ['minimal', 'editorial', 'darkroom', 'hardware', 'swiss'],
+          description: 'Surface scheme tokens (for palette/foundation).',
         },
         preset: {
           type: 'string',
@@ -288,7 +302,7 @@ const TOOLS = [
   {
     name: 'kb_lint',
     description:
-      'Run the zero-token <50ms static anti-slop linter (30 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, hierarchy, transition, motion, or performance review). Includes static-dead-page, boring-slider-demo, label-content-name-mismatch, aria-label-on-generic, invalid-tabpanel-element, kb-house-uniform, bare 01/02 numerals, tightened missing-ui-icons, repeated eyebrows, and uniform section cadence.',
+      'Run the zero-token <60ms static anti-slop linter (38 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, demo authenticity, or performance review). Includes v7.0 rules (toy-svg-diagram, bolted-hardware-metaphor, dark-widget-card-stack, cyan-obsidian-dev-cliche, staccato-slogan-spam, heading-order-skip, dimmed-contrast-trap, floating-dock-collision) plus all v6.6 rules.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -407,11 +421,18 @@ function handleToolCall(params) {
       let output;
       if (gen === 'list') {
         output = { forges: listForges() };
+      } else if (gen === 'blueprint') {
+        output = forgeBriefBlueprint({
+          archetype: args.archetype || 'marketing',
+          domain: args.domain || '',
+          seed: typeof args.seed === 'number' ? args.seed : 1,
+        });
       } else if (gen === 'palette') {
         output = forgePalette({
           preset: args.preset || 'obsidian-lime',
           hue: typeof args.hue === 'number' ? args.hue : undefined,
           dark: typeof args.dark === 'boolean' ? args.dark : true,
+          scheme: args.scheme || 'minimal',
         });
       } else if (gen === 'type-scale') {
         output = forgeTypeScale({
@@ -429,6 +450,7 @@ function handleToolCall(params) {
           preset: args.preset || 'obsidian-lime',
           hue: typeof args.hue === 'number' ? args.hue : undefined,
           dark: typeof args.dark === 'boolean' ? args.dark : undefined,
+          scheme: args.scheme || 'minimal',
           pairing: args.pairing || 'neo-grotesque',
           density: args.density || 'balanced',
           maxWidth: typeof args.maxWidth === 'number' ? args.maxWidth : undefined,
@@ -474,7 +496,7 @@ function handleToolCall(params) {
       } else {
         return {
           isError: true,
-          content: [{ type: 'text', text: `Unknown generator "${gen}". Use list, palette, type-scale, layout, foundation, iso-stage, conveyor-stage, icons, sprite, monument, or mosaic.` }],
+          content: [{ type: 'text', text: `Unknown generator "${gen}". Use list, blueprint, palette, type-scale, layout, foundation, iso-stage, conveyor-stage, icons, sprite, monument, or mosaic.` }],
         };
       }
       return {

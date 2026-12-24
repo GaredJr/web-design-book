@@ -6,7 +6,7 @@ layer: archetype
 applies_to: [marketing]
 stack: []
 budget_tier: standard
-tokens_est: 762
+tokens_est: 840
 requires: [art-direction-axes-brief, foundation-hierarchy-composition]
 related: [motion-choreography, anti-pattern-ai-slop, eng-modern-css-materials]
 status: validated
@@ -37,7 +37,8 @@ last_verified: 2026-12-16
 ### Category Clichés to Refuse
 - **The Template Cadence:** Generic centered hero → 6-logo bar → 3-column icon card grid → alternating zigzag → 3-tier glowing pricing table.
 - **Redundant Eyebrows & Pulsing Dots:** Delete pill tags above headlines that repeat the headline, and cut pulsing green "live" indicators on static copy.
-- **Dead Mockups:** Replace flat static screenshots with live animated charts, interactive state toggles, or bounded cursor-responsive depth.
+- **Dead Mockups & Toy SVGs:** Never fake software demos with static screenshots, `<svg><rect>` flowcharts, flat cyan lane bars, or bolted-on rotary synth knobs. Use real interactive DOM workbenches (`live-dom-workbench`) or HiDPI `<canvas>` (`canvas-viz-stage`).
+- **Dark-Card Stacking:** Never paste 3+ dark rounded terminal/widget cards down a pale light page; commit to surface polarity via hairline paper tables or one full-bleed inverted chapter.
 
 ## Implementation Patterns
 

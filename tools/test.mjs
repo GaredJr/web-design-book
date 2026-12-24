@@ -67,7 +67,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '6.6.0');
+    assert.equal(init.result.serverInfo.version, '7.0.0');
 
     notify('notifications/initialized');
 
@@ -110,7 +110,7 @@ async function testMcpFromForeignDir() {
     });
     assert.ok(!engineListRes.result.isError);
     const engineList = JSON.parse(engineListRes.result.content[0].text);
-    assert.equal(engineList.engines.length, 3);
+    assert.equal(engineList.engines.length, 5);
 
     const engineCodeRes = await request(11, 'tools/call', {
       name: 'kb_engine',
@@ -282,6 +282,40 @@ async function testMcpFromForeignDir() {
     const forgeNeo = JSON.parse(forgeNeoRes.result.content[0].text);
     assert.ok(forgeNeo.googleFontsHref.includes('Inter'));
 
+    // v7.0 kb_forge blueprint + scheme/ink-dim + new engines via MCP
+    const bpRes = await request(24, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'blueprint', archetype: 'marketing', domain: 'rust cli build tool', seed: 3 },
+    });
+    assert.ok(!bpRes.result.isError);
+    const bp = JSON.parse(bpRes.result.content[0].text);
+    assert.ok(bp.demoMedium.engines.includes('live-dom-workbench'));
+    assert.ok(bp.chapters.length === 5);
+
+    const palSchRes = await request(25, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'palette', hue: 226, dark: false, scheme: 'editorial' },
+    });
+    assert.ok(!palSchRes.result.isError);
+    const palSch = JSON.parse(palSchRes.result.content[0].text);
+    assert.equal(palSch.allPass, true);
+    assert.equal(palSch.scheme, 'editorial');
+    assert.ok(palSch.css.includes('--ink-dim:') && palSch.css.includes('--ink-dim-inv:'));
+
+    const cvsEngRes = await request(26, 'tools/call', {
+      name: 'kb_engine',
+      arguments: { name: 'canvas-viz-stage' },
+    });
+    assert.ok(!cvsEngRes.result.isError);
+    assert.ok(JSON.parse(cvsEngRes.result.content[0].text).code.includes('mountCanvasStage'));
+
+    const wbEngRes = await request(27, 'tools/call', {
+      name: 'kb_engine',
+      arguments: { name: 'live-dom-workbench' },
+    });
+    assert.ok(!wbEngRes.result.isError);
+    assert.ok(JSON.parse(wbEngRes.result.content[0].text).code.includes('mountDomWorkbench'));
+
     assert.equal(stderr.trim(), '', `Expected empty MCP stderr, got: ${stderr}`);
   } finally {
     child.stdin.end();
@@ -290,10 +324,10 @@ async function testMcpFromForeignDir() {
 }
 
 async function runTests() {
-  console.log('1. Testing build-index and validate (45 documents + compact-cache.json)...');
+  console.log('1. Testing build-index and validate (46 documents + compact-cache.json)...');
   runCli(['build-index']);
   const valOut = runCli(['validate']);
-  assert.ok(valOut.includes('Validated 45 documents.'), `Unexpected validate output:\n${valOut}`);
+  assert.ok(valOut.includes('Validated 46 documents.'), `Unexpected validate output:\n${valOut}`);
   assert.ok(valOut.includes('0 errors, 0 broken links.'), `Unexpected validate output:\n${valOut}`);
   assert.ok(!valOut.includes('Warnings ('), `Unexpected warnings:\n${valOut}`);
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'catalog.json')));
@@ -301,10 +335,10 @@ async function runTests() {
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'compact-cache.json')));
 
   const catalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'catalog.json'), 'utf8'));
-  assert.equal(catalog.doc_count, 45);
+  assert.equal(catalog.doc_count, 46);
   const compactCache = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'compact-cache.json'), 'utf8'));
   assert.equal(compactCache.schema_version, 1);
-  assert.equal(Object.keys(compactCache.docs).length, 45);
+  assert.equal(Object.keys(compactCache.docs).length, 46);
   assert.ok(
     !catalog.docs.some((d) => /^(lab|eval|primitives|engines|router)\//.test(d.path)),
     'Quarantined directories and compact-cache.json must never appear in catalog.json'
@@ -478,7 +512,7 @@ async function runTests() {
 
   console.log('7. Testing corpus audit & headless primitives line cap...');
   const auditJson = JSON.parse(runCli(['audit', '--json']));
-  assert.equal(auditJson.doc_count, 45);
+  assert.equal(auditJson.doc_count, 46);
   assert.equal(auditJson.unpromoted_references.length, 0);
   assert.equal(auditJson.stale_docs.length, 0);
 
@@ -493,7 +527,7 @@ async function runTests() {
   console.log('8. Testing generative craft engines (<= 140 lines) and CLI refs/stage routes...');
   const enginesDir = path.join(REPO_ROOT, 'engines');
   const engineFiles = fs.readdirSync(enginesDir).filter((f) => f.endsWith('.mjs'));
-  assert.equal(engineFiles.length, 3);
+  assert.equal(engineFiles.length, 5);
   for (const ef of engineFiles) {
     const lineCount = fs.readFileSync(path.join(enginesDir, ef), 'utf8').trimEnd().split('\n').length;
     assert.ok(lineCount <= 140, `Engine ${ef} exceeded 140-line cap: ${lineCount}`);
@@ -532,7 +566,7 @@ async function runTests() {
   assert.ok(compactReadOut.includes('#f4f0e6'));
 
   const forgeList = JSON.parse(runCli(['forge', 'list', '--json']));
-  assert.ok(Array.isArray(forgeList.forges) && forgeList.forges.length === 10, `Expected 10 forge generators, got ${forgeList.forges?.length}`);
+  assert.ok(Array.isArray(forgeList.forges) && forgeList.forges.length === 11, `Expected 11 forge generators, got ${forgeList.forges?.length}`);
   const forgePalCli = JSON.parse(runCli(['forge', 'palette', '--preset', 'cobalt-print', '--json']));
   assert.equal(forgePalCli.allPass, true);
   const forgeBotanical = JSON.parse(runCli(['forge', 'palette', '--preset', 'botanical-indigo', '--json']));
@@ -747,7 +781,7 @@ async function runTests() {
   }
 
   const setupSrc = fs.readFileSync(path.join(REPO_ROOT, 'tools', 'setup.mjs'), 'utf8');
-  assert.ok(setupSrc.includes('v6.6 Ultra-Lean Workflow') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'));
+  assert.ok(setupSrc.includes('v7.0 Ultra-Lean Workflow') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'));
 
   console.log('All v6.4 checks passed.');
 
@@ -809,11 +843,11 @@ async function runTests() {
   }
 
   const briefBlob = getChecklist({ phase: 'brief' }).items.join(' ');
-  assert.ok(briefBlob.includes('Aesthetic Territory') && briefBlob.includes('brand-matrix'));
+  assert.ok(briefBlob.includes('blueprint') && briefBlob.includes('live-dom-workbench'));
   const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
-  assert.ok(buildBlob.includes('content-visibility: auto') && buildBlob.includes('44px'));
+  assert.ok(buildBlob.includes('--dock-clearance') && buildBlob.includes('heading-order-skip'));
   const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
-  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('30 static rules'));
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('38 static rules') && reviewV65Blob.includes('15 v7QualityGates'));
 
   console.log('All v6.5 checks passed.');
 
@@ -871,6 +905,128 @@ async function runTests() {
   }
 
   console.log('All v6.6 checks passed.');
+
+  console.log('15. Testing v7.0 blueprint, schemes, domain-matched engines, checklist CLI & 8 new lint rules...');
+  const cliBuildRoute = JSON.parse(runCli(['route', '--task', 'build rust cli syscall tracer', '--archetype', 'marketing', '--stage', 'build', '--json']));
+  assert.ok(cliBuildRoute.recommended_engines.includes('live-dom-workbench') && cliBuildRoute.recommended_engines.includes('canvas-viz-stage'));
+  assert.ok(!cliBuildRoute.recommended_engines.includes('tactile-spring-controls'));
+
+  const hwBuildRoute = JSON.parse(runCli(['route', '--task', 'build hardware audio synth showcase', '--archetype', 'ecommerce', '--stage', 'build', '--json']));
+  assert.ok(hwBuildRoute.recommended_engines.includes('tactile-spring-controls'));
+
+  const bpCli = JSON.parse(runCli(['forge', 'blueprint', '--archetype', 'marketing', '--domain', 'developer ci tool', '--seed', '5', '--json']));
+  assert.ok(bpCli.territory && bpCli.navArchitecture && bpCli.demoMedium.engines.includes('live-dom-workbench'));
+  assert.ok(bpCli.bans.some((b) => b.includes('rotary synth knobs')));
+
+  const layoutCli = runCli(['forge', 'layout', '--rhythm', 'balanced']);
+  assert.ok(layoutCli.includes('--dock-clearance:') && layoutCli.includes('.has-bottom-dock .hero-fold'));
+
+  const checkCli = JSON.parse(runCli(['checklist', '--phase', 'review', '--json']));
+  assert.equal(checkCli.phase, 'review');
+  assert.ok(checkCli.items.join(' ').includes('Real-Medium Proof Check'));
+
+  const v7DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v7-dirty-'));
+  try {
+    fs.writeFileSync(
+      path.join(v7DirtyDir, 'app.css'),
+      `
+body { background: #f3f9f8; color: #0a181c; }
+.terminal-card, .dag-card, .install-card { background: #0d161b; border-radius: 12px; color: #38d6e8; }
+.accent { color: #38d6e8; border-color: #22d3ee; background: #06b6d4; }
+.beat-inactive { opacity: 0.3; }
+.bottom-dock { position: fixed; bottom: 16px; }
+@keyframes sweep { from { opacity: 0.8; } to { opacity: 1; } }
+`,
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(v7DirtyDir, 'index.html'),
+      `<!doctype html><html><head><title>V7 Dirty</title><link rel="stylesheet" href="app.css"></head><body>
+<nav class="bottom-dock"><a href="#a">Trace</a><a href="#b">Graph</a><a href="#c">Install</a></nav>
+<section>
+  <h1>Deterministic builds. Zero cloud.</h1>
+  <span class="bus-led"></span>
+  <svg viewBox="0 0 600 300" width="600" height="300">
+    <defs><marker id="m"></marker></defs>
+    <rect x="10" y="10" width="100" height="40" rx="4"></rect>
+    <rect x="140" y="10" width="100" height="40" rx="4"></rect>
+    <rect x="270" y="10" width="100" height="40" rx="4"></rect>
+    <path d="M110 30 L140 30" marker-end="url(#m)"></path>
+    <path d="M240 30 L270 30" marker-end="url(#m)"></path>
+    <text x="20" y="34">Root</text><text x="150" y="34">Seal</text><text x="280" y="34">Ledger</text>
+  </svg>
+  <button class="rotary-dial">Click audio: off</button>
+</section>
+<section>
+  <h3>Skipped heading</h3>
+  <h2>Fast replays. No daemon.</h2>
+  <div class="terminal-card">curl -fsSL example.sh | sh</div>
+  <div class="dag-card">dag</div>
+  <div class="install-card">install</div>
+</section>
+</body></html>`,
+      'utf8',
+    );
+    let v7DirtyOut = '';
+    try {
+      v7DirtyOut = runCli(['lint', '--dir', v7DirtyDir, '--json']);
+    } catch (err) {
+      assert.equal(err.status, 1, 'Expected lint exit code 1 on heading-order-skip error');
+      v7DirtyOut = err.stdout;
+    }
+    const v7DirtyLint = JSON.parse(v7DirtyOut);
+    assert.equal(v7DirtyLint.ok, false);
+    const v7Rules = new Set(v7DirtyLint.issues.map((i) => i.rule));
+    for (const expected of [
+      'toy-svg-diagram',
+      'bolted-hardware-metaphor',
+      'dark-widget-card-stack',
+      'cyan-obsidian-dev-cliche',
+      'staccato-slogan-spam',
+      'heading-order-skip',
+      'dimmed-contrast-trap',
+      'floating-dock-collision',
+      'status-dot-eyebrow',
+    ]) {
+      assert.ok(v7Rules.has(expected), `Expected v7.0 rule "${expected}", got: ${Array.from(v7Rules).join(', ')}`);
+    }
+  } finally {
+    fs.rmSync(v7DirtyDir, { recursive: true, force: true });
+  }
+
+  const v7CleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v7-clean-'));
+  try {
+    const ic = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"></svg>';
+    fs.writeFileSync(
+      path.join(v7CleanDir, 'app.css'),
+      `
+:root { --dock-clearance: 5.5rem; }
+body { background: #fbfaf8; color: #16181d; }
+.has-bottom-dock .hero-fold { padding-bottom: calc(var(--dock-clearance) + 1rem); }
+.bottom-dock { position: fixed; bottom: 16px; }
+@keyframes drift { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+`,
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(v7CleanDir, 'index.html'),
+      `<!doctype html><html><head><title>V7 Clean</title><link rel="stylesheet" href="app.css"></head><body class="has-bottom-dock">
+<nav class="bottom-dock"><a href="#a">${ic}Workbench</a><a href="#b">${ic}Benchmarks</a><a href="#c">${ic}Install</a></nav>
+<section class="hero-fold"><h1>Trace builds directly on disk</h1><canvas width="640" height="320"></canvas></section>
+<section class="workbench-band"><h2>Inspect every syscall row interactively</h2><button>Filter</button></section>
+<section class="ledger-band"><h2>Benchmarks across cold and warm caches</h2><h3>Monorepo profile</h3></section>
+</body></html>`,
+      'utf8',
+    );
+    const v7CleanLint = JSON.parse(runCli(['lint', '--dir', v7CleanDir, '--json']));
+    assert.equal(v7CleanLint.ok, true);
+    assert.equal(v7CleanLint.errorCount, 0);
+    assert.equal(v7CleanLint.warningCount, 0, `Expected 0 warnings on clean v7.0 fixture, got: ${JSON.stringify(v7CleanLint.issues)}`);
+  } finally {
+    fs.rmSync(v7CleanDir, { recursive: true, force: true });
+  }
+
+  console.log('All v7.0 checks passed.');
 }
 
 runTests().catch((err) => {

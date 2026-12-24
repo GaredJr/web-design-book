@@ -6,7 +6,7 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1051
+tokens_est: 998
 requires: []
 related: [workflow-design-review]
 status: validated
@@ -25,17 +25,16 @@ last_verified: 2026-12-24
 ## Core Principles
 
 ### Phase A — Art-Direction Lock & Divergence (Before Coding)
-1. **3-Concept Divergence (Kill #1):** Sketch 3 spatial concepts; discard Concept #1 (safe stacked widget page).
-2. **Fresh Aesthetic Territory (Anti-Clone):** Pick 1 world matched to the subject (Swiss Poster, Darkroom/WebGL, Tactile Hardware, Editorial Monograph, Color-Block, or Isometric Workshop only if playful craft fits). **Refuse the KB house formula** (`brand-matrix` + conveyor + paper card + mosaic + pixel monument). Author a **unique bespoke brand mark** and rotate font pairings (don't default to `Sora` + `Plus Jakarta Sans`).
+1. **Blueprint & 3-Concept Divergence (Kill #1):** Run `kb_forge({ generator: "blueprint", archetype, domain })` for a 0-token divergent plan; sketch 3 spatial concepts and discard Concept #1 (safe stacked widget page).
+2. **Fresh Territory & Polarity:** Pick 1 world matched to the subject (Swiss Poster, Darkroom, Tactile Hardware, Editorial Monograph, Color-Block, or Workshop only if playful craft fits). **Refuse the KB house formula** and pale-mint/obsidian/cyan dev clichés. Commit to surface polarity (no 3+ dark widget cards on pale ground). Author a unique bespoke mark and rotate fonts.
 3. **Lock 6 Axes (`1–10`):** Expressiveness, Motion Temp, Density, Visual-to-Copy, Materiality, Layout Experimentation.
-4. **Creative Nav & Silhouette Rotation:** Pick 1 of 5 navs (Split Masthead, Corner-Pinned Chrome, Vertical Index Rail, Bottom Command Dock, Icon Toolbar — refuse stock `[logo | 3 links | dark CTA]`). Rotate chapter silhouettes (max **1** `left-heading + right-block` band per page; vary full-bleed hero, edge-to-edge stage, poster stat wall, horizontal track) + define Hero→Ch2 handoff.
-5. **Ground Visually:** Inspect 2–3 images via `kb_visual_refs`; ban beige/terracotta uniform, uppercase eyebrows, bare `01/02` numerals, and pill navs on brand sites.
+4. **Nav & Silhouette Rotation:** Pick 1 of 5 navs (Split Masthead, Corner-Pinned Chrome, Vertical Index Rail, Bottom Dock with icons + `--dock-clearance`, Icon Toolbar — never stock `[logo | 3 links | dark CTA]`). Rotate silhouettes (max **1** `left-heading + right-block` band) + define Hero→Ch2 handoff.
+5. **Ground Visually:** Inspect 2–3 images via `kb_visual_refs`; ban beige/terracotta uniform, LED status dots, uppercase eyebrows, bare `01/02` numerals, and `"X. Zero Y."` staccato headlines.
 
-### Phase B — Living Motion, Icons & Budgets
-- **Caps & Anti-Slider Rule:** Hero = 1 headline (`<= 6` words), 1 line, 1 primary CTA + centerpiece. Max `3–5` controls/module. Ban generic `<input type="range">` + 3-tab slider demos — use direct canvas manipulation, scroll-scrubbing, or live animated playback.
-- **Living Motion Budget (`>= 2` lightweight layers):** Lean JS NEVER means zero motion. Ship at least 2 pure-CSS/WAAPI/lightweight-JS layers: (1) continuous subtle ambient centerpiece life (never a frozen hero SVG), (2) scroll-linked choreography, (3) tactile pointer/spring micro-interactions + sliding indicators.
-- **Utility vs. Opt-In Forges & Icons:** Use utilities (`palette --hue`, `type-scale`, `layout`, `icons` or bundled Lucide — `>= 3` inline UI icons across nav/CTAs/tabs). Treat `iso-stage`, `conveyor-stage`, `sprite`, `monument`, `mosaic` as **opt-in (max 1)** only when brief fits.
-- **Mobile & Perf:** Give CLI/code/diagram blocks `min-width: 0; max-width: 100%; overflow-x: auto;` (`<= 640px`), short tab IDs `white-space: nowrap`, nav/tabs `min-height: 44px`. Native CSS/WAAPI first (`<= 30 KB` gzipped JS without WebGL/R3F). Render static SVGs inline (lazy-mount WebGL/canvas/video only).
+### Phase B — Real-Medium Proof, Living Motion & Budgets
+- **Real-Medium Proof Matrix:** Software/CLI/SaaS demos MUST use a real DOM workbench (`live-dom-workbench`) or HiDPI `<canvas>` (`canvas-viz-stage`) — **NEVER** toy `<svg><rect>` flowcharts, flat cyan lane bars, or bolted-on rotary synth knobs (`tactile-spring-controls` is hardware/audio ONLY). Max `3–5` controls/module; ban `<input type="range">` + 3-tab sliders.
+- **Living Motion (`>= 2` layers):** Ship continuous ambient centerpiece life + scroll choreography or tactile spring/pointer response. Lean JS (`<= 30 KB` gzipped without WebGL/R3F) never means zero motion.
+- **Utility Forges, Contrast & Chrome:** Use `blueprint`, `palette --hue --scheme` (use `--ink-dim` `>= 4.5:1`, never low opacity on inactive beats), `type-scale`, `layout` (`--dock-clearance`), `icons` (`>= 3` inline UI icons). Opt-in workshop forges max 1. Keep `h1→h2→h3` sequential, data bars `>= 3:1`, static SVGs inline, and mobile `overflow-x` + `44px` touch targets.
 
 ## Implementation Patterns
 

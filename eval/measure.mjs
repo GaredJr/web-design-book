@@ -355,6 +355,107 @@ async function measureViewport(browser, url, outDir, viewport) {
       }
     }
 
+    // v7.0 Fixed-chrome overlap detection at y=0
+    const prevScrollY = window.scrollY;
+    window.scrollTo(0, 0);
+    const fixedChromes = Array.from(document.querySelectorAll('header, nav, [class*="dock"]')).filter((el) => {
+      if (!isVisibleEl(el)) return false;
+      return getComputedStyle(el).position === 'fixed';
+    });
+    const fixedChromeOverlaps = [];
+    const overlapTargets = Array.from(document.querySelectorAll('h1, main a[href], main button, main figure, main svg, main canvas')).filter(isVisibleEl);
+    for (const chrome of fixedChromes) {
+      const cr = chrome.getBoundingClientRect();
+      if (cr.width <= 0 || cr.height <= 0) continue;
+      for (const tgt of overlapTargets) {
+        if (chrome.contains(tgt) || tgt.contains(chrome)) continue;
+        const tr = tgt.getBoundingClientRect();
+        const ox = Math.max(0, Math.min(cr.right, tr.right) - Math.max(cr.left, tr.left));
+        const oy = Math.max(0, Math.min(cr.bottom, tr.bottom) - Math.max(cr.top, tr.top));
+        const area = Math.round(ox * oy);
+        if (area > 24) {
+          if (fixedChromeOverlaps.length < 8) {
+            const cCls = typeof chrome.className === 'string' && chrome.className.trim() ? `.${chrome.className.trim().split(/\s+/)[0]}` : '';
+            const tCls = typeof tgt.className === 'string' && tgt.className.trim() ? `.${tgt.className.trim().split(/\s+/)[0]}` : '';
+            fixedChromeOverlaps.push({
+              fixedSelector: `${chrome.tagName.toLowerCase()}${cCls}`,
+              targetSelector: `${tgt.tagName.toLowerCase()}${tCls}`,
+              overlapPx: area,
+            });
+          }
+        }
+      }
+    }
+    window.scrollTo(0, prevScrollY);
+
+    // v7.0 Blank / invisible visual detection (data bars, canvas, large SVGs)
+    const parseRgbLum = (str) => {
+      const m = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i.exec(str || '');
+      if (!m) return null;
+      const a = m[4] === undefined ? 1 : Number.parseFloat(m[4]);
+      if (a < 0.05) return null;
+      const toLin = (c) => {
+        const v = c / 255;
+        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * toLin(+m[1]) + 0.7152 * toLin(+m[2]) + 0.0722 * toLin(+m[3]);
+    };
+    const invisibleVisuals = [];
+    const barEls = document.querySelectorAll('[class*="bar-fill"], [class*="bar__fill"], [class*="bench-fill"], [class*="progress-fill"], [class*="meter-fill"], [class*="track"] > [class*="fill"], [class*="latency-bar"] > *, td [class*="bar"] > *');
+    for (const bar of barEls) {
+      if (!bar.parentElement || bar.closest('.sr-only, [hidden]')) continue;
+      const r = bar.getBoundingClientRect();
+      const cs = getComputedStyle(bar);
+      const pcs = getComputedStyle(bar.parentElement);
+      const fillLum = parseRgbLum(cs.backgroundColor);
+      const trackLum = parseRgbLum(pcs.backgroundColor);
+      const op = Number.parseFloat(cs.opacity);
+      const tooNarrow = r.width < 2;
+      const tooFaint = Number.isFinite(op) && op < 0.15;
+      const lowContrast = fillLum !== null && trackLum !== null && Math.abs(fillLum - trackLum) < 0.03;
+      const transparentBg = fillLum === null && !cs.backgroundImage.includes('gradient');
+      if (tooNarrow || tooFaint || lowContrast || transparentBg) {
+        if (invisibleVisuals.length < 8) {
+          const bCls = typeof bar.className === 'string' && bar.className.trim() ? `.${bar.className.trim().split(/\s+/)[0]}` : '';
+          invisibleVisuals.push({
+            type: 'bar',
+            selector: `${bar.tagName.toLowerCase()}${bCls}`,
+            reason: tooNarrow ? 'width<2px' : tooFaint ? 'opacity<0.15' : lowContrast ? 'low-fill-track-contrast' : 'transparent-fill',
+          });
+        }
+      }
+    }
+    for (const cvs of document.querySelectorAll('canvas')) {
+      if (!isVisibleEl(cvs)) continue;
+      const r = cvs.getBoundingClientRect();
+      if (r.width < 100 || r.height < 60) continue;
+      try {
+        const c2d = cvs.getContext('2d');
+        if (c2d && cvs.width > 0 && cvs.height > 0) {
+          let nonZero = 0;
+          for (let gx = 1; gx <= 5; gx += 1) {
+            for (let gy = 1; gy <= 5; gy += 1) {
+              const px = c2d.getImageData(Math.floor((cvs.width * gx) / 6), Math.floor((cvs.height * gy) / 6), 1, 1).data;
+              if (px[3] > 5) nonZero += 1;
+            }
+          }
+          if (nonZero === 0) {
+            invisibleVisuals.push({ type: 'canvas', selector: 'canvas', reason: 'blank-alpha-grid' });
+          }
+        }
+      } catch {
+        // Ignore WebGL or tainted canvases
+      }
+    }
+    for (const svg of document.querySelectorAll('main svg')) {
+      if (!isVisibleEl(svg)) continue;
+      const r = svg.getBoundingClientRect();
+      if (r.width < 120 || r.height < 80) continue;
+      if (svg.querySelectorAll('rect, path, circle, polygon, line, text').length === 0) {
+        invisibleVisuals.push({ type: 'svg', selector: 'svg', reason: 'empty-geometry' });
+      }
+    }
+
     return {
       innerWidth: window.innerWidth,
       scrollWidth: docEl.scrollWidth,
@@ -384,6 +485,8 @@ async function measureViewport(browser, url, outDir, viewport) {
         sectionAlignmentDriftPx,
         ctaContentWidthRatio,
         emptyHalfRowDetected,
+        invisibleVisualCount: invisibleVisuals.length,
+        invisibleVisuals,
       },
       ux: {
         maxButtonsInCard,
@@ -391,6 +494,8 @@ async function measureViewport(browser, url, outDir, viewport) {
         smallTouchTargetCount,
         stickyHeaderPresent,
         anchorsMissingScrollMargin,
+        fixedChromeOverlapCount: fixedChromeOverlaps.length,
+        fixedChromeOverlaps,
       },
     };
   });
@@ -564,8 +669,27 @@ async function main() {
       zeroRuntimeErrors: totalConsoleErrors === 0 && totalFailedRequests === 0,
     };
 
+    const fixedChromeOverlapCount =
+      (desktop1280?.dom.ux?.fixedChromeOverlapCount ?? 0) +
+      (mobile390?.dom.ux?.fixedChromeOverlapCount ?? 0);
+    const invisibleVisualCount =
+      (desktop1440?.dom.layout?.invisibleVisualCount ?? 0) +
+      (desktop1280?.dom.layout?.invisibleVisualCount ?? 0);
+
+    const v7QualityGates = {
+      ...v6QualityGates,
+      cleanLaptopFold:
+        (desktop1280?.dom.layout?.heroViewportRatio ?? 0) >= 0.72 &&
+        (desktop1280?.dom.layout?.heroViewportRatio ?? 0) <= 1.2,
+      noFixedChromeOverlap: fixedChromeOverlapCount === 0,
+      noInvisibleVisuals: invisibleVisualCount === 0,
+      zeroSmallTouchTargets:
+        (mobile390?.dom.ux?.smallTouchTargetCount ?? 0) === 0 &&
+        (desktop1280?.dom.ux?.smallTouchTargetCount ?? 0) === 0,
+    };
+
     const metrics = {
-      schema_version: 2,
+      schema_version: 3,
       id: typeof flags.id === 'string' ? flags.id : path.basename(outDir),
       brief: typeof flags.brief === 'string' ? flags.brief : null,
       arm: typeof flags.arm === 'string' ? flags.arm : null,
@@ -586,12 +710,16 @@ async function main() {
         reducedMotionVisible: reducedMotion.h1Visible && reducedMotion.mainVisible,
         loadedFonts: desktop1280?.dom.loadedFonts ?? [],
         missingDeclaredFonts: desktop1280?.dom.missingDeclaredFonts ?? [],
+        fixedChromeOverlapCount,
+        invisibleVisualCount,
         typography: gateVp?.dom.typography ?? null,
         layout: gateVp?.dom.layout ?? null,
         ux: gateVp?.dom.ux ?? null,
         v6QualityGates,
+        v7QualityGates,
       },
       v6QualityGates,
+      v7QualityGates,
       reducedMotion,
       viewports: results,
     };
