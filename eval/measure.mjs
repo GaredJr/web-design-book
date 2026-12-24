@@ -355,7 +355,7 @@ async function measureViewport(browser, url, outDir, viewport) {
       }
     }
 
-    // v7.0 Fixed-chrome overlap detection at y=0
+    // v7.0/v7.1 Fixed-chrome overlap detection at y=0 (skips full-bleed backdrop canvases)
     const prevScrollY = window.scrollY;
     window.scrollTo(0, 0);
     const fixedChromes = Array.from(document.querySelectorAll('header, nav, [class*="dock"]')).filter((el) => {
@@ -363,13 +363,15 @@ async function measureViewport(browser, url, outDir, viewport) {
       return getComputedStyle(el).position === 'fixed';
     });
     const fixedChromeOverlaps = [];
-    const overlapTargets = Array.from(document.querySelectorAll('h1, main a[href], main button, main figure, main svg, main canvas')).filter(isVisibleEl);
+    const vpArea = Math.max(1, window.innerWidth * window.innerHeight);
+    const overlapTargets = Array.from(document.querySelectorAll('h1, h2, h3, p, dl, dd, li, main a[href], main button, main figure, main svg, main canvas')).filter(isVisibleEl);
     for (const chrome of fixedChromes) {
       const cr = chrome.getBoundingClientRect();
       if (cr.width <= 0 || cr.height <= 0) continue;
       for (const tgt of overlapTargets) {
         if (chrome.contains(tgt) || tgt.contains(chrome)) continue;
         const tr = tgt.getBoundingClientRect();
+        if (tgt.tagName.toLowerCase() === 'canvas' && (tr.width * tr.height) / vpArea >= 0.75) continue;
         const ox = Math.max(0, Math.min(cr.right, tr.right) - Math.max(cr.left, tr.left));
         const oy = Math.max(0, Math.min(cr.bottom, tr.bottom) - Math.max(cr.top, tr.top));
         const area = Math.round(ox * oy);
@@ -387,6 +389,70 @@ async function measureViewport(browser, url, outDir, viewport) {
       }
     }
     window.scrollTo(0, prevScrollY);
+
+    // v7.1 Silent right-edge clipping detector (catches overflow-x: clip hiding real slicing)
+    const hasScrollableAncestor = (el) => {
+      let cur = el.parentElement;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        const ox = getComputedStyle(cur).overflowX;
+        if (ox === 'auto' || ox === 'scroll') return true;
+        cur = cur.parentElement;
+      }
+      return false;
+    };
+    const clippedElements = [];
+    let clippedRightEdgeCount = 0;
+    const clipTargets = document.querySelectorAll('h1, h2, h3, p, main a, main button, main figure, main svg, main canvas, main pre, main code, main section > .container > *');
+    for (const el of clipTargets) {
+      if (!isVisibleEl(el) || hasScrollableAncestor(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.right > window.innerWidth + 2 || r.left < -2) {
+        clippedRightEdgeCount += 1;
+        if (clippedElements.length < 8) {
+          const cls = typeof el.className === 'string' && el.className.trim() ? `.${el.className.trim().split(/\s+/)[0]}` : '';
+          clippedElements.push({
+            selector: `${el.tagName.toLowerCase()}${cls}`,
+            rightPx: Math.round(r.right),
+            viewportW: window.innerWidth,
+          });
+        }
+      }
+    }
+
+    // v7.1 Chopped/overflowing heading detector (e.g. wide Syne H1 sliced at column seam)
+    const clippedHeadings = [];
+    let clippedHeadingCount = 0;
+    for (const h of document.querySelectorAll('h1, h2')) {
+      if (!isVisibleEl(h)) continue;
+      const hr = h.getBoundingClientRect();
+      let isChopped = h.scrollWidth > h.clientWidth + 2;
+      let clipReason = isChopped ? `scrollWidth(${h.scrollWidth})>clientWidth(${h.clientWidth})` : '';
+      if (!isChopped) {
+        let cur = h.parentElement;
+        while (cur && cur !== document.documentElement) {
+          const cs = getComputedStyle(cur);
+          if (cs.overflowX === 'hidden' || cs.overflowX === 'clip') {
+            const pr = cur.getBoundingClientRect();
+            if (hr.right > pr.right + 2) {
+              isChopped = true;
+              clipReason = `headingRight(${Math.round(hr.right)})>clipRight(${Math.round(pr.right)})`;
+              break;
+            }
+          }
+          cur = cur.parentElement;
+        }
+      }
+      if (isChopped) {
+        clippedHeadingCount += 1;
+        if (clippedHeadings.length < 5) {
+          clippedHeadings.push({
+            tag: h.tagName.toLowerCase(),
+            text: (h.textContent || '').trim().slice(0, 40),
+            reason: clipReason,
+          });
+        }
+      }
+    }
 
     // v7.0 Blank / invisible visual detection (data bars, canvas, large SVGs)
     const parseRgbLum = (str) => {
@@ -487,6 +553,10 @@ async function measureViewport(browser, url, outDir, viewport) {
         emptyHalfRowDetected,
         invisibleVisualCount: invisibleVisuals.length,
         invisibleVisuals,
+        clippedRightEdgeCount,
+        clippedElements,
+        clippedHeadingCount,
+        clippedHeadings,
       },
       ux: {
         maxButtonsInCard,
@@ -675,6 +745,14 @@ async function main() {
     const invisibleVisualCount =
       (desktop1440?.dom.layout?.invisibleVisualCount ?? 0) +
       (desktop1280?.dom.layout?.invisibleVisualCount ?? 0);
+    const clippedRightEdgeCount =
+      (desktop1440?.dom.layout?.clippedRightEdgeCount ?? 0) +
+      (desktop1280?.dom.layout?.clippedRightEdgeCount ?? 0) +
+      (mobile390?.dom.layout?.clippedRightEdgeCount ?? 0);
+    const clippedHeadingCount =
+      (desktop1440?.dom.layout?.clippedHeadingCount ?? 0) +
+      (desktop1280?.dom.layout?.clippedHeadingCount ?? 0) +
+      (mobile390?.dom.layout?.clippedHeadingCount ?? 0);
 
     const v7QualityGates = {
       ...v6QualityGates,
@@ -686,6 +764,8 @@ async function main() {
       zeroSmallTouchTargets:
         (mobile390?.dom.ux?.smallTouchTargetCount ?? 0) === 0 &&
         (desktop1280?.dom.ux?.smallTouchTargetCount ?? 0) === 0,
+      noClippedTextOrElements: clippedRightEdgeCount + clippedHeadingCount === 0,
+      goodCls: (desktop1280?.dom.cls ?? 0) <= 0.1 && (mobile390?.dom.cls ?? 0) <= 0.1,
     };
 
     const metrics = {
@@ -712,6 +792,8 @@ async function main() {
         missingDeclaredFonts: desktop1280?.dom.missingDeclaredFonts ?? [],
         fixedChromeOverlapCount,
         invisibleVisualCount,
+        clippedRightEdgeCount,
+        clippedHeadingCount,
         typography: gateVp?.dom.typography ?? null,
         layout: gateVp?.dom.layout ?? null,
         ux: gateVp?.dom.ux ?? null,

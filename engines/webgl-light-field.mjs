@@ -4,8 +4,12 @@ export function mountLightField(canvas, options = {}) {
     || canvas.getContext('webgl', { alpha: true, antialias: false });
   if (!gl) return { supported: false, setScroll() {}, setPalette() {}, destroy() {} };
 
-  const cfg = {
-    colors: options.colors || [[0.05, 0.06, 0.08], [0.14, 0.2, 0.28], [0.85, 0.36, 0.16]],
+  const toVec3 = (c) => {
+    if (Array.isArray(c)) return c;
+    const h = String(c || '').replace(/^#/, ''), f = h.length === 3 ? h.replace(/(.)/g, '$1$1') : h.slice(0, 6), n = parseInt(f, 16);
+    return Number.isFinite(n) && f.length === 6 ? [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255] : [0.5, 0.5, 0.5];
+  };
+  const cfg = { colors: (options.colors || [[0.05, 0.06, 0.09], [0.14, 0.18, 0.25], [0.72, 0.78, 0.90]]).map(toVec3),
     speed: options.speed ?? 0.22,
     warp: options.warp ?? 1.65,
     grain: options.grain ?? 0.032,
@@ -121,7 +125,7 @@ export function mountLightField(canvas, options = {}) {
   return {
     supported: true,
     setScroll(p) { scroll = Math.max(0, Math.min(1, p)); if (reducedMotion) renderFrame(); },
-    setPalette(c0, c1, c2) { cfg.colors = [c0, c1, c2]; if (reducedMotion) renderFrame(); },
+    setPalette(c0, c1, c2) { cfg.colors = [toVec3(c0), toVec3(c1), toVec3(c2)]; if (reducedMotion) renderFrame(); },
     destroy() {
       destroyed = true;
       if (raf) cancelAnimationFrame(raf);

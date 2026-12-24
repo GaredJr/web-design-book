@@ -326,14 +326,20 @@ export function forgePalette({ preset = 'obsidian-lime', hue, dark, scheme = 'mi
   } else {
     const offsets = [0, 36, 78, 134, 186, -34];
     if (isDark) {
-      bg = oklchToHex(0.13, 0.012, baseHue).hex;
-      surface = oklchToHex(0.17, 0.014, baseHue).hex;
-      raised = oklchToHex(0.22, 0.016, baseHue).hex;
-      ink = oklchToHex(0.96, 0.010, baseHue).hex;
-      muted = oklchToHex(0.75, 0.016, baseHue).hex;
+      const isWarmHue = baseHue <= 68 || baseHue >= 345;
+      const isGoldHue = baseHue >= 35 && baseHue <= 68;
+      // Neutral-tint dark grounds on warm hues so unrelated dark sites don't converge on muddy espresso #0b0605
+      const bgChroma = isWarmHue ? 0.006 : 0.011;
+      bg = oklchToHex(0.13, bgChroma, baseHue).hex;
+      surface = oklchToHex(0.17, bgChroma + 0.002, baseHue).hex;
+      raised = oklchToHex(0.22, bgChroma + 0.004, baseHue).hex;
+      ink = oklchToHex(0.96, 0.008, baseHue).hex;
+      muted = oklchToHex(0.75, 0.012, baseHue).hex;
       ramp = offsets.map((off, i) => {
-        const lMap = [0.83, 0.77, 0.75, 0.68, 0.73, 0.80];
-        const cMap = [0.20, 0.17, 0.15, 0.18, 0.17, 0.12];
+        if (i === 0 && isGoldHue) return oklchToHex(0.77, 0.155, baseHue); // burnished brass/gold, NOT pastel peach
+        if (i === 0 && isWarmHue) return oklchToHex(0.66, 0.195, baseHue); // crisp vermilion/crimson, NOT pastel peach
+        const lMap = [0.80, 0.75, 0.73, 0.68, 0.73, 0.79];
+        const cMap = [0.18, 0.16, 0.15, 0.17, 0.16, 0.12];
         return oklchToHex(lMap[i], cMap[i], baseHue + off);
       });
       accent = ramp[0].hex;
@@ -1819,12 +1825,14 @@ const FONT_PAIRINGS = {
   },
   'editorial-grotesque': {
     label: 'Editorial Grotesque',
+    heroScale: 0.76,
     display: { name: 'Syne', weights: '700;800', fallback: 'system-ui, -apple-system, sans-serif' },
     body: { name: 'Plus Jakarta Sans', weights: '400;500;600;700', fallback: 'system-ui, -apple-system, sans-serif' },
     mono: { name: 'JetBrains Mono', weights: '400;500', fallback: 'ui-monospace, monospace' },
   },
   'humanist-editorial': {
     label: 'Humanist Editorial',
+    heroScale: 0.94,
     display: { name: 'Fraunces', weights: '600;700;800', fallback: 'Georgia, serif' },
     body: { name: 'DM Sans', weights: '400;500;600;700', fallback: 'system-ui, -apple-system, sans-serif' },
     mono: { name: 'JetBrains Mono', weights: '400;500', fallback: 'ui-monospace, monospace' },
@@ -1837,6 +1845,7 @@ const FONT_PAIRINGS = {
   },
   'display-contrast': {
     label: 'Display Contrast',
+    heroScale: 0.90,
     display: { name: 'Bricolage Grotesque', weights: '700;800', fallback: 'system-ui, -apple-system, sans-serif' },
     body: { name: 'DM Sans', weights: '400;500;600;700', fallback: 'system-ui, -apple-system, sans-serif' },
     mono: { name: 'IBM Plex Mono', weights: '400;500', fallback: 'ui-monospace, monospace' },
@@ -1890,11 +1899,18 @@ function buildGoogleFontsHref(pair) {
   return `https://fonts.googleapis.com/css2?${params.join('&')}&display=swap`;
 }
 
+function scaleClampValue(clampStr, mult = 1) {
+  if (!mult || Math.abs(mult - 1) < 0.001) return clampStr;
+  return String(clampStr).replace(/([0-9]*\.?[0-9]+)(rem|vw)/g, (_, n, unit) => `${(Number.parseFloat(n) * mult).toFixed(3).replace(/\.?0+$/, '')}${unit}`);
+}
+
 export function forgeTypeScale({ pairing = 'neo-grotesque', density = 'balanced' } = {}) {
   const effectivePairing = FONT_PAIRINGS[pairing] ? pairing : 'neo-grotesque';
   const effectiveDensity = TYPE_SCALES[density] ? density : 'balanced';
   const pair = FONT_PAIRINGS[effectivePairing];
-  const scale = TYPE_SCALES[effectiveDensity];
+  const baseScale = TYPE_SCALES[effectiveDensity];
+  const heroScale = typeof pair.heroScale === 'number' ? pair.heroScale : 1;
+  const scale = { ...baseScale, hero: scaleClampValue(baseScale.hero, heroScale) };
   const googleFontsHref = buildGoogleFontsHref(pair);
   const googleFontsHtml = `<link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1928,6 +1944,16 @@ body {
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
   text-wrap: balance;
+}
+
+h1, h2 {
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+.metric-val, .kpi-val, .ledger-figure {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 h1 {
@@ -2004,7 +2030,7 @@ export function forgeLayoutRhythm({
 
 .container {
   width: 100%;
-  max-width: var(--container-max);
+  max-width: min(var(--container-max), 100%);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -2085,17 +2111,24 @@ button,
   min-height: 44px;
 }
 
+.split-55-45 > *,
+.split-60-40 > *,
+.split-40-60 > *,
+.cta-grid > * {
+  min-width: 0;
+}
+
 @media (max-width: 980px) {
   .split-55-45,
   .split-60-40,
   .split-40-60 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 820px) {
   .cta-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
 }
@@ -2233,10 +2266,17 @@ export function forgeBriefBlueprint({
   const pairings = ['technical-precision', 'swiss-architectural', 'editorial-grotesque', 'humanist-editorial', 'geometric-studio', 'display-contrast', 'google-sans-clean'];
   const pairing = pairings[(h >>> 9) % pairings.length];
 
-  // Safe fresh hues excluding warm beige/terracotta (15-45) and pale-mint cyan dev cliché (180-205)
-  const freshHues = [8, 128, 148, 226, 254, 278, 312, 342];
+  // Safe fresh hues excluding beige/terracotta (15-45) and pale-mint cyan dev cliché (180-205)
+  const freshHues = [14, 62, 134, 154, 214, 236, 264, 322];
   const hue = freshHues[(h >>> 12) % freshHues.length];
   const polarity = territory === 'Darkroom Specular' ? 'dark' : ((h >>> 15) % 2 === 0 ? 'light' : 'dark');
+  const closingOptions = [
+    'Full-width typographic index with direct links and quiet colophon',
+    'Single-line command/action ribbon without 3-tab dark widget boxes',
+    'Balanced 2-column inquiry or allocation sheet (noEmptyHalfRow)',
+    'Calm editorial closing statement with inline metadata strip',
+  ];
+  const closingPattern = closingOptions[(h >>> 17) % closingOptions.length];
   const schemeMap = {
     'Swiss Poster': 'swiss',
     'Editorial Monograph': 'editorial',
@@ -2251,10 +2291,12 @@ export function forgeBriefBlueprint({
   const bans = [
     'Stock [logo | 3 links | dark CTA] topbar and 2-letter monogram boxes',
     'Toy inline <svg> <rect>+arrow flowcharts or flat cyan lane bars as product demos',
-    'Warm-beige/terracotta (#f4f0e6/#a82d18) uniform and Space Grotesk + italic Instrument Serif',
-    'Stacking 3+ dark rounded terminal/widget cards on a pale light ground',
-    'Repetitive "X. Zero Y." staccato headings and pulsing LED status dots',
+    'Warm-beige/terracotta (#f4f0e6/#a82d18) uniform, dark-espresso/pastel-peach clones (#0b0605/#ffb199), and Space Grotesk + italic Instrument Serif',
+    'Stacking 3+ dark rounded terminal/widget cards on a pale light ground or 1px-bordered white wireframe box monotony',
+    'Fake GPS coordinates (47.00° N) on non-map sites, Step N of M / PLATE I / DISCIPLINE I prefixes, and robotic CTAs ("Transmit Commission Brief")',
+    'Period-ended heading habits (>= 4 h1/h2 ending with "."), pulsing LED dots, and cloned 3-tab dark CLI install footers',
     'Dimming inactive scroll beats with low opacity instead of WCAG >= 4.5:1 --ink-dim tokens',
+    'Flat CSS linear-gradient rectangles masquerading as physical metal/hardware photography',
   ];
   if (isDevSoftware) {
     bans.push('Bolted-on rotary synth knobs or "Click audio: off" gimmicks on software/CLI tools');
@@ -2267,12 +2309,13 @@ export function forgeBriefBlueprint({
     seed: Number(seed) || 1,
     territory,
     navArchitecture,
+    closingPattern,
     demoMedium,
     heroToCh2Handoff: 'Align hero primary vertical axis directly into Chapter 2 focal edge using a shared tonal band break or hairline rule — zero floating connector dots.',
     chapters,
     surfacePlan: { polarity, scheme, hue, pairing },
     bans,
-    summary: `${territory} | ${polarity} (${scheme}, hue ${hue}) | ${pairing} | Demo: ${demoMedium.kind} | Nav: ${navArchitecture.split(' (')[0]}`,
+    summary: `${territory} | ${polarity} (${scheme}, hue ${hue}) | ${pairing} | Demo: ${demoMedium.kind} | Nav: ${navArchitecture.split(' (')[0]} | Close: ${closingPattern.split(' (')[0]}`,
   };
 }
 

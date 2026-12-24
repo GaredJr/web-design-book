@@ -6,7 +6,7 @@ layer: motion
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1371
+tokens_est: 1481
 requires: []
 related: [art-direction-originality, anti-pattern-clean-ai, motion-choreography, foundation-color-materiality]
 status: validated
@@ -43,8 +43,10 @@ Never paste 3 or more dark rounded terminal, diagram, or install widget cards do
 - If using a fixed bottom command dock, enforce hero clearance (`--dock-clearance: 5.5rem` padding bottom so dock chrome never slices hero media or text) and put a crisp `16–18px` inline icon inside every dock control.
 - Never skip heading levels (`h1 -> h2 -> h3`).
 
-### 5. Grounded Copy Voice Over Staccato Slogans
-Avoid repeating `"X. Zero Y."` / `"X. No Y."` staccato period slogans across headings (`Deterministic builds. Zero cloud.`, `Cold starts stay flat.`, `Ship a single binary.`). Write direct, concrete headlines without synthetic corner pill-chrome or pulsing LED dots.
+### 5. Grounded Copy Voice & Beyond-Wireframe Craft
+- Avoid repeating `"X. Zero Y."` staccato slogans, `>= 4` period-ended `h1`/`h2` headings, fake GPS coordinates (`°N`/`°E`), `Step N of M` / `PLATE I` / `DISCIPLINE I` prefixes, and robotic CTAs (`Transmit Commission Brief`).
+- Break `1px`-bordered white wireframe monotony with borderless typography, tonal chapter polarity shifts, and generous breathing room. Never fake physical hardware/anodized metal with flat CSS linear-gradient rectangles or thin CAD wireframes — use realistic imagery or lit shaders.
+- Rotate closing sections instead of cloning 3-tab dark `[Homebrew | Cargo | Shell]` CLI install boxes, and always add `tabindex="0"` on horizontally scrollable `overflow-x: auto` code strips.
 
 ## Implementation Patterns
 

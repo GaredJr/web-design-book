@@ -67,7 +67,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '7.0.0');
+    assert.equal(init.result.serverInfo.version, '7.1.0');
 
     notify('notifications/initialized');
 
@@ -781,7 +781,7 @@ async function runTests() {
   }
 
   const setupSrc = fs.readFileSync(path.join(REPO_ROOT, 'tools', 'setup.mjs'), 'utf8');
-  assert.ok(setupSrc.includes('v7.0 Ultra-Lean Workflow') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'));
+  assert.ok(setupSrc.includes('v7.1 Ultra-Lean Workflow') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'));
 
   console.log('All v6.4 checks passed.');
 
@@ -845,9 +845,9 @@ async function runTests() {
   const briefBlob = getChecklist({ phase: 'brief' }).items.join(' ');
   assert.ok(briefBlob.includes('blueprint') && briefBlob.includes('live-dom-workbench'));
   const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
-  assert.ok(buildBlob.includes('--dock-clearance') && buildBlob.includes('heading-order-skip'));
+  assert.ok(buildBlob.includes('--dock-clearance') && buildBlob.includes('scrollable-region-focusable'));
   const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
-  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('38 static rules') && reviewV65Blob.includes('15 v7QualityGates'));
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('44 static rules') && reviewV65Blob.includes('17 v7QualityGates'));
 
   console.log('All v6.5 checks passed.');
 
@@ -1027,6 +1027,112 @@ body { background: #fbfaf8; color: #16181d; }
   }
 
   console.log('All v7.0 checks passed.');
+
+  console.log('16. Testing v7.1 warm-hue palette fix, Syne hero scaling, minmax mobile grid, WebGL/canvas engines & 6 new lint rules...');
+  const goldPal = JSON.parse(runCli(['forge', 'palette', '--hue', '38', '--dark', '--json']));
+  assert.equal(goldPal.allPass, true);
+  assert.ok(!/^#ffb/i.test(goldPal.palette.accent), `Expected rich gold/brass accent at hue 38, got pastel peach: ${goldPal.palette.accent}`);
+  const crimsonPal = JSON.parse(runCli(['forge', 'palette', '--hue', '14', '--dark', '--json']));
+  assert.equal(crimsonPal.allPass, true);
+  assert.ok(!/^#ffb/i.test(crimsonPal.palette.accent), `Expected vermilion/crimson accent at hue 14, got pastel peach: ${crimsonPal.palette.accent}`);
+
+  const syneType = JSON.parse(runCli(['forge', 'type-scale', '--pairing', 'editorial-grotesque', '--density', 'editorial', '--json']));
+  const syneMaxMatch = /,\s*([0-9.]+)rem\)$/i.exec(syneType.scale.hero);
+  assert.ok(syneMaxMatch && Number.parseFloat(syneMaxMatch[1]) < 4.6, `Expected scaled-down Syne hero max < 4.6rem, got ${syneType.scale.hero}`);
+  assert.ok(syneType.css.includes('overflow-wrap: break-word') && syneType.css.includes('white-space: nowrap'));
+
+  const layoutV71 = runCli(['forge', 'layout', '--rhythm', 'spacious']);
+  assert.ok(layoutV71.includes('grid-template-columns: minmax(0, 1fr);'));
+  assert.ok(!/grid-template-columns:\s*1fr\s*;/.test(layoutV71));
+
+  const webglSrc = fs.readFileSync(path.join(REPO_ROOT, 'engines', 'webgl-light-field.mjs'), 'utf8');
+  assert.ok(webglSrc.includes('toVec3') && !webglSrc.includes('0.85, 0.36, 0.16'));
+  const canvasSrc = fs.readFileSync(path.join(REPO_ROOT, 'engines', 'canvas-viz-stage.mjs'), 'utf8');
+  assert.ok(canvasSrc.includes('if (visible) { resize(); renderFrame('));
+
+  const v71DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v71-dirty-'));
+  try {
+    fs.writeFileSync(
+      path.join(v71DirtyDir, 'styles.css'),
+      `
+html, body { overflow-x: clip; background: #0b0605; color: #f8f0ed; }
+.accent { color: #ffb199; }
+.cmd-strip > code { overflow-x: auto; }
+.split-grid { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+@media (max-width: 980px) { .split-grid { grid-template-columns: 1fr; } }
+@keyframes drift { from { opacity: 0.9; } to { opacity: 1; } }
+`,
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(v71DirtyDir, 'index.html'),
+      `<!doctype html><html><head><title>V71 Dirty</title><link rel="stylesheet" href="styles.css"></head><body>
+<aside role="dialog" id="bag-drawer">Bag</aside>
+<section><div class="split-grid"><h1>One headline sentence that ends with a period.</h1><span>47.00° N, 6.93° E</span><div class="cmd-strip"><code>tool run</code></div></div></section>
+<section><div class="split-grid"><span class="meta">Step 1 of 4</span><h2>Second heading sentence ending with a period.</h2></div></section>
+<section><div class="split-grid"><span class="meta">PLATE I / FORCE</span><h2>Third heading sentence ending with a period.</h2></div></section>
+<section><div class="split-grid"><h2>Fourth heading sentence ending with a period.</h2></div></section>
+</body></html>`,
+      'utf8',
+    );
+    let v71DirtyOut = '';
+    try {
+      v71DirtyOut = runCli(['lint', '--dir', v71DirtyDir, '--json']);
+    } catch (err) {
+      assert.equal(err.status, 1, 'Expected lint exit code 1 on scrollable-region-unfocusable error');
+      v71DirtyOut = err.stdout;
+    }
+    const v71DirtyLint = JSON.parse(v71DirtyOut);
+    assert.equal(v71DirtyLint.ok, false);
+    const v71Rules = new Set(v71DirtyLint.issues.map((i) => i.rule));
+    for (const expected of [
+      'fake-gps-coordinates',
+      'scrollable-region-unfocusable',
+      'invalid-dialog-landmark',
+      'mobile-grid-clip-trap',
+      'warm-espresso-peach-clone',
+      'consecutive-split-layout',
+      'disguised-step-prefix',
+      'staccato-slogan-spam',
+    ]) {
+      assert.ok(v71Rules.has(expected), `Expected v7.1 rule "${expected}", got: ${Array.from(v71Rules).join(', ')}`);
+    }
+  } finally {
+    fs.rmSync(v71DirtyDir, { recursive: true, force: true });
+  }
+
+  const v71CleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v71-clean-'));
+  try {
+    fs.writeFileSync(
+      path.join(v71CleanDir, 'styles.css'),
+      `
+html, body { overflow-x: clip; background: #101216; color: #f4f6f9; }
+.cmd-strip > code { overflow-x: auto; }
+.split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 980px) { .split-grid { grid-template-columns: minmax(0, 1fr); } }
+@keyframes drift { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+`,
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(v71CleanDir, 'index.html'),
+      `<!doctype html><html><head><title>V71 Clean</title><link rel="stylesheet" href="styles.css"></head><body>
+<div role="dialog" id="bag-drawer">Bag</div>
+<section><div class="split-grid"><h1>Build graphs inspected live</h1><div class="cmd-strip"><code tabindex="0">tool run</code></div></div></section>
+<section class="workbench-band"><h2>Explore every target row</h2></section>
+<section class="ledger-band"><h2>Latency across warm runs</h2></section>
+</body></html>`,
+      'utf8',
+    );
+    const v71CleanLint = JSON.parse(runCli(['lint', '--dir', v71CleanDir, '--json']));
+    assert.equal(v71CleanLint.ok, true);
+    assert.equal(v71CleanLint.errorCount, 0);
+    assert.equal(v71CleanLint.warningCount, 0, `Expected 0 warnings on clean v7.1 fixture, got: ${JSON.stringify(v71CleanLint.issues)}`);
+  } finally {
+    fs.rmSync(v71CleanDir, { recursive: true, force: true });
+  }
+
+  console.log('All v7.1 checks passed.');
 }
 
 runTests().catch((err) => {

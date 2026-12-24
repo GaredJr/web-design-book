@@ -95,7 +95,11 @@ export function mountCanvasStage(canvas, options = {}) {
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
   ro?.observe(canvas);
   const io = typeof IntersectionObserver !== 'undefined'
-    ? new IntersectionObserver((e) => { visible = Boolean(e[0]?.isIntersecting); syncLoop(); }, { rootMargin: '60px' })
+    ? new IntersectionObserver((e) => {
+        visible = Boolean(e[0]?.isIntersecting);
+        if (visible) { resize(); renderFrame(performance.now(), 0); }
+        syncLoop();
+      }, { rootMargin: '60px' })
     : null;
   io?.observe(canvas);
 

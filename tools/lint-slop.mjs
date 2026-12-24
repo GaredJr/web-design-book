@@ -432,6 +432,17 @@ export function lintBuildDir(dirPath) {
   const htmlWidgetCandidates = [];
   const htmlDockNavs = [];
   const darkCssVars = new Set();
+  // v7.1 corpus accumulators
+  const espressoHits = [];
+  const peachHits = [];
+  let hasRootOverflowClip = false;
+  let mobileBareOneFrHit = null;
+  let hasCmdCodeOverflowX = false;
+  let hasPreOverflowX = false;
+  const twoColGridClasses = new Set();
+  let hasMapContext = false;
+  const htmlCmdCodeCandidates = [];
+  const htmlSplitSectionRecords = [];
 
   // Pass 0: collect CSS custom properties holding dark hex colors (e.g. --chassis: #0b1216)
   for (const f of files) {
@@ -450,12 +461,41 @@ export function lintBuildDir(dirPath) {
 
     if (/color-scheme\s*:\s*light\b/i.test(cleanCss)) hasLightGroundSignal = true;
 
+    // v7.1 mobile-grid-clip-trap: track overflow-x: clip on html/body + bare 1fr inside max-width media blocks
+    const maxWRe = /@media\s*\([^)]*max-width\s*:[^)]*\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/gi;
+    let mwm;
+    while ((mwm = maxWRe.exec(cleanCss)) !== null) {
+      const bareMatch = /grid-template-columns\s*:\s*1fr\s*(?:;|})/i.exec(mwm[1]);
+      if (bareMatch && !mobileBareOneFrHit) {
+        const absIdx = baseOffset + mwm.index + bareMatch.index;
+        mobileBareOneFrHit = { file, line: lineNumberAt(raw, absIdx), snippet: snippetAt(raw, absIdx) };
+      }
+    }
+
     const blockRe = /([^{}]+)\{([^{}]*)\}/g;
     let bm;
     while ((bm = blockRe.exec(cleanCss)) !== null) {
       const selector = bm[1].trim();
       const decls = bm[2];
       if (/^@font-face/i.test(selector) || /^@keyframes/i.test(selector)) continue;
+
+      if (/(?:^|,)\s*(?:html|body)\s*(?:,|$)/i.test(selector) && /\boverflow-x\s*:\s*clip\b/i.test(decls)) {
+        hasRootOverflowClip = true;
+      }
+      if (/\boverflow(?:-x)?\s*:\s*auto\b/i.test(decls)) {
+        if (/(?:cmd|command|snippet|install|beat)[^{]*\bcode\b/i.test(selector)) hasCmdCodeOverflowX = true;
+        if (/\bpre\b/i.test(selector)) hasPreOverflowX = true;
+      }
+      // Track 2-column CSS grid classes for consecutive-split-layout detection
+      const gtcMatch = /\bgrid-template-columns\s*:\s*([^;]+)/i.exec(decls);
+      if (gtcMatch && /\bdisplay\s*:\s*grid\b/i.test(decls)) {
+        const trackVal = gtcMatch[1].trim();
+        const isTwoCol = /(?:minmax\([^)]+\)|[\d.]+(?:fr|rem|px|%))\s+(?:minmax\([^)]+\)|[\d.]+(?:fr|rem|px|%))/i.test(trackVal) && !/(?:repeat\(|\bauto\b.*\bauto\b)/i.test(trackVal);
+        if (isTwoCol) {
+          const clsList = selector.match(/\.[a-z0-9_-]+/gi) || [];
+          for (const c of clsList) twoColGridClasses.add(c.slice(1).toLowerCase());
+        }
+      }
 
       const absBlockIdx = baseOffset + bm.index;
       // v7.0 detect light/dark primary ground & dark rounded widget card classes
@@ -559,6 +599,40 @@ export function lintBuildDir(dirPath) {
     while ((cm = terraRe.exec(strippedForColors)) !== null) {
       terracottaHits.push({ hex: cm[0].toLowerCase(), file, line: lineNumberAt(raw, cm.index), snippet: snippetAt(raw, cm.index) });
     }
+
+    // v7.1 scrollable-region-unfocusable (file-order independent)
+  if (hasCmdCodeOverflowX) {
+    for (const c of htmlCmdCodeCandidates) {
+      add(
+        'scrollable-region-unfocusable',
+        'error',
+        c.file,
+        c.line,
+        'Horizontally scrollable <code> inside command strip lacks tabindex="0" (triggers axe-core serious scrollable-region-focusable).',
+        c.snippet,
+      );
+    }
+  }
+
+  // v7.1 consecutive-split-layout (file-order independent)
+  const splitMatches = htmlSplitSectionRecords.filter((rec) => rec.tokens.some((tok) => twoColGridClasses.has(tok)));
+  if (splitMatches.length >= 4) {
+    const first = splitMatches[0];
+    add(
+      'consecutive-split-layout',
+      'warning',
+      first.file,
+      first.line,
+      `${splitMatches.length} sections reuse 2-column split grids; vary chapter silhouettes (full-bleed band, centered showcase, horizontal ledger).`,
+      first.snippet,
+    );
+  }
+
+  // v7.1 warm-espresso-peach-clone signals
+    const espMatch = /#0[89a-f]0[4-8]0[3-7]\b/i.exec(strippedForColors);
+    if (espMatch) espressoHits.push({ hex: espMatch[0].toLowerCase(), file, line: lineNumberAt(raw, espMatch.index), snippet: snippetAt(raw, espMatch.index) });
+    const peachMatch = /#(?:ffb[0-9a-f][89a-f][0-9a-f]|ffa[a-f][89a-f][0-9a-f])\b/i.exec(strippedForColors);
+    if (peachMatch) peachHits.push({ hex: peachMatch[0].toLowerCase(), file, line: lineNumberAt(raw, peachMatch.index), snippet: snippetAt(raw, peachMatch.index) });
 
     // v7.0 cyan-obsidian-dev-cliche palette signals
     const paleMatches = strippedForColors.match(/#(?:f[0-9a-f][f][0-9a-f]{3}|e[8-f]f[0-9a-f]{3})\b/gi);
@@ -772,8 +846,8 @@ export function lintBuildDir(dirPath) {
         add('status-dot-eyebrow', 'warning', file, lineNumberAt(raw, ledm.index), 'Decorative LED/pulsing status dot detected inside widget chrome or header; remove fake live indicators.', snippetAt(raw, ledm.index));
       }
 
-      // 11. v6.0 disguised-step-prefix (Proof A:, Step A, Step 01, 01 /, or bare 01/02/03 chapter numerals)
-      const prefixRe = /(?:^|[\s>])((?:Proof|Step)\s+(?:[A-Z]|\d{1,2})(?::|\b)|0\d\s*\/)/;
+      // 11. v6.0/v7.1 disguised-step-prefix (Proof A:, Step 1 of 4, PLATE I, DISCIPLINE II, PL-A, 01 /, or bare 01/02/03 numerals)
+      const prefixRe = /(?:^|[\s>])((?:Proof|Step)\s+(?:[A-Z]|\d{1,2})(?:\s+of\s+\d{1,2})?(?::|\b)|(?:PLATE|DISCIPLINE|CHAPTER|PART|PHASE)\s+(?:I{1,3}|IV|V|VI|\d{1,2})(?:\s*\/|\b)|PL-[A-Z]\b|0\d\s*\/)/i;
       const bareNumClassRe = /\b(?:numeral|chapter-num|chapter-numeral|section-num|section-number|step-num|step-number|index-num)\b/i;
       const headingTargets = findNestedElements(
         noComments,
@@ -783,7 +857,7 @@ export function lintBuildDir(dirPath) {
       for (const ht of headingTargets) {
         const isHeading = /^h[1-6]$/i.test(ht.match[1]);
         const attrStr = ht.match[2] || '';
-        const hasLabelClass = /class\s*=\s*["'][^"']*\b(?:kicker|eyebrow|step|label)\b/i.test(attrStr);
+        const hasLabelClass = /class\s*=\s*["'][^"']*\b(?:kicker|eyebrow|step|label|meta|tag|tnum|plate|discipline|code)\b/i.test(attrStr);
         const hasNumClass = /class\s*=\s*["'][^"']*["']/i.test(attrStr) && bareNumClassRe.test(attrStr);
         const innerText = ht.inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
         if (hasNumClass && /^0?[1-9]$/.test(innerText)) {
@@ -1142,7 +1216,7 @@ export function lintBuildDir(dirPath) {
         prevLevel = level;
       }
 
-      // 25. v7.0 staccato-slogan-spam ("X. Zero Y." / short period-terminated h1/h2 slogans)
+      // 25. v7.0/v7.1 staccato-slogan-spam ("X. Zero Y." / short or >=4 period-ended h1/h2 headings)
       const topHeadings = [];
       const h12Re = /<h([12])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
       let h12m;
@@ -1151,17 +1225,74 @@ export function lintBuildDir(dirPath) {
         if (txt) topHeadings.push({ txt, index: h12m.index });
       }
       const staccatoHits = topHeadings.filter((h) => /^[A-Z][^.!?\n]{2,40}\.\s+(?:Zero|No)\s+[^.!?\n]{2,30}\.?$/i.test(h.txt));
-      const shortPeriodHits = topHeadings.filter((h) => /\.$/.test(h.txt) && h.txt.split(/\s+/).filter(Boolean).length <= 6);
-      if (staccatoHits.length >= 2 || shortPeriodHits.length >= 4 || (staccatoHits.length >= 1 && shortPeriodHits.length >= 3)) {
-        const firstHit = staccatoHits[0] || shortPeriodHits[0];
+      const allPeriodHits = topHeadings.filter((h) => /\.$/.test(h.txt));
+      const shortPeriodHits = allPeriodHits.filter((h) => h.txt.split(/\s+/).filter(Boolean).length <= 6);
+      if (staccatoHits.length >= 2 || allPeriodHits.length >= 4 || (staccatoHits.length >= 1 && shortPeriodHits.length >= 3)) {
+        const firstHit = staccatoHits[0] || allPeriodHits[0];
         add(
           'staccato-slogan-spam',
           'warning',
           file,
           lineNumberAt(raw, firstHit.index),
-          `Repetitive staccato AI headline cadence detected (${staccatoHits.length} "X. Zero/No Y." pattern(s), ${shortPeriodHits.length} short period-ended h1/h2 headings). Write natural, concrete headlines.`,
+          `Repetitive AI headline cadence detected (${staccatoHits.length} "X. Zero/No Y." pattern(s), ${allPeriodHits.length} period-ended h1/h2 headings). Write natural, varied headlines.`,
           firstHit.txt.slice(0, 80),
         );
+      }
+
+      // 27. v7.1 fake-gps-coordinates (decorative °N / °E coordinates on non-map pages)
+      if (/\b(?:leaflet|mapbox|maplibre|geojson|terrain|elevation|hiking|weather|flight|maritime)\b/i.test(visible)) {
+        hasMapContext = true;
+      }
+      if (!hasMapContext) {
+        const gpsMatch = /\b\d{1,2}\.\d{1,4}\s*°\s*[NS]\b/i.exec(visible);
+        if (gpsMatch) {
+          add(
+            'fake-gps-coordinates',
+            'warning',
+            file,
+            lineNumberAt(raw, gpsMatch.index),
+            `Decorative GPS coordinates ("${gpsMatch[0]}") detected on a non-map page; remove synthetic telemetry garnish.`,
+            snippetAt(raw, gpsMatch.index),
+          );
+        }
+      }
+
+      // 28. v7.1 invalid-dialog-landmark (<aside|section|nav role="dialog|alertdialog">)
+      const dialogRe = /<(aside|section|nav)\b[^>]*\brole\s*=\s*["'](?:alert)?dialog["'][^>]*>/gi;
+      let dlm;
+      while ((dlm = dialogRe.exec(noComments)) !== null) {
+        add(
+          'invalid-dialog-landmark',
+          'warning',
+          file,
+          lineNumberAt(raw, dlm.index),
+          `role="dialog" on <${dlm[1].toLowerCase()}> triggers axe-core aria-allowed-role; use <div role="dialog"> or native <dialog>.`,
+          snippetAt(raw, dlm.index),
+        );
+      }
+
+      // 29. v7.1 collect cmd-strip <code> candidates (evaluated corpus-wide after CSS pass)
+      const cmdBlocks = findNestedElements(noComments, /<([a-z0-9]+)\b[^>]*class\s*=\s*["'][^"']*\b(?:cmd-strip|command-strip|cmd-bar|install-row)\b[^"']*["'][^>]*>/gi, (m) => m[1]);
+      for (const cb of cmdBlocks) {
+        const codeRe = /<code\b([^>]*)>/gi;
+        let cdm;
+        while ((cdm = codeRe.exec(cb.inner)) !== null) {
+          if (!/\btabindex\s*=/i.test(cdm[1] || '')) {
+            const absIdx = cb.index + cb.match[0].length + cdm.index;
+            htmlCmdCodeCandidates.push({ file, line: lineNumberAt(raw, absIdx), snippet: snippetAt(raw, absIdx) });
+          }
+        }
+      }
+
+      // 30. v7.1 collect section class tokens (evaluated corpus-wide after CSS pass)
+      for (const sb of sectionBlocks) {
+        const opening = sb.inner.slice(0, 320);
+        const clsMatches = opening.match(/class\s*=\s*["']([^"']*)["']/gi) || [];
+        const tokens = [];
+        for (const attr of clsMatches) {
+          tokens.push(...attr.replace(/^class\s*=\s*["']|["']$/gi, '').toLowerCase().split(/\s+/).filter(Boolean));
+        }
+        htmlSplitSectionRecords.push({ file, line: lineNumberAt(raw, sb.index), snippet: snippetAt(raw, sb.index), tokens });
       }
 
       // 26. v7.0 collect widget-card candidates & dock navs for cross-file checks
@@ -1420,6 +1551,63 @@ export function lintBuildDir(dirPath) {
       );
     }
   }
+
+  // v7.1 mobile-grid-clip-trap
+  if (hasRootOverflowClip && mobileBareOneFrHit) {
+    add(
+      'mobile-grid-clip-trap',
+      'warning',
+      mobileBareOneFrHit.file,
+      mobileBareOneFrHit.line,
+      'overflow-x: clip paired with bare mobile grid-template-columns: 1fr can silently slice wide children off-screen while faking 0px overflow; use minmax(0, 1fr) + min-width: 0.',
+      mobileBareOneFrHit.snippet,
+    );
+  }
+
+  // v7.1 scrollable-region-unfocusable (file-order independent)
+  if (hasCmdCodeOverflowX) {
+    for (const c of htmlCmdCodeCandidates) {
+      add(
+        'scrollable-region-unfocusable',
+        'error',
+        c.file,
+        c.line,
+        'Horizontally scrollable <code> inside command strip lacks tabindex="0" (triggers axe-core serious scrollable-region-focusable).',
+        c.snippet,
+      );
+    }
+  }
+
+  // v7.1 consecutive-split-layout (file-order independent)
+  const splitMatches = htmlSplitSectionRecords.filter((rec) => rec.tokens.some((tok) => twoColGridClasses.has(tok)));
+  if (splitMatches.length >= 4) {
+    const first = splitMatches[0];
+    add(
+      'consecutive-split-layout',
+      'warning',
+      first.file,
+      first.line,
+      `${splitMatches.length} sections reuse 2-column split grids; vary chapter silhouettes (full-bleed band, centered showcase, horizontal ledger).`,
+      first.snippet,
+    );
+  }
+
+  // v7.1 warm-espresso-peach-clone
+  if (espressoHits.length > 0 && peachHits.length > 0) {
+    const e = espressoHits[0];
+    const p = peachHits[0];
+    add(
+      'warm-espresso-peach-clone',
+      'warning',
+      p.file,
+      p.line,
+      `Dark-espresso + pastel-peach clone palette detected (${e.hex} paired with ${p.hex}). Rotate fresh hues or neutral-tinted grounds via kb_forge("palette", { hue }).`,
+      p.snippet,
+    );
+  }
+
+  // Suppress unused flag warning note (pre overflow checked when present inside HTML)
+  void hasPreOverflowX;
 
   const errorCount = issues.filter((i) => i.severity === 'error').length;
   const warningCount = issues.filter((i) => i.severity === 'warning').length;

@@ -1,6 +1,6 @@
 {
   "name": "web-design-book",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "private": true,
   "description": "Modular frontend design intelligence system for AI agents and Obsidian curation.",
   "type": "module",

@@ -63,7 +63,7 @@ Commands:
   checklist [--phase brief|build|review] [--archetype <a>] [--json]   Return milestone checklist
   refs [--mood <m>] [--archetype <a>] [--limit <n>] [--json]   List visual moodboard refs in .local/references/
   forge <blueprint|palette|type-scale|layout|foundation|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
-  lint --dir <path> [--json]                Run zero-token static anti-slop linter (38 rules, <60ms)
+  lint --dir <path> [--json]                Run zero-token static anti-slop linter (44 rules, <65ms)
   audit [--stale-days <n>] [--json]        Audit corpus health, staleness, and reference promotions`);
 }
 

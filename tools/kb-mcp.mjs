@@ -27,7 +27,7 @@ import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '7.0.0',
+  version: '7.1.0',
 };
 
 const TOOLS = [
@@ -302,7 +302,7 @@ const TOOLS = [
   {
     name: 'kb_lint',
     description:
-      'Run the zero-token <60ms static anti-slop linter (38 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, demo authenticity, or performance review). Includes v7.0 rules (toy-svg-diagram, bolted-hardware-metaphor, dark-widget-card-stack, cyan-obsidian-dev-cliche, staccato-slogan-spam, heading-order-skip, dimmed-contrast-trap, floating-dock-collision) plus all v6.6 rules.',
+      'Run the zero-token <65ms static anti-slop linter (44 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, demo authenticity, or performance review). Includes v7.1 rules (fake-gps-coordinates, scrollable-region-unfocusable, invalid-dialog-landmark, mobile-grid-clip-trap, warm-espresso-peach-clone, consecutive-split-layout) plus all v7.0 rules.',
     inputSchema: {
       type: 'object',
       properties: {

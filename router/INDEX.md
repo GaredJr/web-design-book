@@ -9,7 +9,7 @@ Total indexed documents: **46**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `anti-pattern-ai-slop` | [Gen-1 & Gen-2 AI Slop Visual & Motion Patterns](../kb/06-anti-patterns/gen1-gen2-ai-slop.md) | `micro` | 726 | `validated` |
-| `anti-pattern-clean-ai` | [Gen-3 Clean-AI Slop & Template Homogenization](../kb/06-anti-patterns/clean-ai-template-trap.md) | `micro` | 1413 | `validated` |
+| `anti-pattern-clean-ai` | [Gen-3 Clean-AI Slop & Template Homogenization](../kb/06-anti-patterns/clean-ai-template-trap.md) | `micro` | 1577 | `validated` |
 | `anti-pattern-copy-clutter` | [Copy Bloat, Redundant Eyebrows & Fake Telemetry Clutter](../kb/06-anti-patterns/copy-and-label-clutter.md) | `micro` | 832 | `validated` |
 
 ## archetypes
@@ -48,7 +48,7 @@ Total indexed documents: **46**
 |---|---|---|---:|---|
 | `foundation-color-materiality` | [Color Systems, Surfaces & Tactile Materiality](../kb/01-foundations/color-surfaces-materiality.md) | `standard` | 1401 | `validated` |
 | `foundation-hierarchy-composition` | [Visual Hierarchy & Frame-Breaking Composition](../kb/01-foundations/visual-hierarchy-composition.md) | `standard` | 1240 | `validated` |
-| `foundation-perf-a11y` | [60fps Performance & Inclusive Accessibility](../kb/01-foundations/performance-accessibility.md) | `standard` | 1471 | `validated` |
+| `foundation-perf-a11y` | [60fps Performance & Inclusive Accessibility](../kb/01-foundations/performance-accessibility.md) | `standard` | 1556 | `validated` |
 | `foundation-spacing-grids` | [Spacing, Grids & Active Whitespace](../kb/01-foundations/spacing-grids-whitespace.md) | `standard` | 1274 | `validated` |
 | `foundation-typography` | [Typography Systems & Scale Contrast](../kb/01-foundations/typography-systems.md) | `standard` | 1156 | `validated` |
 
@@ -61,7 +61,7 @@ Total indexed documents: **46**
 | `motion-easing-springs` | [Easing Curves, Springs & Tactile Feedback](../kb/03-motion-interaction/easing-springs-tactility.md) | `micro` | 845 | `validated` |
 | `motion-micro-details` | [Genuine Craft Micro-Details vs. Superficial Clutter](../kb/03-motion-interaction/micro-details-vs-clutter.md) | `micro` | 912 | `validated` |
 | `motion-page-layout-transitions` | [Page, Route & Shared-Element Layout Transitions](../kb/03-motion-interaction/page-and-layout-transitions.md) | `standard` | 892 | `validated` |
-| `motion-real-demos` | [Real-Medium Interactive Proof & Anti-Toy-SVG Architecture](../kb/03-motion-interaction/real-medium-interactive-demos.md) | `standard` | 1371 | `validated` |
+| `motion-real-demos` | [Real-Medium Interactive Proof & Anti-Toy-SVG Architecture](../kb/03-motion-interaction/real-medium-interactive-demos.md) | `standard` | 1481 | `validated` |
 | `motion-scroll-choreography` | [Scroll-Driven Choreography & Narrative Pacing](../kb/03-motion-interaction/scroll-choreography.md) | `standard` | 828 | `validated` |
 
 ## references
@@ -85,7 +85,7 @@ Total indexed documents: **46**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `workflow-contributing` | [Authoring, Maintenance & Anti-Entropy Standards](../workflows/contributing.md) | `micro` | 658 | `validated` |
-| `workflow-design-process` | [4-Step Design Judgment Loop & Art-Direction Axes](../workflows/design-process.md) | `standard` | 998 | `validated` |
-| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 1552 | `validated` |
+| `workflow-design-process` | [4-Step Design Judgment Loop & Art-Direction Axes](../workflows/design-process.md) | `standard` | 1031 | `validated` |
+| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 1556 | `validated` |
 | `workflow-maintenance-ops` | [Steady-State Maintenance, Trend Decay & Native Refresh Ops](../workflows/maintenance-ops.md) | `micro` | 621 | `validated` |
 | `workflow-reference-analysis` | [Reference Dissection & Knowledge Promotion Protocol](../workflows/reference-analysis.md) | `standard` | 705 | `validated` |
