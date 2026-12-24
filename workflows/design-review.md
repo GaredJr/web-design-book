@@ -6,7 +6,7 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1407
+tokens_est: 1462
 requires: [workflow-design-process]
 related: []
 status: validated
@@ -30,11 +30,12 @@ Never judge visual quality from source code alone. Render the running site in a 
 
 ### The 4 Separate Visual Review Questions
 Answer each individually from rendered pixels (never lump into "looks clean"):
-1. **Composition:** Does each chapter earn its own spatial idiom with real pacing (rest vs. peaks), or do repeated labels, boxed widgets, and identical spacing read as a template?
+1. **Composition:** Does each chapter earn its own spatial silhouette (no consecutive `left-heading + right-block` sections), non-cloned navbar architecture, crisp icons across controls, and zero boring `<input type="range">` + preset-tab slider widgets?
 2. **Hierarchy:** Does each viewport (including maps, diagrams, and heroes) have ONE unmistakable primary focal anchor rather than equal-weight pins, badges, or competing cards?
 3. **Alignment:** Are headings, controls, gutters, and floating/rotated labels optically aligned across desktop, tablet, and mobile with zero clipping or overlap?
 4. **Section Connection:** Does the hero hand off naturally into the next chapter, and do interactive modules belong to one unified visual world rather than feeling like bolted-on widgets?
-5. **Originality / Anti-Clone Check:** Put this side-by-side with the KB's own showcase — would someone assume both used the same house template (`brand-matrix` + conveyor + `0 4px 0` paper card + mosaic + pixel monument)? Confirm static SVGs visibly render (no blank `IntersectionObserver` holes on full-page views). If cloned, strip the borrowed kit and rebuild around the subject's own visual world.
+5. **Living Motion Check:** Does the centerpiece actually feel alive (ambient motion + scroll/tactile response) rather than a dead static mockup?
+6. **Originality / Anti-Clone Check:** Put this side-by-side with the KB's own showcase — would someone assume both used the same house template (`brand-matrix` + conveyor + `0 4px 0` paper card + mosaic + pixel monument)? Confirm static SVGs visibly render (no blank `IntersectionObserver` holes on full-page views). If cloned, strip the borrowed kit and rebuild around the subject's own visual world.
 
 ### The 5-Axis Critique Audit
 1. **Art-Direction Alignment:** Does the rendered result genuinely match the 6-axis brief locked in [design-process.md](./design-process.md), or did it drift back toward a generic SaaS template?

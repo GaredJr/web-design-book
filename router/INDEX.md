@@ -9,7 +9,7 @@ Total indexed documents: **45**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `anti-pattern-ai-slop` | [Gen-1 & Gen-2 AI Slop Visual & Motion Patterns](../kb/06-anti-patterns/gen1-gen2-ai-slop.md) | `micro` | 726 | `validated` |
-| `anti-pattern-clean-ai` | [Gen-3 Clean-AI Slop & Template Homogenization](../kb/06-anti-patterns/clean-ai-template-trap.md) | `micro` | 1174 | `validated` |
+| `anti-pattern-clean-ai` | [Gen-3 Clean-AI Slop & Template Homogenization](../kb/06-anti-patterns/clean-ai-template-trap.md) | `micro` | 1257 | `validated` |
 | `anti-pattern-copy-clutter` | [Copy Bloat, Redundant Eyebrows & Fake Telemetry Clutter](../kb/06-anti-patterns/copy-and-label-clutter.md) | `micro` | 832 | `validated` |
 
 ## archetypes
@@ -27,7 +27,7 @@ Total indexed documents: **45**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `art-direction-axes-brief` | [Art-Direction Axes & Creative Brief Calibration](../kb/02-art-direction/axes-and-creative-brief.md) | `standard` | 937 | `validated` |
-| `art-direction-originality` | [Originality & Visual-First Storytelling](../kb/02-art-direction/originality-and-visual-storytelling.md) | `standard` | 1321 | `validated` |
+| `art-direction-originality` | [Originality & Visual-First Storytelling](../kb/02-art-direction/originality-and-visual-storytelling.md) | `standard` | 1158 | `validated` |
 
 ## engineering
 
@@ -48,7 +48,7 @@ Total indexed documents: **45**
 |---|---|---|---:|---|
 | `foundation-color-materiality` | [Color Systems, Surfaces & Tactile Materiality](../kb/01-foundations/color-surfaces-materiality.md) | `standard` | 1233 | `validated` |
 | `foundation-hierarchy-composition` | [Visual Hierarchy & Frame-Breaking Composition](../kb/01-foundations/visual-hierarchy-composition.md) | `standard` | 1240 | `validated` |
-| `foundation-perf-a11y` | [60fps Performance & Inclusive Accessibility](../kb/01-foundations/performance-accessibility.md) | `standard` | 1499 | `validated` |
+| `foundation-perf-a11y` | [60fps Performance & Inclusive Accessibility](../kb/01-foundations/performance-accessibility.md) | `standard` | 1471 | `validated` |
 | `foundation-spacing-grids` | [Spacing, Grids & Active Whitespace](../kb/01-foundations/spacing-grids-whitespace.md) | `standard` | 1274 | `validated` |
 | `foundation-typography` | [Typography Systems & Scale Contrast](../kb/01-foundations/typography-systems.md) | `standard` | 1156 | `validated` |
 
@@ -57,7 +57,7 @@ Total indexed documents: **45**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `motion-ambient-cursor` | [Continuous Ambient Motion & Cursor-Responsive Craft](../kb/03-motion-interaction/ambient-procedural-and-cursor.md) | `standard` | 861 | `validated` |
-| `motion-choreography` | [Motion Choreography, Stagger & Living Interfaces](../kb/03-motion-interaction/motion-choreography.md) | `standard` | 1013 | `validated` |
+| `motion-choreography` | [Motion Choreography, Stagger & Living Interfaces](../kb/03-motion-interaction/motion-choreography.md) | `standard` | 1086 | `validated` |
 | `motion-easing-springs` | [Easing Curves, Springs & Tactile Feedback](../kb/03-motion-interaction/easing-springs-tactility.md) | `micro` | 845 | `validated` |
 | `motion-micro-details` | [Genuine Craft Micro-Details vs. Superficial Clutter](../kb/03-motion-interaction/micro-details-vs-clutter.md) | `micro` | 912 | `validated` |
 | `motion-page-layout-transitions` | [Page, Route & Shared-Element Layout Transitions](../kb/03-motion-interaction/page-and-layout-transitions.md) | `standard` | 892 | `validated` |
@@ -84,7 +84,7 @@ Total indexed documents: **45**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `workflow-contributing` | [Authoring, Maintenance & Anti-Entropy Standards](../workflows/contributing.md) | `micro` | 658 | `validated` |
-| `workflow-design-process` | [4-Step Design Judgment Loop & Art-Direction Axes](../workflows/design-process.md) | `standard` | 898 | `validated` |
-| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 1407 | `validated` |
+| `workflow-design-process` | [4-Step Design Judgment Loop & Art-Direction Axes](../workflows/design-process.md) | `standard` | 1051 | `validated` |
+| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 1462 | `validated` |
 | `workflow-maintenance-ops` | [Steady-State Maintenance, Trend Decay & Native Refresh Ops](../workflows/maintenance-ops.md) | `micro` | 621 | `validated` |
 | `workflow-reference-analysis` | [Reference Dissection & Knowledge Promotion Protocol](../workflows/reference-analysis.md) | `standard` | 705 | `validated` |

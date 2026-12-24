@@ -21,16 +21,16 @@ description: >-
   Modular frontend design intelligence system for building exceptional, non-generic websites and web apps—covering art direction, visual hierarchy, typography, fluid motion choreography, native-first + modern stack engineering, WebGL craft, and AI-slop avoidance. Activate on any UI, landing page, portfolio, dashboard, e-commerce, or interactive web design/review task.
 ---
 
-# Frontend Design Knowledge Base (Global Pointer — v6.5)
+# Frontend Design Knowledge Base (Global Pointer — v6.6)
 
 Central KB repository on this machine: \`${repoRootPosix}\`
 
-## Retrieval Protocol (v6.5 Ultra-Lean Workflow)
+## Retrieval Protocol (v6.6 Ultra-Lean Workflow)
 
-1. **Compact Route & Fresh Territory:** Call \`kb_route({ task, archetype, stack, budget, compact: true })\` + \`kb_read({ ids, mode: "compact" })\` and inspect 2–3 images via \`kb_visual_refs({ mood, archetype })\`. Sketch 3 divergent concepts, **kill Concept #1**, pick a fresh **Aesthetic Territory** + **unique bespoke brand mark** (never clone the KB showcase formula), assign distinct chapter idioms + Hero→Ch2 handoff, and keep 1 focal anchor per viewport (incl. maps/pins).
-2. **Utility Forges vs. Opt-In Aesthetics:** Use neutral utility forges (\`palette --hue\`, \`type-scale\`, \`layout\`, \`icons\` or bundled Lucide from Pass 1). Treat \`iso-stage\`, \`conveyor-stage\`, \`sprite\`, \`monument\`, and \`mosaic\` as **strictly opt-in** (max 1 only when playful craft fits; skip for editorial, cinema, hardware, luxury, or dashboards). Render lightweight SVGs inline with \`content-visibility: auto\` (never scroll-only blank boxes), guard mobile \`overflow-x\` + \`44px\` touch targets, and keep JS lean (\`<= 30 KB\` gzipped without WebGL/R3F). Load \`kb_engine({ name })\` on demand.
-3. **Static Lint (Hygiene Floor Only):** Call \`kb_lint({ dir })\` (\`27\` rules, \`<50ms\`, \`0\` tokens). **Never treat a clean build + zero-warning lint as proof of strong design.**
-4. **Visual + Perf QA & Honest Handoff:** Run \`node "${repoRootPosix}/eval/measure.mjs" --dir <build> --out <qa>\` + \`kb_checklist({ phase: "review" })\`. Answer **Composition, Hierarchy, Alignment, Section Connection, and Anti-Clone Check** separately on rendered viewports + Lighthouse mobile perf. If browser QA or Lighthouse is skipped or delegated, explicitly list every **Unverified** visual, interaction, and performance claim.
+1. **Compact Route, Territory & Nav Variety:** Call \`kb_route({ task, archetype, stack, budget, compact: true })\` + \`kb_read({ ids, mode: "compact" })\` + \`kb_visual_refs\`. Sketch 3 concepts, **kill #1**, pick a fresh **Aesthetic Territory**, **unique bespoke brand mark**, **non-cloned nav** (Split Masthead / Corner-Pinned / Vertical Rail / Bottom Dock / Icon Toolbar), rotate chapter silhouettes (max 1 \`left-heading + right-block\`), rotate fonts (don't default to \`Sora\`+\`Plus Jakarta Sans\`), and define Hero→Ch2 handoff.
+2. **Living Motion, Utility Forges & Budgets:** Lean JS (\`<= 30 KB\` gzipped without WebGL/R3F) NEVER means zero motion — ship **>= 2 lightweight layers** (ambient centerpiece + scroll choreography or tactile spring/pointer response). Use utilities (\`palette --hue\`, \`type-scale\`, \`layout\`, \`icons\` / Lucide, \`>= 3\` UI icons); opt-in workshop forges max 1. Ban \`<input type="range">\` + 3-tab slider demos and bare \`01/02\` numerals. Render static SVGs inline; guard mobile \`overflow-x\` + \`44px\` targets.
+3. **Static Lint (Hygiene Floor Only):** Call \`kb_lint({ dir })\` (\`30\` rules, \`<50ms\`, \`0\` tokens). **Never treat a clean build + zero-warning lint as proof of strong design.**
+4. **Visual + Perf QA & Honest Handoff:** Run \`node "${repoRootPosix}/eval/measure.mjs" --dir <build> --out <qa>\` + \`kb_checklist({ phase: "review" })\`. Answer **Composition, Hierarchy, Alignment, Section Connection, Living Motion, and Anti-Clone Check** separately on rendered viewports + Lighthouse mobile perf. If browser QA or Lighthouse is skipped or delegated, explicitly list every **Unverified** claim.
 
 **Fallback (No MCP):** Run \`node "${repoRootPosix}/tools/kb-cli.mjs" route --task "<task>" --compact\` or read \`${repoRootPosix}/AGENTS.md\` and \`${repoRootPosix}/router/task-router.md\`.
 

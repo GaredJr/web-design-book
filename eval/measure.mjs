@@ -141,6 +141,17 @@ async function measureViewport(browser, url, outDir, viewport) {
 
   let fullPath = null;
   if (viewport.captureFull) {
+    // Scroll-sweep so content-visibility: auto sections paint before full-page capture
+    await page.evaluate(async () => {
+      const step = Math.max(300, Math.floor((window.innerHeight || 800) * 0.8));
+      const maxY = document.documentElement.scrollHeight;
+      for (let y = 0; y <= maxY; y += step) {
+        window.scrollTo(0, y);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      window.scrollTo(0, 0);
+      await new Promise((r) => setTimeout(r, 120));
+    });
     fullPath = path.join(outDir, `${viewport.name}-full.png`);
     await page.screenshot({ path: fullPath, fullPage: true });
   }

@@ -26,7 +26,7 @@ import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '6.5.0',
+  version: '6.6.0',
 };
 
 const TOOLS = [
@@ -288,7 +288,7 @@ const TOOLS = [
   {
     name: 'kb_lint',
     description:
-      'Run the zero-token <50ms static anti-slop linter (27 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, hierarchy, transition, or performance review). Catches punctuation, Gen-4 beige/terracotta, missing fonts/weights, sub-13px sizes, double gutters, status dots, disguised step prefixes, control overload, copy spam, monogram/burger headers, missing UI icons, repeated section eyebrows, uniform section cadence, aria-label-on-generic, invalid-tabpanel-element, kb-house-uniform, and SVG/ARIA hygiene.',
+      'Run the zero-token <50ms static anti-slop linter (30 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, hierarchy, transition, motion, or performance review). Includes static-dead-page, boring-slider-demo, label-content-name-mismatch, aria-label-on-generic, invalid-tabpanel-element, kb-house-uniform, bare 01/02 numerals, tightened missing-ui-icons, repeated eyebrows, and uniform section cadence.',
     inputSchema: {
       type: 'object',
       properties: {

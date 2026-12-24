@@ -55,7 +55,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1499,
+      "tokens_est": 1471,
       "principles_tokens_est": 902,
       "compact_tokens_est": 222,
       "requires": [],
@@ -260,8 +260,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1321,
-      "principles_tokens_est": 1030,
+      "tokens_est": 1158,
+      "principles_tokens_est": 867,
       "compact_tokens_est": 227,
       "requires": [
         "art-direction-axes-brief"
@@ -287,8 +287,7 @@
         "Core Principles",
         "Show Visually Before Explaining With Text",
         "Physical & Conceptual Metaphors Over Generic Styling",
-        "Domain-Native Visual Territories & Unique Marks",
-        "Optional Workshop Aesthetic (Opt-In Only, Never Default)",
+        "Domain-Native Visual Territories, Navs & Unique Marks",
         "Escaping Sameness & Generic AI-Demo Skeletons",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",
@@ -432,9 +431,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1013,
-      "principles_tokens_est": 654,
-      "compact_tokens_est": 224,
+      "tokens_est": 1086,
+      "principles_tokens_est": 727,
+      "compact_tokens_est": 228,
       "requires": [
         "foundation-perf-a11y"
       ],
@@ -444,7 +443,7 @@
         "eng-modern-css-materials"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-24",
       "summary": {
         "use_when": "Orchestrating page entrances, scroll reveals, staggered lists, ambient motion, or live animated product previews.",
         "skip_when": "Tuning a single hover transition or static layout spacing (`motion-easing-springs` is cheaper for micro tweaks).",
@@ -1145,8 +1144,8 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 1174,
-      "principles_tokens_est": 930,
+      "tokens_est": 1257,
+      "principles_tokens_est": 1012,
       "compact_tokens_est": 204,
       "requires": [],
       "related": [
@@ -1754,9 +1753,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 898,
-      "principles_tokens_est": 667,
-      "compact_tokens_est": 203,
+      "tokens_est": 1051,
+      "principles_tokens_est": 821,
+      "compact_tokens_est": 213,
       "requires": [],
       "related": [
         "workflow-design-review"
@@ -1774,7 +1773,7 @@
         "4-Step Design Judgment Loop & Art-Direction Axes",
         "Core Principles",
         "Phase A — Art-Direction Lock & Divergence (Before Coding)",
-        "Phase B — Interaction, Icons & Budgets",
+        "Phase B — Living Motion, Icons & Budgets",
         "Implementation Patterns",
         "Phase C — Craft, Copy Discipline & Micro-Detail Execution",
         "Phase D — Adversarial Visual QA",
@@ -1792,9 +1791,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1407,
-      "principles_tokens_est": 951,
-      "compact_tokens_est": 230,
+      "tokens_est": 1462,
+      "principles_tokens_est": 1006,
+      "compact_tokens_est": 235,
       "requires": [
         "workflow-design-process"
       ],

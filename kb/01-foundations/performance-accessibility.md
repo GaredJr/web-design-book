@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1499
+tokens_est: 1471
 requires: []
 related: [motion-choreography, eng-native-vs-library, workflow-design-review]
 status: validated
@@ -56,8 +56,8 @@ last_verified: 2026-12-24
 ```
 
 - **Pause Ambient Loops When Hidden:** Check `document.hidden` (`visibilitychange`) and `window.matchMedia('(prefers-reduced-motion: reduce)')` in JS animation controllers so background tabs burn zero CPU/GPU.
-- **Bundle Weight, Artwork Deferral & Mobile Performance (`>= 90` target):** Avoid shipping unused animation or UI libraries (prefer native CSS/WAAPI; keep content/marketing JS lean, e.g. `<= 30 KB` gzipped when WebGL/R3F isn't active). Prioritize LCP hero media (`fetchpriority="high"`, explicit dimensions), render lightweight static SVGs inline with `content-visibility: auto` (or preload via `requestIdleCallback`) — NEVER gate static SVG stages or footer wordmarks behind scroll-only `IntersectionObserver` dynamic imports that leave blank rectangles on fast scrolls or full-page captures. Reserve scroll-only lazy-mounting strictly for WebGL, heavy `<canvas>`, video, or third-party embeds, and rerun Lighthouse mobile (target `>= 90`) after major layout or bundle refactors.
-- **ARIA Generic & Tabpanel Guard:** Never place `aria-label` on generic `<div>`/`<span>` without a non-generic `role` (`region`, `img`, `group`) — triggers `aria-prohibited-attr`. Use `<div role="tabpanel">`, never `<article role="tabpanel">` or `<section role="tabpanel">` (`aria-allowed-role`).
+- **Bundle Weight, Artwork Deferral & Mobile Performance (`>= 90` target):** Avoid shipping unused animation or UI libraries (prefer native CSS/WAAPI; keep content/marketing JS lean, e.g. `<= 30 KB` gzipped when WebGL/R3F isn't active). Prioritize LCP hero media (`fetchpriority="high"`, explicit dimensions), render lightweight static SVGs inline (apply `content-visibility: auto` only to heavy offscreen SVG/canvas illustrations, never primary text rows), and reserve scroll-only lazy-mounting strictly for WebGL, heavy `<canvas>`, video, or embeds. Rerun Lighthouse mobile (target `>= 90`) after major refactors.
+- **ARIA Generic, Tabpanel & Name-Match Guard:** Never place `aria-label` on generic `<div>`/`<span>` without a non-generic `role` (`aria-prohibited-attr`), never put `role="tabpanel"` on `<article>`/`<section>` (`aria-allowed-role`), and ensure button/link `aria-label` contains its visible text verbatim or is omitted (`label-content-name-mismatch`).
 - **Zero Layout Shift (`CLS ≈ 0`):** Always set explicit `width`/`height` or `aspect-ratio` on images, videos, and canvas stages before media loads.
 
 ## Tradeoffs & Boundaries

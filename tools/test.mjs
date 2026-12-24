@@ -67,7 +67,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '6.5.0');
+    assert.equal(init.result.serverInfo.version, '6.6.0');
 
     notify('notifications/initialized');
 
@@ -747,7 +747,7 @@ async function runTests() {
   }
 
   const setupSrc = fs.readFileSync(path.join(REPO_ROOT, 'tools', 'setup.mjs'), 'utf8');
-  assert.ok(setupSrc.includes('v6.5 Ultra-Lean Workflow') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'));
+  assert.ok(setupSrc.includes('v6.6 Ultra-Lean Workflow') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'));
 
   console.log('All v6.4 checks passed.');
 
@@ -811,11 +811,66 @@ async function runTests() {
   const briefBlob = getChecklist({ phase: 'brief' }).items.join(' ');
   assert.ok(briefBlob.includes('Aesthetic Territory') && briefBlob.includes('brand-matrix'));
   const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
-  assert.ok(buildBlob.includes('blank boxes') && buildBlob.includes('44px'));
+  assert.ok(buildBlob.includes('content-visibility: auto') && buildBlob.includes('44px'));
   const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
-  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('27 static rules'));
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('30 static rules'));
 
   console.log('All v6.5 checks passed.');
+
+  console.log('14. Testing v6.6 static-dead-page, label-content-name-mismatch, boring-slider-demo, bare numerals & tightened icons...');
+  const v66DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v66-dirty-'));
+  try {
+    fs.writeFileSync(path.join(v66DirtyDir, 'styles.css'), 'body { color: #111; }', 'utf8');
+    fs.writeFileSync(
+      path.join(v66DirtyDir, 'index.html'),
+      `<!doctype html><html><head><title>Dead</title><link rel="stylesheet" href="styles.css"></head><body>
+<header><nav><a href="#a">One</a><a href="#b">Two</a><a href="#c">Three</a></nav></header>
+<section><span class="chapter-numeral">01</span><h1>Title</h1></section>
+<section><div role="tablist"><button role="tab">A</button><button role="tab">B</button><button role="tab">C</button></div><input type="range" min="0" max="10"></section>
+<section><button aria-label="Step backward">Prev frame</button><svg width="16" height="16"></svg></section>
+</body></html>`,
+      'utf8',
+    );
+    let v66DirtyOut = '';
+    try {
+      v66DirtyOut = runCli(['lint', '--dir', v66DirtyDir, '--json']);
+    } catch (err) {
+      assert.equal(err.status, 1, 'Expected lint exit code 1 on label-content-name-mismatch error');
+      v66DirtyOut = err.stdout;
+    }
+    const v66DirtyLint = JSON.parse(v66DirtyOut);
+    assert.equal(v66DirtyLint.ok, false);
+    const v66Rules = new Set(v66DirtyLint.issues.map((i) => i.rule));
+    for (const expected of ['label-content-name-mismatch', 'boring-slider-demo', 'static-dead-page', 'disguised-step-prefix', 'missing-ui-icons']) {
+      assert.ok(v66Rules.has(expected), `Expected rule "${expected}", got: ${Array.from(v66Rules).join(', ')}`);
+    }
+  } finally {
+    fs.rmSync(v66DirtyDir, { recursive: true, force: true });
+  }
+
+  const v66CleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v66-clean-'));
+  try {
+    const ic = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"></svg>';
+    fs.writeFileSync(path.join(v66CleanDir, 'styles.css'), '@keyframes drift { from { opacity: 0.9; } to { opacity: 1; } }', 'utf8');
+    fs.writeFileSync(
+      path.join(v66CleanDir, 'index.html'),
+      `<!doctype html><html><head><title>Alive</title><link rel="stylesheet" href="styles.css"></head><body>
+<header><nav><a href="#a">${ic}One</a><a href="#b">${ic}Two</a><a href="#c">${ic}Three</a></nav></header>
+<section><h1>Title</h1></section>
+<section><button aria-label="Prev frame (step back)">Prev frame</button></section>
+<section><button>Play</button><button>Reset</button></section>
+</body></html>`,
+      'utf8',
+    );
+    const v66CleanLint = JSON.parse(runCli(['lint', '--dir', v66CleanDir, '--json']));
+    assert.equal(v66CleanLint.ok, true);
+    assert.equal(v66CleanLint.errorCount, 0);
+    assert.equal(v66CleanLint.warningCount, 0, `Expected 0 warnings on clean v6.6 fixture, got: ${JSON.stringify(v66CleanLint.issues)}`);
+  } finally {
+    fs.rmSync(v66CleanDir, { recursive: true, force: true });
+  }
+
+  console.log('All v6.6 checks passed.');
 }
 
 runTests().catch((err) => {

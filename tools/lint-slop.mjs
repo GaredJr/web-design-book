@@ -409,6 +409,9 @@ export function lintBuildDir(dirPath) {
   const bandClassesWrappingContainer = [];
   const beigeHits = [];
   const workshopFingerprints = new Set();
+  let totalSectionCount = 0;
+  let hasLivingMotion = false;
+  let hasAssetFiles = false;
   const terracottaHits = [];
   let hasSpaceGrotesk = null;
   let hasInstrumentSerifItalic = null;
@@ -489,7 +492,9 @@ export function lintBuildDir(dirPath) {
     for (const f of parseGoogleFontFamilies(raw)) loadedFonts.add(f);
     for (const spec of parseGoogleFontWeightSpecs(raw, raw, file)) googleWeightSpecs.push(spec);
     if (ext === '.css') {
+      hasAssetFiles = true;
       const cleanCss = stripCssComments(raw);
+      if (/@keyframes\b|animation-timeline\s*:/i.test(cleanCss)) hasLivingMotion = true;
       for (const f of parseFontFaceFamilies(cleanCss)) loadedFonts.add(f);
       inspectCssForV6(cleanCss, raw, file, 0);
       if (/tabular-nums/i.test(cleanCss)) hasTabularNums = true;
@@ -564,6 +569,7 @@ export function lintBuildDir(dirPath) {
       // Inline <style> checks
       for (const blk of extractStyleBlocks(noComments)) {
         const cleanCss = stripCssComments(blk.content);
+        if (/@keyframes\b|animation-timeline\s*:/i.test(cleanCss)) hasLivingMotion = true;
         const contentOffset = raw.indexOf(blk.content, blk.index);
         for (const f of parseFontFaceFamilies(cleanCss)) loadedFonts.add(f);
         inspectCssForV6(cleanCss, raw, file, contentOffset >= 0 ? contentOffset : blk.index);
@@ -666,8 +672,9 @@ export function lintBuildDir(dirPath) {
         }
       }
 
-      // 11. v6.0 disguised-step-prefix (Proof A:, Step A, Step 01, 01 /)
+      // 11. v6.0 disguised-step-prefix (Proof A:, Step A, Step 01, 01 /, or bare 01/02/03 chapter numerals)
       const prefixRe = /(?:^|[\s>])((?:Proof|Step)\s+(?:[A-Z]|\d{1,2})(?::|\b)|0\d\s*\/)/;
+      const bareNumClassRe = /\b(?:numeral|chapter-num|chapter-numeral|section-num|section-number|step-num|step-number|index-num)\b/i;
       const headingTargets = findNestedElements(
         noComments,
         /<(h[1-6]|div|span|p)\b([^>]*)>/gi,
@@ -675,9 +682,22 @@ export function lintBuildDir(dirPath) {
       );
       for (const ht of headingTargets) {
         const isHeading = /^h[1-6]$/i.test(ht.match[1]);
-        const hasLabelClass = /class\s*=\s*["'][^"']*\b(?:kicker|eyebrow|step|label)\b/i.test(ht.match[2] || '');
-        if (!isHeading && !hasLabelClass) continue;
+        const attrStr = ht.match[2] || '';
+        const hasLabelClass = /class\s*=\s*["'][^"']*\b(?:kicker|eyebrow|step|label)\b/i.test(attrStr);
+        const hasNumClass = /class\s*=\s*["'][^"']*["']/i.test(attrStr) && bareNumClassRe.test(attrStr);
         const innerText = ht.inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (hasNumClass && /^0?[1-9]$/.test(innerText)) {
+          add(
+            'disguised-step-prefix',
+            'warning',
+            file,
+            lineNumberAt(raw, ht.index),
+            `Bare decorative section numeral "${innerText}" detected; remove artificial 01/02/03 chapter numbering.`,
+            innerText,
+          );
+          continue;
+        }
+        if (!isHeading && !hasLabelClass) continue;
         const pm = prefixRe.exec(innerText);
         if (pm) {
           add('disguised-step-prefix', 'warning', file, lineNumberAt(raw, ht.index), `Disguised sequence prefix "${pm[1].trim()}" detected in heading or label.`, innerText.slice(0, 80));
@@ -771,23 +791,38 @@ export function lintBuildDir(dirPath) {
         }
       }
 
-      // 16. v6.3 missing-ui-icons (multi-section pages with >=3 sections & >=4 controls and 0 small inline UI SVGs)
+      // 16. v6.3/v6.6 missing-ui-icons (multi-section pages: >=1 icon for 4-5 controls, >=3 icons for 6+ controls)
       const sectionMatches = noComments.match(/<section\b/gi) || [];
+      totalSectionCount += sectionMatches.length;
+      const inlineScriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+      let ism;
+      while ((ism = inlineScriptRe.exec(noComments)) !== null) {
+        if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|createSpring/i.test(ism[1] || '')) {
+          hasLivingMotion = true;
+        }
+      }
       const navBlocks = findNestedElements(noComments, /<(nav)\b[^>]*>/gi, (m) => m[1]);
       const buttonMatches = noComments.match(/<button\b/gi) || [];
       let navLinkCount = 0;
       for (const nb of navBlocks) {
         navLinkCount += (nb.inner.match(/<a\b/gi) || []).length;
       }
-      if (sectionMatches.length >= 3 && buttonMatches.length + navLinkCount >= 4) {
+      const totalControlCount = buttonMatches.length + navLinkCount;
+      if (sectionMatches.length >= 3 && totalControlCount >= 4) {
         const btnBlocks = findNestedElements(noComments, /<(button)\b[^>]*>/gi, (m) => m[1]);
         const dotBtnBlocks = findNestedElements(
           noComments,
           /<([a-z][a-z0-9-]*)\b[^>]*class\s*=\s*["'][^"']*\bbtn\b[^"']*["'][^>]*>/gi,
           (m) => m[1],
         );
-        const uiContainers = [...headerBlocks, ...navBlocks, ...btnBlocks, ...dotBtnBlocks];
-        const hasSmallUiSvg = uiContainers.some((uc) => {
+        const tabBlocks = findNestedElements(
+          noComments,
+          /<([a-z][a-z0-9-]*)\b[^>]*\brole\s*=\s*["']tab["'][^>]*>/gi,
+          (m) => m[1],
+        );
+        const uiContainers = [...headerBlocks, ...navBlocks, ...btnBlocks, ...dotBtnBlocks, ...tabBlocks];
+        const uiSvgKeys = new Set();
+        for (const uc of uiContainers) {
           const svgRe = /<svg\b([^>]*)>/gi;
           let sm;
           while ((sm = svgRe.exec(uc.inner)) !== null) {
@@ -797,18 +832,18 @@ export function lintBuildDir(dirPath) {
             const hm = /\bheight\s*=\s*["']?(\d+(?:\.\d+)?)(?:px)?["']?/i.exec(attrs);
             const wOk = !wm || Number.parseFloat(wm[1]) <= 64;
             const hOk = !hm || Number.parseFloat(hm[1]) <= 64;
-            if (wOk && hOk) return true;
+            if (wOk && hOk) uiSvgKeys.add(uc.index + uc.match[0].length + sm.index);
           }
-          return false;
-        });
-        if (!hasSmallUiSvg) {
+        }
+        const requiredIcons = totalControlCount >= 6 ? 3 : 1;
+        if (uiSvgKeys.size < requiredIcons) {
           add(
             'missing-ui-icons',
             'warning',
             file,
             1,
-            `Multi-section page (${sectionMatches.length} sections, ${buttonMatches.length + navLinkCount} controls) has 0 inline SVG UI icons inside <header>, <nav>, <button>, or .btn.`,
-            'Use crisp 16-18px inline SVG icons via kb_forge("icons").',
+            `Multi-section page (${sectionMatches.length} sections, ${totalControlCount} controls) has only ${uiSvgKeys.size} inline SVG UI icon(s) inside <header>, <nav>, <button>, .btn, or [role="tab"] (target >= ${requiredIcons}).`,
+            'Use crisp 16-18px inline SVG icons via kb_forge("icons") or bundled Lucide.',
           );
         }
       }
@@ -898,9 +933,66 @@ export function lintBuildDir(dirPath) {
           snippetAt(raw, tpm.index),
         );
       }
+
+      // 21. v6.6 label-content-name-mismatch (axe-core label-content-name-mismatch)
+      const interactiveBlocks = findNestedElements(
+        noComments,
+        /<(button|a)\b([^>]*)>/gi,
+        (m) => m[1],
+      );
+      for (const ib of interactiveBlocks) {
+        const tag = ib.match[1].toLowerCase();
+        const attrs = ib.match[2] || '';
+        const ariaMatch = /\baria-label\s*=\s*["']([^"']+)["']/i.exec(attrs);
+        if (!ariaMatch) continue;
+        const ariaLabel = ariaMatch[1].trim();
+        const strippedVis = ib.inner
+          .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, ' ')
+          .replace(/<span\b[^>]*class\s*=\s*["'][^"']*\b(?:sr-only|visually-hidden)\b[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, ' ')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/&[a-z#0-9]+;/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const alnumOnly = strippedVis.replace(/[^a-z0-9]/gi, '');
+        if (alnumOnly.length < 2) continue;
+        const normAria = ariaLabel.toLowerCase().replace(/\s+/g, ' ').trim();
+        const normVis = strippedVis.toLowerCase();
+        if (!normAria.includes(normVis)) {
+          add(
+            'label-content-name-mismatch',
+            'error',
+            file,
+            lineNumberAt(raw, ib.index),
+            `Visible text "${strippedVis}" on <${tag}> is not contained in aria-label="${ariaLabel}" (triggers axe-core label-content-name-mismatch); omit aria-label or include the visible text verbatim.`,
+            snippetAt(raw, ib.index),
+          );
+        }
+      }
+
+      // 22. v6.6 boring-slider-demo (<input type="range"> paired with tablist / >=3 preset tabs)
+      for (const sb of sectionBlocks) {
+        const hasRange = /<input\b[^>]*\btype\s*=\s*["']range["']/i.test(sb.inner);
+        if (!hasRange) continue;
+        const hasTablist = /\brole\s*=\s*["']tablist["']/i.test(sb.inner);
+        const tabHits = sb.inner.match(/\brole\s*=\s*["']tab["']|\bdata-(?:scenario|preset|demo|tab)\s*=/gi) || [];
+        if (hasTablist || tabHits.length >= 3) {
+          add(
+            'boring-slider-demo',
+            'warning',
+            file,
+            lineNumberAt(raw, sb.index),
+            'Range slider paired with preset tabs detected; replace generic AI slider-demo widgets with direct artifact manipulation, scroll-scrubbing, or live animated playback.',
+            snippetAt(raw, sb.index),
+          );
+        }
+      }
     }
 
     if (ext === '.js' || ext === '.mjs') {
+      hasAssetFiles = true;
+      if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|createSpring/i.test(raw)) {
+        hasLivingMotion = true;
+      }
       const literals = extractJsStringLiterals(raw);
       for (const lit of literals) {
         const s = lit.value;
@@ -1039,6 +1131,17 @@ export function lintBuildDir(dirPath) {
       1,
       `Detected ${workshopFingerprints.size} optional KB workshop generators stacked together (${list}). Avoid cloning the KB's own showcase formula; pick at most 1 opt-in stylistic forge only when the brief fits, and invent a domain-native visual world.`,
       list,
+    );
+  }
+
+  if (totalSectionCount >= 3 && hasAssetFiles && !hasLivingMotion) {
+    add(
+      'static-dead-page',
+      'warning',
+      files[0] || absDir,
+      1,
+      'Multi-section page has 0 CSS @keyframes, 0 animation-timeline rules, and 0 JS animation hooks; add at least 2 lightweight living motion layers (ambient centerpiece + scroll/tactile response).',
+      'Add @keyframes / animation-timeline / requestAnimationFrame',
     );
   }
 
