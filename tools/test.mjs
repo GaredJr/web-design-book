@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getChecklist } from './lib/kb-core.mjs';
 import { listForges } from './design-forge.mjs';
+import { getEffectCategories, loadCatalog } from './lib/creative-catalog.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,7 +68,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '7.1.0');
+    assert.equal(init.result.serverInfo.version, '7.5.0');
 
     notify('notifications/initialized');
 
@@ -110,7 +111,9 @@ async function testMcpFromForeignDir() {
     });
     assert.ok(!engineListRes.result.isError);
     const engineList = JSON.parse(engineListRes.result.content[0].text);
-    assert.equal(engineList.engines.length, 5);
+    assert.ok(engineList.engines.length >= 7, `Expected >= 7 engines, got ${engineList.engines.length}`);
+    assert.ok(engineList.engines.some((e) => e.name === 'choreo-motion'));
+    assert.ok(engineList.engines.some((e) => e.name === 'glsl-background-blitter'));
 
     const engineCodeRes = await request(11, 'tools/call', {
       name: 'kb_engine',
@@ -290,7 +293,8 @@ async function testMcpFromForeignDir() {
     assert.ok(!bpRes.result.isError);
     const bp = JSON.parse(bpRes.result.content[0].text);
     assert.ok(bp.demoMedium.engines.includes('live-dom-workbench'));
-    assert.ok(bp.chapters.length === 5);
+    assert.ok(bp.chapters.length >= 3 && bp.chapters.length <= 5);
+    assert.ok(bp.compositionArchetype && bp.typeVoice && bp.colorWorld && bp.motionGrammar && Array.isArray(bp.uxPriority));
 
     const palSchRes = await request(25, 'tools/call', {
       name: 'kb_forge',
@@ -324,21 +328,22 @@ async function testMcpFromForeignDir() {
 }
 
 async function runTests() {
-  console.log('1. Testing build-index and validate (46 documents + compact-cache.json)...');
+  console.log('1. Testing build-index and validate (50 validated documents + compact-cache.json)...');
   runCli(['build-index']);
   const valOut = runCli(['validate']);
-  assert.ok(valOut.includes('Validated 46 documents.'), `Unexpected validate output:\n${valOut}`);
+  const catalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'catalog.json'), 'utf8'));
+  const compactCache = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'compact-cache.json'), 'utf8'));
+  assert.ok(catalog.doc_count >= 50, `Expected >= 50 documents, got ${catalog.doc_count}`);
+  assert.ok(valOut.includes(`Validated ${catalog.doc_count} documents.`), `Unexpected validate output:\n${valOut}`);
   assert.ok(valOut.includes('0 errors, 0 broken links.'), `Unexpected validate output:\n${valOut}`);
   assert.ok(!valOut.includes('Warnings ('), `Unexpected warnings:\n${valOut}`);
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'catalog.json')));
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'INDEX.md')));
   assert.ok(fs.existsSync(path.join(REPO_ROOT, 'router', 'compact-cache.json')));
 
-  const catalog = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'catalog.json'), 'utf8'));
-  assert.equal(catalog.doc_count, 46);
-  const compactCache = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'router', 'compact-cache.json'), 'utf8'));
   assert.equal(compactCache.schema_version, 1);
-  assert.equal(Object.keys(compactCache.docs).length, 46);
+  assert.equal(Object.keys(compactCache.docs).length, catalog.doc_count);
+  assert.equal(catalog.docs.filter((d) => d.status === 'validated').length, 50);
   assert.ok(
     !catalog.docs.some((d) => /^(lab|eval|primitives|engines|router)\//.test(d.path)),
     'Quarantined directories and compact-cache.json must never appear in catalog.json'
@@ -512,8 +517,11 @@ async function runTests() {
 
   console.log('7. Testing corpus audit & headless primitives line cap...');
   const auditJson = JSON.parse(runCli(['audit', '--json']));
-  assert.equal(auditJson.doc_count, 46);
-  assert.equal(auditJson.unpromoted_references.length, 0);
+  assert.ok(auditJson.doc_count >= 50);
+  assert.equal(auditJson.by_status.validated, 50);
+  const validatedIds = new Set(catalog.docs.filter((d) => d.status === 'validated').map((d) => d.id));
+  const unpromotedValidated = auditJson.unpromoted_references.filter((r) => validatedIds.has(r.id));
+  assert.equal(unpromotedValidated.length, 0);
   assert.equal(auditJson.stale_docs.length, 0);
 
   const cssPath = path.join(REPO_ROOT, 'primitives', 'craft-base.css');
@@ -527,7 +535,9 @@ async function runTests() {
   console.log('8. Testing generative craft engines (<= 140 lines) and CLI refs/stage routes...');
   const enginesDir = path.join(REPO_ROOT, 'engines');
   const engineFiles = fs.readdirSync(enginesDir).filter((f) => f.endsWith('.mjs'));
-  assert.equal(engineFiles.length, 5);
+  assert.ok(engineFiles.length >= 7, `Expected >= 7 engines, got ${engineFiles.length}`);
+  assert.ok(engineFiles.includes('choreo-motion.mjs'));
+  assert.ok(engineFiles.includes('glsl-background-blitter.mjs'));
   for (const ef of engineFiles) {
     const lineCount = fs.readFileSync(path.join(enginesDir, ef), 'utf8').trimEnd().split('\n').length;
     assert.ok(lineCount <= 140, `Engine ${ef} exceeded 140-line cap: ${lineCount}`);
@@ -566,7 +576,7 @@ async function runTests() {
   assert.ok(compactReadOut.includes('#f4f0e6'));
 
   const forgeList = JSON.parse(runCli(['forge', 'list', '--json']));
-  assert.ok(Array.isArray(forgeList.forges) && forgeList.forges.length === 11, `Expected 11 forge generators, got ${forgeList.forges?.length}`);
+  assert.ok(Array.isArray(forgeList.forges) && forgeList.forges.length === 15, `Expected 15 forge generators, got ${forgeList.forges?.length}`);
   const forgePalCli = JSON.parse(runCli(['forge', 'palette', '--preset', 'cobalt-print', '--json']));
   assert.equal(forgePalCli.allPass, true);
   const forgeBotanical = JSON.parse(runCli(['forge', 'palette', '--preset', 'botanical-indigo', '--json']));
@@ -781,7 +791,7 @@ async function runTests() {
   }
 
   const setupSrc = fs.readFileSync(path.join(REPO_ROOT, 'tools', 'setup.mjs'), 'utf8');
-  assert.ok(setupSrc.includes('v7.1 Ultra-Lean Workflow') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'));
+  assert.ok(setupSrc.includes('v7.5 Ultra-Lean Workflow') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'));
 
   console.log('All v6.4 checks passed.');
 
@@ -847,7 +857,7 @@ async function runTests() {
   const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
   assert.ok(buildBlob.includes('--dock-clearance') && buildBlob.includes('scrollable-region-focusable'));
   const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
-  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('44 static rules') && reviewV65Blob.includes('17 v7QualityGates'));
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('50 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
 
   console.log('All v6.5 checks passed.');
 
@@ -1133,6 +1143,151 @@ html, body { overflow-x: clip; background: #101216; color: #f4f6f9; }
   }
 
   console.log('All v7.1 checks passed.');
+
+  console.log('17. Testing v7.5 curated color worlds, whisper/refined scales, creative blueprints, choreo-motion, ux-flow & 6 new lint rules...');
+  const choreoSrc = fs.readFileSync(path.join(REPO_ROOT, 'engines', 'choreo-motion.mjs'), 'utf8');
+  assert.ok(choreoSrc.includes('mountChoreoMotion') && choreoSrc.includes('aria-current'));
+  assert.ok(choreoSrc.trimEnd().split('\n').length <= 140, 'choreo-motion.mjs must stay <= 140 lines');
+
+  for (const preset of ['gallery-bone', 'chalk-klein', 'graphite-tungsten', 'monochrome-void', 'sage-mineral']) {
+    const p = JSON.parse(runCli(['forge', 'palette', '--preset', preset, '--json']));
+    assert.equal(p.allPass, true, `Expected preset ${preset} to pass WCAG >= 4.5:1`);
+    assert.equal(p.preset, preset);
+  }
+  const splitPal = JSON.parse(runCli(['forge', 'palette', '--hue', '220', '--harmony', 'split-temperature', '--dark', '--json']));
+  assert.equal(splitPal.allPass, true);
+  assert.equal(splitPal.harmony, 'split-temperature');
+  const monoPal = JSON.parse(runCli(['forge', 'palette', '--hue', '200', '--harmony', 'monochrome', '--light', '--json']));
+  assert.equal(monoPal.allPass, true);
+  assert.equal(monoPal.harmony, 'monochrome');
+
+  const whisperScale = JSON.parse(runCli(['forge', 'type-scale', '--density', 'whisper', '--json']));
+  const whisperH2Max = /,\s*([0-9.]+)rem\)$/i.exec(whisperScale.scale.h2);
+  const whisperHeroMax = /,\s*([0-9.]+)rem\)$/i.exec(whisperScale.scale.hero);
+  assert.ok(whisperH2Max && Number.parseFloat(whisperH2Max[1]) <= 2.0, `Expected whisper h2 max <= 2rem, got ${whisperScale.scale.h2}`);
+  assert.ok(whisperHeroMax && Number.parseFloat(whisperHeroMax[1]) <= 3.5, `Expected whisper hero max <= 3.5rem, got ${whisperScale.scale.hero}`);
+  const refinedScale = JSON.parse(runCli(['forge', 'type-scale', '--density', 'refined', '--json']));
+  assert.ok(refinedScale.density === 'refined' && refinedScale.css.includes('font-weight: 600'));
+
+  const seenArch = new Set();
+  for (let s = 1; s <= 12; s += 1) {
+    const bp75 = JSON.parse(runCli(['forge', 'blueprint', '--archetype', 'marketing', '--domain', `project-${s}`, '--seed', String(s), '--json']));
+    assert.ok(bp75.compositionArchetype && bp75.typeVoice && bp75.colorWorld?.preset && bp75.motionGrammar && bp75.uxPriority?.length >= 3);
+    seenArch.add(bp75.compositionArchetype);
+  }
+  assert.ok(seenArch.size >= 3, `Expected >= 3 distinct compositionArchetypes across seeds, got ${seenArch.size}`);
+
+  const uxRoute = JSON.parse(runCli(['route', '--task', 'improve ux flow, search filter feedback and navigation affordance', '--budget', 'standard', '--json']));
+  assert.ok(uxRoute.total_tokens_est <= 3500);
+  assert.ok(uxRoute.docs.some((d) => d.id === 'foundation-ux-flow'), 'Expected UX route to include foundation-ux-flow');
+
+  const v75DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v75-dirty-'));
+  try {
+    fs.writeFileSync(
+      path.join(v75DirtyDir, 'styles.css'),
+      `
+:root { --text-h2: clamp(2rem, 4vw, 3.8rem); }
+body { background: #ffffff; color: #111111; }
+.card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.feat-card { border: 1px solid #ddd; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+@keyframes pulse { from { opacity: 0.9; } to { opacity: 1; } }
+`,
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(v75DirtyDir, 'index.html'),
+      `<!doctype html><html><head><title>V75 Dirty</title><link rel="stylesheet" href="styles.css"></head><body>
+<section><h1>Unleash your next-generation workflow</h1><a href="#">Dead link</a><input type="search" placeholder="Search"></section>
+<section class="card-grid"><h2>First heading</h2><article class="feat-card">A</article><article class="feat-card">B</article><article class="feat-card">C</article></section>
+<section class="card-grid"><h2>Second heading</h2><article class="feat-card">D</article><article class="feat-card">E</article><article class="feat-card">F</article></section>
+<section><h2>Third heading</h2><div class="metric-val">1</div><div class="metric-val">2</div><div class="metric-val">3</div><div class="metric-val">4</div></section>
+<section><h2>Fourth heading</h2><div role="tablist"><button role="tab">npm</button><button role="tab">brew</button><button role="tab">cargo</button></div></section>
+</body></html>`,
+      'utf8',
+    );
+    const v75DirtyLint = JSON.parse(runCli(['lint', '--dir', v75DirtyDir, '--json']));
+    const v75Rules = new Set(v75DirtyLint.issues.map((i) => i.rule));
+    for (const expected of [
+      'dead-dummy-control',
+      'screaming-section-headings',
+      'monotonous-card-grid-slop',
+      'missing-ux-feedback',
+      'formulaic-funnel-cliche',
+      'generic-ai-buzzwords',
+    ]) {
+      assert.ok(v75Rules.has(expected), `Expected v7.5 rule "${expected}", got: ${Array.from(v75Rules).join(', ')}`);
+    }
+  } finally {
+    fs.rmSync(v75DirtyDir, { recursive: true, force: true });
+  }
+
+  const v75CleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v75-clean-'));
+  try {
+    const ic = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"></svg>';
+    fs.writeFileSync(
+      path.join(v75CleanDir, 'styles.css'),
+      `
+:root { --text-h2: clamp(1.375rem, 1.15rem + 0.85vw, 1.95rem); }
+body { background: #09090b; color: #f4f4f5; }
+:focus-visible { outline: 2px solid #f4f4f5; outline-offset: 2px; }
+[hidden] { display: none !important; }
+@keyframes drift { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+`,
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(v75CleanDir, 'app.js'),
+      'import { mountChoreoMotion } from "./choreo-motion.mjs"; mountChoreoMotion(document);',
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(v75CleanDir, 'index.html'),
+      `<!doctype html><html><head><title>Quiet Void</title><link rel="stylesheet" href="styles.css"></head><body>
+<header><nav><a href="#work" data-spy-link>${ic}Work</a><a href="#index" data-spy-link>${ic}Index</a><a href="#contact" data-spy-link>${ic}Contact</a></nav></header>
+<section class="hero-fold" data-band><h1>Still objects in quiet light</h1><input type="search" aria-label="Filter archive"></section>
+<section id="work" data-band><h2>Selected studies</h2><div aria-live="polite" id="status"></div></section>
+<section id="index" data-band><h2>Material archive</h2></section>
+<section id="contact" data-band><h2>Studio correspondence</h2></section>
+</body></html>`,
+      'utf8',
+    );
+    const v75CleanLint = JSON.parse(runCli(['lint', '--dir', v75CleanDir, '--json']));
+    assert.equal(v75CleanLint.ok, true);
+    assert.equal(v75CleanLint.errorCount, 0);
+    assert.equal(v75CleanLint.warningCount, 0, `Expected 0 warnings on clean v7.5 fixture, got: ${JSON.stringify(v75CleanLint.issues)}`);
+  } finally {
+    fs.rmSync(v75CleanDir, { recursive: true, force: true });
+  }
+
+  console.log('19. Testing creative-catalog counts, forge catalog/background/style/footer & palette --id...');
+  const creativeCat = loadCatalog();
+  assert.deepEqual(creativeCat.counts, {
+    palettes: 37,
+    styles: 22,
+    backgrounds: 22,
+    footers: 8,
+    effects: 201,
+    effectCategories: 10,
+    svgFilters: 4,
+    filmGrain: 1,
+    svgFiltersTotal: 5,
+    fontPairings: 45,
+  });
+  assert.equal(getEffectCategories().reduce((sum, c) => sum + c.count, 0), 201);
+  const catForge = JSON.parse(runCli(['forge', 'catalog', '--json'], os.tmpdir()));
+  assert.equal(catForge.counts.effects, 201);
+  const palId = JSON.parse(runCli(['forge', 'palette', '--id', 'farge-lido', '--json'], os.tmpdir()));
+  assert.equal(palId.allPass, true);
+  assert.equal(palId.surfaceInkDecoupled, true);
+  const bgId = JSON.parse(runCli(['forge', 'background', '--id', 'bak-filt', '--json'], os.tmpdir()));
+  assert.equal(bgId.engine, 'glsl-background-blitter');
+  const styleId = JSON.parse(runCli(['forge', 'style', '--id', 'stil-claymorphism', '--json'], os.tmpdir()));
+  assert.equal(styleId.svgFilter.id, 'f-leire');
+  const fotId = JSON.parse(runCli(['forge', 'footer', '--id', 'fot-lavering', '--json'], os.tmpdir()));
+  assert.equal(fotId.columns, 3);
+  assert.ok(fotId.css.includes('#FEF5E3') && fotId.css.includes('#14318F'), `Expected fot-lavering CSS to use scrim ground/text colors, got:\n${fotId.css}`);
+
+  console.log('All v7.5 checks passed.');
 }
 
 runTests().catch((err) => {

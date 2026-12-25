@@ -6,11 +6,11 @@ layer: engineering
 applies_to: [all]
 stack: [tailwind, css]
 budget_tier: micro
-tokens_est: 711
+tokens_est: 1067
 requires: []
-related: [foundation-color-materiality, eng-stack-react-next-astro, foundation-typography, anti-pattern-ai-slop]
+related: [foundation-color-materiality, art-direction-color-territories, eng-stack-react-next-astro, foundation-typography, anti-pattern-ai-slop]
 status: validated
-last_verified: 2026-12-16
+last_verified: 2026-12-25
 ---
 
 > **Decision Header**
@@ -45,6 +45,35 @@ last_verified: 2026-12-16
 
 - **Frosted Floating Islands:** `bg-white/90 backdrop-blur-xl ring-1 ring-slate-900/[0.08]` paired with a subtle top inset rim (`shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]`).
 - **Crisp Micro-Transitions:** `transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98]` — avoid `transition-all`!
+
+### Multi-Theme Polarity Switching & Scroll-Anchor Preservation
+When letting users swap palettes, light/dark modes, or specimen views without jarring layout jumps:
+- **Bind `@theme` to semantic `[data-theme]` custom properties** and include a dedicated `--color-surface-ink` (`--surface-ink`) token so flipped cards keep `>= 4.5:1` contrast (see [Color & Surface Territories](../../02-art-direction/color-and-surface-territories.md)):
+```css
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-surface-ink: var(--surface-ink);
+  --color-accent: var(--accent);
+}
+[data-theme="midnight"] {
+  --bg: oklch(0.16 0.03 255);
+  --surface: oklch(0.70 0.07 235);
+  --ink: oklch(0.95 0.01 255);
+  --surface-ink: oklch(0.18 0.03 255); /* flipped light panel keeps dark ink */
+}
+```
+- **Preserve the viewport midpoint across mode toggles:** If switching modes changes section heights (e.g., expanding reference frames or dense tables), capture the element at the viewport center before mutating state and compensate instantaneously:
+```js
+function toggleThemeWithAnchor(applyChange) {
+  const mid = innerHeight / 2;
+  const anchor = document.elementFromPoint(innerWidth / 2, mid);
+  const before = anchor?.getBoundingClientRect().top ?? 0;
+  applyChange();
+  if (anchor) window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' });
+}
+```
 
 ## Tradeoffs & Boundaries
 

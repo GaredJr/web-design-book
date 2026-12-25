@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1401
+tokens_est: 1418
 requires: []
 related: [eng-modern-css-materials, anti-pattern-ai-slop, ref-tactile-glass-hardware, ref-caveman-world-building]
 status: validated
@@ -24,8 +24,8 @@ last_verified: 2026-12-23
 
 ## Core Principles
 
-### Perceptual Restraint (60-30-10 & OKLCH Over Arbitrary Hex)
-- **60-30-10 Surface & Accent Budget:** Allocate roughly 60% to a hue-tinted neutral canvas (tinted cool stone, warm paper, or tinted obsidian—never dead flat gray), 30% to secondary elevated surfaces, and 10% to one accent reserved for the primary CTA; shrink any competing third hue.
+### Perceptual Restraint (90/8/2 Color Worlds & OKLCH)
+- **90/8/2 Neutral-Dominant Worlds:** Keep ~90% calm ground, ~8% tonal surface, and ~2% disciplined accent. Prefer curated presets (`gallery-bone`, `chalk-klein`, `graphite-tungsten`, `monochrome-void`, `sage-mineral`) or `palette --hue <deg> --harmony <neutral-signal|monochrome|split-temperature|saturated-block>` so hues elevate instead of washing every box.
 - **Perceptual Uniformity:** Author palettes in `oklch(L C H)` so hover shifts, borders, and surface steps preserve equal perceived brightness without muddy midtones.
 
 ### Atmospheric Gradients & Grain Over Flat Digital Glows

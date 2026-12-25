@@ -1,0 +1,2381 @@
+{
+  "schemaVersion": "1.0",
+  "proportionContract": {
+    "ground": 42,
+    "surface": 24,
+    "text": 14,
+    "muted": 10,
+    "accent": 10
+  },
+  "count": 37,
+  "palettes": [
+    {
+      "id": "farge-solhatt",
+      "name": "Butter Yellow, Chocolate & Cobalt",
+      "refNo": "Smørgul, sjokolade og kobolt",
+      "mood": "warm, sunny, high-contrast focal",
+      "polarity": "light",
+      "bgLuminance": 0.709,
+      "colors": {
+        "bg": "#FDD77A",
+        "surface": "#F4C95C",
+        "accent": "#0F41B5",
+        "text": "#421E0E",
+        "muted": "#6F4427",
+        "surfaceInk": "#421E0E",
+        "onAccent": "#FFFFFF"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#FDD77A",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#F4C95C",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#421E0E",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#6F4427",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#0F41B5",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 10.66,
+        "mutedOnGround": 5.99,
+        "accentInkOnAccent": 8.59,
+        "accentOnGround": 6.21,
+        "surfaceInkOnSurface": 9.38,
+        "textOnSurface": 9.38
+      },
+      "useCases": [
+        "summer apparel",
+        "artisan bakery",
+        "single-SKU launch",
+        "ice cream shop"
+      ],
+      "avoidNote": "Clashes with multi-color product catalogs.",
+      "pairedFonts": [
+        "Caprasimo"
+      ]
+    },
+    {
+      "id": "farge-lido",
+      "name": "Butter, Coral & Turquoise",
+      "refNo": "Smør, korall og turkis",
+      "mood": "coastal, playful, bright",
+      "polarity": "light",
+      "bgLuminance": 0.745,
+      "colors": {
+        "bg": "#F6DF95",
+        "surface": "#C45246",
+        "accent": "#008D91",
+        "text": "#3A1712",
+        "muted": "#7A3A2E",
+        "surfaceInk": "#FFFFFF",
+        "onAccent": "#000D0E"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#F6DF95",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#C45246",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#3A1712",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#7A3A2E",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#008D91",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": true,
+      "wcag": {
+        "textOnGround": 12.13,
+        "mutedOnGround": 6.43,
+        "accentInkOnAccent": 4.91,
+        "accentOnGround": 3.05,
+        "surfaceInkOnSurface": 4.52,
+        "textOnSurface": 3.54
+      },
+      "useCases": [
+        "beachwear",
+        "summer festival",
+        "gelato brand",
+        "resort booking"
+      ],
+      "avoidNote": "Too buoyant for sober financial or legal tools.",
+      "pairedFonts": [
+        "League Gothic"
+      ]
+    },
+    {
+      "id": "farge-dagstur",
+      "name": "Butter Yellow, Aubergine & Candy Pink",
+      "refNo": "Smørgul, aubergine og sukkertøyrosa",
+      "mood": "cheerful, retro-sweet, expressive",
+      "polarity": "light",
+      "bgLuminance": 0.762,
+      "colors": {
+        "bg": "#FFE16A",
+        "surface": "#FFF0AC",
+        "accent": "#FF79BD",
+        "text": "#4C1845",
+        "muted": "#74406A",
+        "surfaceInk": "#4C1845",
+        "onAccent": "#3A1035"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#FFE16A",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#FFF0AC",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#4C1845",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#74406A",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#FF79BD",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 10.65,
+        "mutedOnGround": 6.05,
+        "accentInkOnAccent": 6.68,
+        "accentOnGround": 1.86,
+        "surfaceInkOnSurface": 12.02,
+        "textOnSurface": 12.02
+      },
+      "useCases": [
+        "confectionery",
+        "day-trip travel",
+        "youth culture",
+        "pop-up events"
+      ],
+      "avoidNote": "Risky for dense editorial reading or corporate dashboards.",
+      "pairedFonts": [
+        "Baloo 2"
+      ]
+    },
+    {
+      "id": "farge-lakkrod",
+      "name": "Shell Pink, Oxblood & Lacquer Red",
+      "refNo": "Skjellrosa, okseblod og lakkrød",
+      "mood": "glossy, tactile, bold-feminine",
+      "polarity": "light",
+      "bgLuminance": 0.628,
+      "colors": {
+        "bg": "#E7C9C5",
+        "surface": "#F1DDDA",
+        "accent": "#C83B32",
+        "text": "#4A1823",
+        "muted": "#7A3F48",
+        "surfaceInk": "#4A1823",
+        "onAccent": "#FFFFFF"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#E7C9C5",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#F1DDDA",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#4A1823",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#7A3F48",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#C83B32",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 9.38,
+        "mutedOnGround": 5.15,
+        "accentInkOnAccent": 5.09,
+        "accentOnGround": 3.28,
+        "surfaceInkOnSurface": 11.13,
+        "textOnSurface": 11.13
+      },
+      "useCases": [
+        "beauty & nail care",
+        "fashion editorial",
+        "fragrance launch",
+        "boutique cafe"
+      ],
+      "avoidNote": "Can feel overly dramatic for neutral utility software.",
+      "pairedFonts": [
+        "Bodoni Moda"
+      ]
+    },
+    {
+      "id": "farge-bougainvillea",
+      "name": "Limewash, Olive & Bougainvillea",
+      "refNo": "Kalkvegg, oliven og bougainvillea",
+      "mood": "Mediterranean, sunlit, artisanal",
+      "polarity": "light",
+      "bgLuminance": 0.803,
+      "colors": {
+        "bg": "#EBE7E2",
+        "surface": "#DDD7CF",
+        "accent": "#D9399C",
+        "text": "#313607",
+        "muted": "#5A5E33",
+        "surfaceInk": "#313607",
+        "onAccent": "#0D0F02"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#EBE7E2",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#DDD7CF",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#313607",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#5A5E33",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#D9399C",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 10.27,
+        "mutedOnGround": 5.53,
+        "accentInkOnAccent": 4.62,
+        "accentOnGround": 3.4,
+        "surfaceInkOnSurface": 8.85,
+        "textOnSurface": 8.85
+      },
+      "useCases": [
+        "boutique hotel",
+        "restaurant menu",
+        "ceramic studio",
+        "travel journal"
+      ],
+      "avoidNote": "Faded ground reduces crispness in low-light kiosks.",
+      "pairedFonts": [
+        "Marcellus"
+      ]
+    },
+    {
+      "id": "farge-flamingo",
+      "name": "Flamingo, Plum & Electric Blue",
+      "refNo": "Flamingo, plomme og elektrisk blå",
+      "mood": "pop, electric, high-chroma",
+      "polarity": "light",
+      "bgLuminance": 0.666,
+      "colors": {
+        "bg": "#FAC7E1",
+        "surface": "#A5467C",
+        "accent": "#004AFD",
+        "text": "#2A0A1E",
+        "muted": "#7A2F5A",
+        "surfaceInk": "#FFFFFF",
+        "onAccent": "#FFFFFF"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#FAC7E1",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#A5467C",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#2A0A1E",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#7A2F5A",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#004AFD",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": true,
+      "wcag": {
+        "textOnGround": 12.34,
+        "mutedOnGround": 6.01,
+        "accentInkOnAccent": 6.18,
+        "accentOnGround": 4.21,
+        "surfaceInkOnSurface": 5.57,
+        "textOnSurface": 3.25
+      },
+      "useCases": [
+        "creative agency",
+        "music promo",
+        "drinkware launch",
+        "playful SaaS"
+      ],
+      "avoidNote": "Chromatic tension fatigues readers across long docs.",
+      "pairedFonts": [
+        "Schibsted Grotesk"
+      ]
+    },
+    {
+      "id": "farge-kirsebaer",
+      "name": "Milk, Cocoa & Morello Cherry",
+      "refNo": "Melk, kakao og morell",
+      "mood": "soft, appetizing, classic patisserie",
+      "polarity": "light",
+      "bgLuminance": 0.887,
+      "colors": {
+        "bg": "#FFF0DC",
+        "surface": "#F5E0C4",
+        "accent": "#CA184D",
+        "text": "#401E20",
+        "muted": "#7A5650",
+        "surfaceInk": "#401E20",
+        "onAccent": "#FFFFFF"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#FFF0DC",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#F5E0C4",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#401E20",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#7A5650",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#CA184D",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 13.16,
+        "mutedOnGround": 5.73,
+        "accentInkOnAccent": 5.6,
+        "accentOnGround": 5,
+        "surfaceInkOnSurface": 11.47,
+        "textOnSurface": 11.47
+      },
+      "useCases": [
+        "coffee roaster",
+        "patisserie",
+        "lifestyle newsletter",
+        "skincare"
+      ],
+      "avoidNote": "Lacks industrial edge for hardware or dev tools.",
+      "pairedFonts": [
+        "Gloock"
+      ]
+    },
+    {
+      "id": "farge-hagestol",
+      "name": "Oat, Pine & Khaki",
+      "refNo": "Havre, furu og kaki",
+      "mood": "calm, outdoor, grounded",
+      "polarity": "light",
+      "bgLuminance": 0.818,
+      "colors": {
+        "bg": "#EFE9DC",
+        "surface": "#E0D8C6",
+        "accent": "#DE6941",
+        "text": "#173C35",
+        "muted": "#4C675F",
+        "surfaceInk": "#173C35",
+        "onAccent": "#0A1F1B"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#EFE9DC",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#E0D8C6",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#173C35",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#4C675F",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#DE6941",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 10.01,
+        "mutedOnGround": 5.09,
+        "accentInkOnAccent": 5.06,
+        "accentOnGround": 2.8,
+        "surfaceInkOnSurface": 8.54,
+        "textOnSurface": 8.54
+      },
+      "useCases": [
+        "furniture brand",
+        "garden tools",
+        "outdoor gear",
+        "architecture portfolio"
+      ],
+      "avoidNote": "Subdued accents struggle in urgent alert dashboards.",
+      "pairedFonts": [
+        "Familjen Grotesk"
+      ]
+    },
+    {
+      "id": "farge-apotek",
+      "name": "Parchment, Olive & Lapis",
+      "refNo": "Pergament, oliven og lapis",
+      "mood": "scholarly, archival, trustworthy",
+      "polarity": "light",
+      "bgLuminance": 0.786,
+      "colors": {
+        "bg": "#EDE5D0",
+        "surface": "#F6F1E3",
+        "accent": "#284DA7",
+        "text": "#57603A",
+        "muted": "#5F6349",
+        "surfaceInk": "#57603A",
+        "onAccent": "#FFFFFF"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#EDE5D0",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#F6F1E3",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#57603A",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#5F6349",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#284DA7",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 5.33,
+        "mutedOnGround": 4.96,
+        "accentInkOnAccent": 7.75,
+        "accentOnGround": 6.17,
+        "surfaceInkOnSurface": 5.93,
+        "textOnSurface": 5.93
+      },
+      "useCases": [
+        "apothecary",
+        "bookshop",
+        "museum guide",
+        "botanical brand"
+      ],
+      "avoidNote": "Can read vintage when paired with tech-forward copy.",
+      "pairedFonts": [
+        "Shippori Mincho"
+      ]
+    },
+    {
+      "id": "farge-kaffebar",
+      "name": "Sage, Walnut & Amber",
+      "refNo": "Salvie, valnøtt og rav",
+      "mood": "cozy, mid-tone, tactile",
+      "polarity": "mid",
+      "bgLuminance": 0.346,
+      "colors": {
+        "bg": "#87A96B",
+        "surface": "#5A3E2B",
+        "accent": "#CC6E14",
+        "text": "#24160C",
+        "muted": "#3A2416",
+        "surfaceInk": "#F6EFE2",
+        "onAccent": "#24160C"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#87A96B",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#5A3E2B",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#24160C",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#3A2416",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#CC6E14",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": true,
+      "wcag": {
+        "textOnGround": 6.63,
+        "mutedOnGround": 5.48,
+        "accentInkOnAccent": 4.86,
+        "accentOnGround": 1.36,
+        "surfaceInkOnSurface": 8.51,
+        "textOnSurface": 1.81
+      },
+      "useCases": [
+        "neighborhood cafe",
+        "roastery",
+        "interior design",
+        "slow-living blog"
+      ],
+      "avoidNote": "Mid-tone surfaces need decoupled ink to keep AA contrast.",
+      "pairedFonts": [
+        "Bagel Fat One"
+      ]
+    },
+    {
+      "id": "farge-glassverk",
+      "name": "Linen, Espresso & Celadon",
+      "refNo": "Lin, espresso og celadon",
+      "mood": "refined, craft-focused, serene",
+      "polarity": "light",
+      "bgLuminance": 0.694,
+      "colors": {
+        "bg": "#E2D8C6",
+        "surface": "#EFE8DA",
+        "accent": "#A9C1A0",
+        "text": "#30251F",
+        "muted": "#63554A",
+        "surfaceInk": "#30251F",
+        "onAccent": "#30251F"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#E2D8C6",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#EFE8DA",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#30251F",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#63554A",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#A9C1A0",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 10.55,
+        "mutedOnGround": 5.08,
+        "accentInkOnAccent": 7.68,
+        "accentOnGround": 1.37,
+        "surfaceInkOnSurface": 12.22,
+        "textOnSurface": 12.22
+      },
+      "useCases": [
+        "glassware studio",
+        "spa & wellness",
+        "tea house",
+        "editorial monograph"
+      ],
+      "avoidNote": "Too quiet for loud promotional landing pages.",
+      "pairedFonts": [
+        "Italiana"
+      ]
+    },
+    {
+      "id": "farge-trykksak",
+      "name": "Newsprint, Ultramarine & Geranium",
+      "refNo": "Avispapir, ultramarin og geranium",
+      "mood": "print-editorial, crisp, civic",
+      "polarity": "light",
+      "bgLuminance": 0.83,
+      "colors": {
+        "bg": "#F0EBDA",
+        "surface": "#E3DCC6",
+        "accent": "#E94643",
+        "text": "#253FA4",
+        "muted": "#4A5A9E",
+        "surfaceInk": "#253FA4",
+        "onAccent": "#0A1030"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#F0EBDA",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#E3DCC6",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#253FA4",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#4A5A9E",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#E94643",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 7.57,
+        "mutedOnGround": 5.42,
+        "accentInkOnAccent": 4.8,
+        "accentOnGround": 3.25,
+        "surfaceInkOnSurface": 6.59,
+        "textOnSurface": 6.59
+      },
+      "useCases": [
+        "magazine",
+        "cultural institution",
+        "manifesto page",
+        "civic campaign"
+      ],
+      "avoidNote": "Needs clean photography; busy stock images fight the ink.",
+      "pairedFonts": [
+        "League Gothic"
+      ]
+    },
+    {
+      "id": "farge-krokus",
+      "name": "Forest, Sand & Crocus",
+      "refNo": "Skog, sand og krokuslilla",
+      "mood": "botanical, nocturnal, poetic",
+      "polarity": "dark",
+      "bgLuminance": 0.038,
+      "colors": {
+        "bg": "#1F3D2B",
+        "surface": "#2A4E38",
+        "accent": "#8B5CF6",
+        "text": "#E8DCC4",
+        "muted": "#B9BFA2",
+        "surfaceInk": "#E8DCC4",
+        "onAccent": "#040806"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#1F3D2B",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#2A4E38",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#E8DCC4",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#B9BFA2",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#8B5CF6",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 8.78,
+        "mutedOnGround": 6.27,
+        "accentInkOnAccent": 4.76,
+        "accentOnGround": 2.82,
+        "surfaceInkOnSurface": 6.89,
+        "textOnSurface": 6.89
+      },
+      "useCases": [
+        "floristry",
+        "nature retreat",
+        "independent cinema",
+        "sustainability report"
+      ],
+      "avoidNote": "Low-chroma sand requires disciplined text contrast checks.",
+      "pairedFonts": [
+        "Gloock"
+      ]
+    },
+    {
+      "id": "farge-bregne",
+      "name": "Chalk White, Forest Green & Acid Yellow",
+      "refNo": "Kalkhvit, skoggrønn og elektrisk gul",
+      "mood": "sharp, contemporary, energetic",
+      "polarity": "light",
+      "bgLuminance": 0.905,
+      "colors": {
+        "bg": "#F6F4EE",
+        "surface": "#E6E8DC",
+        "accent": "#E8FF3A",
+        "text": "#1F4D3A",
+        "muted": "#4A6A5A",
+        "surfaceInk": "#1F4D3A",
+        "onAccent": "#12301F"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#F6F4EE",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#E6E8DC",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#1F4D3A",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#4A6A5A",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#E8FF3A",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 8.75,
+        "mutedOnGround": 5.45,
+        "accentInkOnAccent": 12.8,
+        "accentOnGround": 1.02,
+        "surfaceInkOnSurface": 7.77,
+        "textOnSurface": 7.77
+      },
+      "useCases": [
+        "athletic gear",
+        "climate tech",
+        "music label",
+        "modern editorial"
+      ],
+      "avoidNote": "Acid accent loses impact if spread across large fills.",
+      "pairedFonts": [
+        "Familjen Grotesk"
+      ]
+    },
+    {
+      "id": "farge-oase",
+      "name": "Desert Ochre, Umber & Turquoise",
+      "refNo": "Ørkenoker, umbra og turkis",
+      "mood": "arid, jewel-accented, cinematic",
+      "polarity": "dark",
+      "bgLuminance": 0.2,
+      "colors": {
+        "bg": "#AE6C37",
+        "surface": "#2B1A12",
+        "accent": "#1FC7C9",
+        "text": "#120904",
+        "muted": "#1A0E07",
+        "surfaceInk": "#F3E3D0",
+        "onAccent": "#120904"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#AE6C37",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#2B1A12",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#120904",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#1A0E07",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#1FC7C9",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": true,
+      "wcag": {
+        "textOnGround": 4.69,
+        "mutedOnGround": 4.51,
+        "accentInkOnAccent": 9.44,
+        "accentOnGround": 2.01,
+        "surfaceInkOnSurface": 13.27,
+        "textOnSurface": 1.18
+      },
+      "useCases": [
+        "hospitality",
+        "documentary site",
+        "artisan textiles",
+        "travel story"
+      ],
+      "avoidNote": "Requires decoupled surface ink where light/dark planes swap.",
+      "pairedFonts": [
+        "Caprasimo"
+      ]
+    },
+    {
+      "id": "farge-solnedgang",
+      "name": "Midnight Blue & Sunset",
+      "refNo": "Mørkeblå og solnedgang",
+      "mood": "twilight, atmospheric, glowing",
+      "polarity": "dark",
+      "bgLuminance": 0.011,
+      "colors": {
+        "bg": "#0E1B36",
+        "surface": "#2F5FA7",
+        "accent": "#FF6B35",
+        "text": "#EEF3FC",
+        "muted": "#A9BBDD",
+        "surfaceInk": "#EEF3FC",
+        "onAccent": "#0E1B36"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#0E1B36",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#2F5FA7",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#EEF3FC",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#A9BBDD",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#FF6B35",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 15.35,
+        "mutedOnGround": 8.82,
+        "accentInkOnAccent": 6.03,
+        "accentOnGround": 6.03,
+        "surfaceInkOnSurface": 5.69,
+        "textOnSurface": 5.69
+      },
+      "useCases": [
+        "aviation or travel",
+        "evening event",
+        "audio app",
+        "storytelling hero"
+      ],
+      "avoidNote": "Avoid scattering warm glow behind dense form controls.",
+      "pairedFonts": [
+        "Schibsted Grotesk"
+      ]
+    },
+    {
+      "id": "farge-floyel",
+      "name": "Bottle Green, Bone & Vermilion",
+      "refNo": "Flaskegrønn, bein og sinober",
+      "mood": "rich, theatrical, heritage",
+      "polarity": "dark",
+      "bgLuminance": 0.03,
+      "colors": {
+        "bg": "#0F372B",
+        "surface": "#1A4A3B",
+        "accent": "#E8392B",
+        "text": "#EFE7DA",
+        "muted": "#A9BDAF",
+        "surfaceInk": "#EFE7DA",
+        "onAccent": "#04130E"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#0F372B",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#1A4A3B",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#EFE7DA",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#A9BDAF",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#E8392B",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 10.68,
+        "mutedOnGround": 6.61,
+        "accentInkOnAccent": 4.57,
+        "accentOnGround": 3.15,
+        "surfaceInkOnSurface": 8.2,
+        "textOnSurface": 8.2
+      },
+      "useCases": [
+        "wine bar",
+        "theatre season",
+        "watchmaker",
+        "dining room"
+      ],
+      "avoidNote": "Too heavy for light-hearted children or onboarding flows.",
+      "pairedFonts": [
+        "Elsie Swash Caps"
+      ]
+    },
+    {
+      "id": "farge-duftlys",
+      "name": "Tuxedo Black, Vanilla & Bordeaux",
+      "refNo": "Smokingsvart, vaniljekrem og bordeaux",
+      "mood": "intimate, luxurious, nocturnal",
+      "polarity": "dark",
+      "bgLuminance": 0.006,
+      "colors": {
+        "bg": "#111113",
+        "surface": "#22211F",
+        "accent": "#892131",
+        "text": "#F2E2B4",
+        "muted": "#AFA588",
+        "surfaceInk": "#F2E2B4",
+        "onAccent": "#F2E2B4"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#111113",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#22211F",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#F2E2B4",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#AFA588",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#892131",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 14.65,
+        "mutedOnGround": 7.69,
+        "accentInkOnAccent": 7.01,
+        "accentOnGround": 2.09,
+        "surfaceInkOnSurface": 12.5,
+        "textOnSurface": 12.5
+      },
+      "useCases": [
+        "home fragrance",
+        "fine dining",
+        "eveningwear",
+        "editorial portfolio"
+      ],
+      "avoidNote": "Can slip into generic luxury cliché without sharp typography.",
+      "pairedFonts": [
+        "Bodoni Moda"
+      ]
+    },
+    {
+      "id": "farge-matcha",
+      "name": "Plum, Rice & Matcha",
+      "refNo": "Plomme, ris og matcha",
+      "mood": "zen, culinary, contemporary-dark",
+      "polarity": "dark",
+      "bgLuminance": 0.015,
+      "colors": {
+        "bg": "#3D1219",
+        "surface": "#521C26",
+        "accent": "#95CA41",
+        "text": "#F7E9D7",
+        "muted": "#CDB3A6",
+        "surfaceInk": "#F7E9D7",
+        "onAccent": "#3D1219"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#3D1219",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#521C26",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#F7E9D7",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#CDB3A6",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#95CA41",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 13.54,
+        "mutedOnGround": 8.16,
+        "accentInkOnAccent": 8.32,
+        "accentOnGround": 8.32,
+        "surfaceInkOnSurface": 11.33,
+        "textOnSurface": 11.33
+      },
+      "useCases": [
+        "tea brand",
+        "minimalist restaurant",
+        "design studio",
+        "wellness journal"
+      ],
+      "avoidNote": "Keep imagery natural; neon photos break the organic balance.",
+      "pairedFonts": [
+        "Shippori Mincho"
+      ]
+    },
+    {
+      "id": "farge-scenelys",
+      "name": "Oxblood & Stage Light",
+      "refNo": "Okseblod og scenelys",
+      "mood": "dramatic, theatrical, focused",
+      "polarity": "dark",
+      "bgLuminance": 0.019,
+      "colors": {
+        "bg": "#4B1016",
+        "surface": "#5E1A20",
+        "accent": "#1AD4FF",
+        "text": "#F7B37C",
+        "muted": "#D79A6E",
+        "surfaceInk": "#F7B37C",
+        "onAccent": "#2A070B"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#4B1016",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#5E1A20",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#F7B37C",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#D79A6E",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#1AD4FF",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 8.44,
+        "mutedOnGround": 6.31,
+        "accentInkOnAccent": 10.5,
+        "accentOnGround": 8.6,
+        "surfaceInkOnSurface": 7.11,
+        "textOnSurface": 7.11
+      },
+      "useCases": [
+        "concert venue",
+        "film release",
+        "keynote deck",
+        "podcast showcase"
+      ],
+      "avoidNote": "High emotional heat is tiring for everyday admin interfaces.",
+      "pairedFonts": [
+        "Bungee"
+      ]
+    },
+    {
+      "id": "farge-gullskjot",
+      "name": "Indigo, Celadon & Gold",
+      "refNo": "Indigo, celadon og gull",
+      "mood": "ceremonial, poised, luminous",
+      "polarity": "dark",
+      "bgLuminance": 0.007,
+      "colors": {
+        "bg": "#0B1325",
+        "surface": "#16233A",
+        "accent": "#F2B53A",
+        "text": "#A9CDBE",
+        "muted": "#7FA095",
+        "surfaceInk": "#A9CDBE",
+        "onAccent": "#0B1325"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#0B1325",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#16233A",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#A9CDBE",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#7FA095",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#F2B53A",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 10.72,
+        "mutedOnGround": 6.49,
+        "accentInkOnAccent": 10.09,
+        "accentOnGround": 10.09,
+        "surfaceInkOnSurface": 9.11,
+        "textOnSurface": 9.11
+      },
+      "useCases": [
+        "jewelry",
+        "cultural gala",
+        "architecture monograph",
+        "boutique finance"
+      ],
+      "avoidNote": "Overusing gold lowers perceived craft immediately.",
+      "pairedFonts": [
+        "Marcellus"
+      ]
+    },
+    {
+      "id": "farge-flamenco",
+      "name": "Mulberry, Cream & Poppy",
+      "refNo": "Morbær, fløte og valmue",
+      "mood": "passionate, expressive, editorial",
+      "polarity": "dark",
+      "bgLuminance": 0.026,
+      "colors": {
+        "bg": "#40233D",
+        "surface": "#533150",
+        "accent": "#FF5146",
+        "text": "#F8E9CF",
+        "muted": "#CDB5BE",
+        "surfaceInk": "#F8E9CF",
+        "onAccent": "#1A0C18"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#40233D",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#533150",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#F8E9CF",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#CDB5BE",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#FF5146",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 11.5,
+        "mutedOnGround": 7.18,
+        "accentInkOnAccent": 5.87,
+        "accentOnGround": 4.27,
+        "surfaceInkOnSurface": 9.13,
+        "textOnSurface": 9.13
+      },
+      "useCases": [
+        "dance company",
+        "art exhibition",
+        "culinary festival",
+        "fashion lookbook"
+      ],
+      "avoidNote": "High saturation demands generous negative space.",
+      "pairedFonts": [
+        "Gloock"
+      ]
+    },
+    {
+      "id": "farge-nattskyer",
+      "name": "Obsidian, Ultramarine & Aqua",
+      "refNo": "Svart, ultramarin og akvablå",
+      "mood": "deep, oceanic, luminous",
+      "polarity": "dark",
+      "bgLuminance": 0.004,
+      "colors": {
+        "bg": "#090D16",
+        "surface": "#2E4AD1",
+        "accent": "#8CEAEF",
+        "text": "#ECE6DA",
+        "muted": "#9BA3B4",
+        "surfaceInk": "#ECE6DA",
+        "onAccent": "#090D16"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#090D16",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#2E4AD1",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#ECE6DA",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#9BA3B4",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#8CEAEF",
+          "share": 10
+        }
+      ],
+      "oklabGradient": true,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 15.63,
+        "mutedOnGround": 7.67,
+        "accentInkOnAccent": 14,
+        "accentOnGround": 14,
+        "surfaceInkOnSurface": 5.6,
+        "textOnSurface": 5.6
+      },
+      "useCases": [
+        "maritime tech",
+        "cloud infrastructure",
+        "night photography",
+        "creative coding"
+      ],
+      "avoidNote": "Avoid generic AI glow; let sharp typography anchor sections.",
+      "pairedFonts": [
+        "Gruppo"
+      ]
+    },
+    {
+      "id": "farge-lampelys",
+      "name": "Umber, Pale Gold & Warm Glow",
+      "refNo": "Brun, blekt gull og glødende gull",
+      "mood": "candlelit, nostalgic, intimate",
+      "polarity": "dark",
+      "bgLuminance": 0.005,
+      "colors": {
+        "bg": "#1A0D02",
+        "surface": "#603E1E",
+        "accent": "#FFC34D",
+        "text": "#F1D9A8",
+        "muted": "#BFA574",
+        "surfaceInk": "#F1D9A8",
+        "onAccent": "#1A0D02"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#1A0D02",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#603E1E",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#F1D9A8",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#BFA574",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#FFC34D",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 13.82,
+        "mutedOnGround": 8.03,
+        "accentInkOnAccent": 11.94,
+        "accentOnGround": 11.94,
+        "surfaceInkOnSurface": 6.91,
+        "textOnSurface": 6.91
+      },
+      "useCases": [
+        "record lounge",
+        "bakery evening menu",
+        "heritage craft",
+        "audio hardware"
+      ],
+      "avoidNote": "Can skew muddy if warm glow replaces crisp surface contrast.",
+      "pairedFonts": [
+        "Caprasimo"
+      ]
+    },
+    {
+      "id": "farge-manet",
+      "name": "Plum Black, Pearl & Glacial Mint",
+      "refNo": "Svart plomme, perle og bremint",
+      "mood": "bioluminescent, calm, speculative",
+      "polarity": "dark",
+      "bgLuminance": 0.01,
+      "colors": {
+        "bg": "#241427",
+        "surface": "#35213A",
+        "accent": "#A8F0D1",
+        "text": "#F2E9E5",
+        "muted": "#B5A3B5",
+        "surfaceInk": "#F2E9E5",
+        "onAccent": "#241427"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#241427",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#35213A",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#F2E9E5",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#B5A3B5",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#A8F0D1",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 14.58,
+        "mutedOnGround": 7.37,
+        "accentInkOnAccent": 13.33,
+        "accentOnGround": 13.33,
+        "surfaceInkOnSurface": 12.28,
+        "textOnSurface": 12.28
+      },
+      "useCases": [
+        "deep-sea science",
+        "synth plugin",
+        "experimental art",
+        "sci-fi showcase"
+      ],
+      "avoidNote": "Cool mint tint can clash with warm skin-tone photography.",
+      "pairedFonts": [
+        "Figtree"
+      ]
+    },
+    {
+      "id": "farge-nordlys",
+      "name": "Night, Ice & Aurora",
+      "refNo": "Natt, is og nordlys",
+      "mood": "arctic, expansive, crystalline",
+      "polarity": "dark",
+      "bgLuminance": 0.001,
+      "colors": {
+        "bg": "#000412",
+        "surface": "#0B1524",
+        "accent": "#2BF08A",
+        "text": "#E8EEF2",
+        "muted": "#93A0AE",
+        "surfaceInk": "#E8EEF2",
+        "onAccent": "#000412"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#000412",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#0B1524",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#E8EEF2",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#93A0AE",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#2BF08A",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 17.49,
+        "mutedOnGround": 7.68,
+        "accentInkOnAccent": 13.58,
+        "accentOnGround": 13.58,
+        "surfaceInkOnSurface": 15.64,
+        "textOnSurface": 15.64
+      },
+      "useCases": [
+        "Nordic travel",
+        "climate viz",
+        "observatory",
+        "atmospheric SaaS"
+      ],
+      "avoidNote": "Overused cyan-on-dark trope unless anchored with custom imagery.",
+      "pairedFonts": [
+        "Michroma"
+      ]
+    },
+    {
+      "id": "farge-morild",
+      "name": "Midnight, Violet & Ice Blue",
+      "refNo": "Midnatt, fiolett og isblå",
+      "mood": "nocturnal, electric, crisp",
+      "polarity": "dark",
+      "bgLuminance": 0.007,
+      "colors": {
+        "bg": "#16112B",
+        "surface": "#703DC6",
+        "accent": "#CBEAFB",
+        "text": "#F3F1FA",
+        "muted": "#A9A2C6",
+        "surfaceInk": "#F3F1FA",
+        "onAccent": "#16112B"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#16112B",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#703DC6",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#F3F1FA",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#A9A2C6",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#CBEAFB",
+          "share": 10
+        }
+      ],
+      "oklabGradient": true,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 16.34,
+        "mutedOnGround": 7.55,
+        "accentInkOnAccent": 14.53,
+        "accentOnGround": 14.53,
+        "surfaceInkOnSurface": 5.92,
+        "textOnSurface": 5.92
+      },
+      "useCases": [
+        "nightlife app",
+        "motion studio",
+        "music visualizer",
+        "developer event"
+      ],
+      "avoidNote": "Keep violet confined to gradients so text stays razor sharp.",
+      "pairedFonts": [
+        "Italiana"
+      ]
+    },
+    {
+      "id": "farge-neonskilt",
+      "name": "Black, Ice Blue & Magenta",
+      "refNo": "Svart, isblå og magenta",
+      "mood": "cyber-noir, kinetic, high-voltage",
+      "polarity": "dark",
+      "bgLuminance": 0.001,
+      "colors": {
+        "bg": "#020306",
+        "surface": "#0C141C",
+        "accent": "#FC36BE",
+        "text": "#7CE6FC",
+        "muted": "#8FA9B3",
+        "surfaceInk": "#7CE6FC",
+        "onAccent": "#020306"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#020306",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#0C141C",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#7CE6FC",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#8FA9B3",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#FC36BE",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 14.32,
+        "mutedOnGround": 8.34,
+        "accentInkOnAccent": 6.3,
+        "accentOnGround": 6.3,
+        "surfaceInkOnSurface": 12.88,
+        "textOnSurface": 12.88
+      },
+      "useCases": [
+        "esports",
+        "club night",
+        "hardware showcase",
+        "synthwave poster"
+      ],
+      "avoidNote": "Very high AI-slop risk if paired with generic glass cards.",
+      "pairedFonts": [
+        "Audiowide"
+      ]
+    },
+    {
+      "id": "farge-rodpenn",
+      "name": "Night Blue, Slate & Scarlet",
+      "refNo": "Natteblå, steinblå og skarlagen",
+      "mood": "editorial-dark, urgent, disciplined",
+      "polarity": "dark",
+      "bgLuminance": 0.014,
+      "colors": {
+        "bg": "#03203D",
+        "surface": "#639CC5",
+        "accent": "#EB2F33",
+        "text": "#F2F6FA",
+        "muted": "#9DB6CC",
+        "surfaceInk": "#03203D",
+        "onAccent": "#010A14"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#03203D",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#639CC5",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#F2F6FA",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#9DB6CC",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#EB2F33",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": true,
+      "wcag": {
+        "textOnGround": 15.13,
+        "mutedOnGround": 7.82,
+        "accentInkOnAccent": 4.73,
+        "accentOnGround": 3.9,
+        "surfaceInkOnSurface": 5.55,
+        "textOnSurface": 2.73
+      },
+      "useCases": [
+        "investigative journalism",
+        "security tool",
+        "sports broadcast",
+        "data alert UI"
+      ],
+      "avoidNote": "Reserve scarlet strictly for primary action or critical state.",
+      "pairedFonts": [
+        "Gloock"
+      ]
+    },
+    {
+      "id": "farge-festival",
+      "name": "Lime, Ink Black & Hot Pink",
+      "refNo": "Lime, svart og knallrosa",
+      "mood": "loud, rebellious, kinetic",
+      "polarity": "light",
+      "bgLuminance": 0.744,
+      "colors": {
+        "bg": "#C9EF35",
+        "surface": "#B4DA1F",
+        "accent": "#FF2E93",
+        "text": "#111111",
+        "muted": "#3F4A10",
+        "surfaceInk": "#111111",
+        "onAccent": "#111111"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#C9EF35",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#B4DA1F",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#111111",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#3F4A10",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#FF2E93",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 14.28,
+        "mutedOnGround": 7.22,
+        "accentInkOnAccent": 5.45,
+        "accentOnGround": 2.62,
+        "surfaceInkOnSurface": 11.68,
+        "textOnSurface": 11.68
+      },
+      "useCases": [
+        "music festival",
+        "streetwear drop",
+        "youth campaign",
+        "experimental zine"
+      ],
+      "avoidNote": "Unusable for quiet reading tools or institutional products.",
+      "pairedFonts": [
+        "Bungee"
+      ]
+    },
+    {
+      "id": "farge-urverk",
+      "name": "Charcoal, Silver & Signal Red",
+      "refNo": "Koks, sølv og signalrød",
+      "mood": "precision, industrial, mechanical",
+      "polarity": "dark",
+      "bgLuminance": 0.023,
+      "colors": {
+        "bg": "#2A2A2A",
+        "surface": "#383838",
+        "accent": "#E10600",
+        "text": "#C0C0C0",
+        "muted": "#9C9C9C",
+        "surfaceInk": "#C0C0C0",
+        "onAccent": "#FFFFFF"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#2A2A2A",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#383838",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#C0C0C0",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#9C9C9C",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#E10600",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 7.89,
+        "mutedOnGround": 5.23,
+        "accentInkOnAccent": 4.97,
+        "accentOnGround": 2.89,
+        "surfaceInkOnSurface": 6.44,
+        "textOnSurface": 6.44
+      },
+      "useCases": [
+        "horology",
+        "automotive",
+        "hardware engineering",
+        "audio console"
+      ],
+      "avoidNote": "Keep borders hairline-thin to avoid heavy dashboard chrome.",
+      "pairedFonts": [
+        "Albert Sans"
+      ]
+    },
+    {
+      "id": "farge-terrengsko",
+      "name": "Lavender, Plum Black & Acid Lemon",
+      "refNo": "Lavendel, svart plomme og syresitron",
+      "mood": "sporty, modern, unexpected",
+      "polarity": "light",
+      "bgLuminance": 0.678,
+      "colors": {
+        "bg": "#DCD2F4",
+        "surface": "#EEE9FA",
+        "accent": "#DFFF66",
+        "text": "#2A1937",
+        "muted": "#5B4A6B",
+        "surfaceInk": "#2A1937",
+        "onAccent": "#2A1937"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#DCD2F4",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#EEE9FA",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#2A1937",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#5B4A6B",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#DFFF66",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 11.27,
+        "mutedOnGround": 5.53,
+        "accentInkOnAccent": 14.41,
+        "accentOnGround": 1.28,
+        "surfaceInkOnSurface": 13.67,
+        "textOnSurface": 13.67
+      },
+      "useCases": [
+        "trail running",
+        "streetwear",
+        "fitness app",
+        "creative product launch"
+      ],
+      "avoidNote": "Acid lemon text fails WCAG on light backgrounds—use as fill only.",
+      "pairedFonts": [
+        "Onest"
+      ]
+    },
+    {
+      "id": "farge-stalis",
+      "name": "Black Ice, Frost & Signal Flare",
+      "refNo": "Svart is, frost og nødbluss",
+      "mood": "arctic-industrial, austere, sharp",
+      "polarity": "dark",
+      "bgLuminance": 0.01,
+      "colors": {
+        "bg": "#101B23",
+        "surface": "#1B2B36",
+        "accent": "#FF542B",
+        "text": "#CCEBED",
+        "muted": "#8FA9B0",
+        "surfaceInk": "#CCEBED",
+        "onAccent": "#101B23"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#101B23",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#1B2B36",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#CCEBED",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#8FA9B0",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#FF542B",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 13.86,
+        "mutedOnGround": 7.04,
+        "accentInkOnAccent": 5.45,
+        "accentOnGround": 5.45,
+        "surfaceInkOnSurface": 11.54,
+        "textOnSurface": 11.54
+      },
+      "useCases": [
+        "expedition gear",
+        "marine radar",
+        "telemetry dashboard",
+        "drone tech"
+      ],
+      "avoidNote": "Needs strict restraint so flare orange stays meaningful.",
+      "pairedFonts": [
+        "League Gothic"
+      ]
+    },
+    {
+      "id": "farge-startstrek",
+      "name": "Chalk, Ink & Acid Green",
+      "refNo": "Kritt, blekk og syregrønn",
+      "mood": "minimal-kinetic, athletic, crisp",
+      "polarity": "light",
+      "bgLuminance": 0.878,
+      "colors": {
+        "bg": "#F2F1EC",
+        "surface": "#E4E3DC",
+        "accent": "#B8FF2F",
+        "text": "#0C0C0E",
+        "muted": "#55554F",
+        "surfaceInk": "#0C0C0E",
+        "onAccent": "#0C0C0E"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#F2F1EC",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#E4E3DC",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#0C0C0E",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#55554F",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#B8FF2F",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 17.28,
+        "mutedOnGround": 6.64,
+        "accentInkOnAccent": 16.18,
+        "accentOnGround": 1.07,
+        "surfaceInkOnSurface": 15.19,
+        "textOnSurface": 15.19
+      },
+      "useCases": [
+        "running club",
+        "developer CLI",
+        "fintech challenger",
+        "conference site"
+      ],
+      "avoidNote": "White-on-acid fails contrast—always put ink black on acid fills.",
+      "pairedFonts": [
+        "League Gothic"
+      ]
+    },
+    {
+      "id": "farge-skyggelys",
+      "name": "Forest Green, Fuchsia & Lime",
+      "refNo": "Skoggrønn, fuksia og lime",
+      "mood": "electric-botanical, bold, edgy",
+      "polarity": "dark",
+      "bgLuminance": 0.024,
+      "colors": {
+        "bg": "#04321E",
+        "surface": "#D72F92",
+        "accent": "#CFF367",
+        "text": "#EEF3EA",
+        "muted": "#A3BDAD",
+        "surfaceInk": "#0A0508",
+        "onAccent": "#04321E"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#04321E",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#D72F92",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#EEF3EA",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#A3BDAD",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#CFF367",
+          "share": 10
+        }
+      ],
+      "oklabGradient": true,
+      "surfaceInkDecoupled": true,
+      "wcag": {
+        "textOnGround": 12.6,
+        "mutedOnGround": 7.05,
+        "accentInkOnAccent": 11.26,
+        "accentOnGround": 11.26,
+        "surfaceInkOnSurface": 4.54,
+        "textOnSurface": 3.96
+      },
+      "useCases": [
+        "night market",
+        "club culture",
+        "indie beverage",
+        "avant-garde portfolio"
+      ],
+      "avoidNote": "Ensure decoupled surface ink when alternating neon and deep green.",
+      "pairedFonts": [
+        "Dela Gothic One"
+      ]
+    },
+    {
+      "id": "farge-hjelm",
+      "name": "Dove Grey, Carbon & Violet",
+      "refNo": "Duegrå, karbon og fiolett",
+      "mood": "matte, technical, understated",
+      "polarity": "light",
+      "bgLuminance": 0.57,
+      "colors": {
+        "bg": "#C6C6D2",
+        "surface": "#B6B6C4",
+        "accent": "#7C23EB",
+        "text": "#121216",
+        "muted": "#3E3E4A",
+        "surfaceInk": "#121216",
+        "onAccent": "#FFFFFF"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#C6C6D2",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#B6B6C4",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#121216",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#3E3E4A",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#7C23EB",
+          "share": 10
+        }
+      ],
+      "oklabGradient": false,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 11.04,
+        "mutedOnGround": 6.23,
+        "accentInkOnAccent": 6.37,
+        "accentOnGround": 3.76,
+        "surfaceInkOnSurface": 9.32,
+        "textOnSurface": 9.32
+      },
+      "useCases": [
+        "cycling gear",
+        "industrial design",
+        "developer product",
+        "B2B analytics"
+      ],
+      "avoidNote": "Neutral grey base feels sterile without strong typography or motion.",
+      "pairedFonts": [
+        "Chakra Petch"
+      ]
+    },
+    {
+      "id": "farge-solverv",
+      "name": "Butter, Raspberry & Aubergine",
+      "refNo": "Smør, bringebær og aubergine",
+      "mood": "solstice, sculptural, vibrant-editorial",
+      "polarity": "light",
+      "bgLuminance": 0.68,
+      "colors": {
+        "bg": "#D7D7D7",
+        "surface": "#F7D37B",
+        "accent": "#CF386D",
+        "text": "#3D1C4F",
+        "muted": "#5A4168",
+        "surfaceInk": "#3D1C4F",
+        "onAccent": "#FFFFFF"
+      },
+      "swatches": [
+        {
+          "role": "ground",
+          "hex": "#D7D7D7",
+          "share": 42
+        },
+        {
+          "role": "surface",
+          "hex": "#F7D37B",
+          "share": 24
+        },
+        {
+          "role": "text",
+          "hex": "#3D1C4F",
+          "share": 14
+        },
+        {
+          "role": "muted",
+          "hex": "#5A4168",
+          "share": 10
+        },
+        {
+          "role": "accent",
+          "hex": "#CF386D",
+          "share": 10
+        }
+      ],
+      "oklabGradient": true,
+      "surfaceInkDecoupled": false,
+      "wcag": {
+        "textOnGround": 9.88,
+        "mutedOnGround": 6.1,
+        "accentInkOnAccent": 4.73,
+        "accentOnGround": 3.29,
+        "surfaceInkOnSurface": 9.85,
+        "textOnSurface": 9.85
+      },
+      "useCases": [
+        "summer magazine",
+        "wine & food fest",
+        "design conference",
+        "beauty campaign"
+      ],
+      "avoidNote": "Blend via oklch to avoid muddy browns between butter and berry.",
+      "pairedFonts": [
+        "League Gothic"
+      ]
+    }
+  ]
+}

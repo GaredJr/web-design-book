@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "doc_count": 46,
+  "doc_count": 50,
   "docs": [
     {
       "id": "foundation-color-materiality",
@@ -13,9 +13,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1401,
-      "principles_tokens_est": 1022,
-      "compact_tokens_est": 210,
+      "tokens_est": 1418,
+      "principles_tokens_est": 1039,
+      "compact_tokens_est": 226,
       "requires": [],
       "related": [
         "eng-modern-css-materials",
@@ -35,7 +35,7 @@
       "headings": [
         "Color Systems, Surfaces & Tactile Materiality",
         "Core Principles",
-        "Perceptual Restraint (60-30-10 & OKLCH Over Arbitrary Hex)",
+        "Perceptual Restraint (90/8/2 Color Worlds & OKLCH)",
         "Atmospheric Gradients & Grain Over Flat Digital Glows",
         "Tactile Glass & Matte Hardware Materiality",
         "Surface Polarity Commitment & Safe Dimmed Ink",
@@ -134,8 +134,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1156,
-      "principles_tokens_est": 794,
+      "tokens_est": 1224,
+      "principles_tokens_est": 861,
       "compact_tokens_est": 217,
       "requires": [],
       "related": [
@@ -160,6 +160,51 @@
         "Numeric Precision (`tabular-nums`)",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
+      "id": "foundation-ux-flow",
+      "title": "UX Interaction, Affordances & Calm Flow",
+      "path": "kb/01-foundations/ux-interaction-and-flow.md",
+      "domain": "foundations",
+      "layer": "foundation",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [
+        "native",
+        "css",
+        "js"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 1135,
+      "principles_tokens_est": 763,
+      "compact_tokens_est": 228,
+      "requires": [],
+      "related": [
+        "foundation-hierarchy-composition",
+        "foundation-perf-a11y",
+        "motion-choreography"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-25",
+      "summary": {
+        "use_when": "Designing navigation, interactive controls, filters, drawers, forms, storefronts, dashboards, or any multi-section page users actually operate.",
+        "skip_when": "Auditing isolated shader math or raw typography ratios without interactive controls.",
+        "core_thesis": "Craft feels effortless when every control works, every action gives calm instant feedback, and each viewport serves one clear job without cognitive clutter.",
+        "key_tradeoffs": "Progressive disclosure keeps interfaces quiet and focused, but hiding primary actions behind nested menus adds friction for repeat users.",
+        "stop_reading_if": "You only need the interaction invariants and not the CSS/ARIA reference patterns below."
+      },
+      "headings": [
+        "UX Interaction, Affordances & Calm Flow",
+        "Core Principles",
+        "Zero Dead Controls & Honest Affordances",
+        "Immediate Feedback & Calm Micro-States",
+        "Effortless Wayfinding & Keyboard Flow",
+        "Cognitive Breathing Room & Restraint",
+        "Implementation Patterns",
+        "Tradeoffs & Failure Modes",
         "Related"
       ]
     },
@@ -247,6 +292,54 @@
       ]
     },
     {
+      "id": "art-direction-color-territories",
+      "title": "Color & Surface Territories, Polarity Flip & OKLab Blending",
+      "path": "kb/02-art-direction/color-and-surface-territories.md",
+      "domain": "art-direction",
+      "layer": "art-direction",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [
+        "css",
+        "tailwind"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 1225,
+      "principles_tokens_est": 765,
+      "compact_tokens_est": 212,
+      "requires": [
+        "foundation-color-materiality"
+      ],
+      "related": [
+        "eng-css-backgrounds",
+        "eng-modern-css-materials",
+        "eng-stack-tailwind",
+        "anti-pattern-clean-ai",
+        "ref-proverom-tlbonnerud"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-25",
+      "summary": {
+        "use_when": "Picking, remixing, or generating polarity, surface hierarchy, and gradients for a brief.",
+        "skip_when": "Auditing a locked design system or tuning only spacing/motion.",
+        "core_thesis": "Strong color worlds rely on `42/24/14/10/10` role balance, decoupled `--surface-ink` (`--q`) on flipped surfaces, and `in oklab` gradients—never verbatim preset copies.",
+        "key_tradeoffs": "One extra `--surface-ink` token prevents silent contrast failures on inverted cards.",
+        "stop_reading_if": "Your palette polarity is locked and WCAG-verified."
+      },
+      "headings": [
+        "Color & Surface Territories, Polarity Flip & OKLab Blending",
+        "Core Principles",
+        "1. The `42/24/14/10/10` Proportion Contract",
+        "2. Surface-Ink Decoupling (`--surface-ink` / `--q`)",
+        "3. Perceptually Uniform `in oklab` Gradients",
+        "4. Polarity-Grouped Mood Territories",
+        "Implementation Patterns",
+        "Tradeoffs & Boundaries",
+        "Related"
+      ]
+    },
+    {
       "id": "art-direction-originality",
       "title": "Originality & Visual-First Storytelling",
       "path": "kb/02-art-direction/originality-and-visual-storytelling.md",
@@ -261,9 +354,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1008,
-      "principles_tokens_est": 717,
-      "compact_tokens_est": 231,
+      "tokens_est": 1104,
+      "principles_tokens_est": 813,
+      "compact_tokens_est": 230,
       "requires": [
         "art-direction-axes-brief"
       ],
@@ -288,6 +381,7 @@
         "Core Principles",
         "Visual Centerpiece & Real-Medium Proof",
         "Physical & Conceptual Metaphors Over Generic Styling",
+        "6 Creative Composition Archetypes (Break the 5-Band Funnel)",
         "Domain-Native Visual Territories, Navs & Unique Marks",
         "Escaping Sameness & Generic AI-Demo Skeletons",
         "Implementation Patterns",
@@ -432,9 +526,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1086,
-      "principles_tokens_est": 727,
-      "compact_tokens_est": 228,
+      "tokens_est": 1161,
+      "principles_tokens_est": 802,
+      "compact_tokens_est": 232,
       "requires": [
         "foundation-perf-a11y"
       ],
@@ -520,7 +614,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1481,
+      "tokens_est": 1632,
       "principles_tokens_est": 1100,
       "compact_tokens_est": 234,
       "requires": [],
@@ -528,10 +622,11 @@
         "art-direction-originality",
         "anti-pattern-clean-ai",
         "motion-choreography",
-        "foundation-color-materiality"
+        "foundation-color-materiality",
+        "ref-proverom-tlbonnerud"
       ],
       "status": "validated",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-25",
       "summary": {
         "use_when": "Designing hero centerpieces, interactive product demos, architecture visuals, benchmarks, or developer-tool proofs.",
         "skip_when": "Tuning isolated text spacing, typography weights, or static footer links with no interactive showcase.",
@@ -548,6 +643,7 @@
         "4. Safe Contrast on Inactive Beats & Clear Fixed Chrome",
         "5. Grounded Copy Voice & Beyond-Wireframe Craft",
         "Implementation Patterns",
+        "Interactive Specimen & Effect Workbench Pattern",
         "Tradeoffs & Boundaries",
         "Related"
       ]
@@ -811,6 +907,57 @@
         "Category Clichés to Refuse",
         "Implementation Patterns",
         "Full-Bleed Canvas + HTML Overlay Architecture",
+        "Related"
+      ]
+    },
+    {
+      "id": "eng-css-backgrounds",
+      "title": "CSS Background, Filter & Procedural Texture Systems",
+      "path": "kb/05-engineering/native/css-background-and-texture-systems.md",
+      "domain": "engineering",
+      "layer": "engineering",
+      "applies_to": [
+        "all"
+      ],
+      "stack": [
+        "native",
+        "css",
+        "svg-filters",
+        "webgl2",
+        "webgpu"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 1315,
+      "principles_tokens_est": 795,
+      "compact_tokens_est": 211,
+      "requires": [
+        "foundation-color-materiality"
+      ],
+      "related": [
+        "eng-modern-css-materials",
+        "eng-native-webgl-shaders",
+        "art-direction-color-territories",
+        "ref-proverom-tlbonnerud"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-25",
+      "summary": {
+        "use_when": "Adding atmospheric gradients, grain, halftone/dither, SVG surface relief, or multi-canvas procedural shader backdrops.",
+        "skip_when": "Building dense data tables or dropping unmotivated neon blobs behind copy.",
+        "core_thesis": "Climb the lightest tier that delivers physical atmosphere—CSS `in oklab` + grain first, SVG filters for focal relief, single-context WebGL2 blitting for multi-panel previews, and WebGPU only inside lazy-loaded labs.",
+        "key_tradeoffs": "Richer atmosphere trades zero-JS simplicity for GPU cost and reduced-motion handling.",
+        "stop_reading_if": "Basic grain and glass recipes in `modern-css-motion-and-materials.md` suffice."
+      },
+      "headings": [
+        "CSS Background, Filter & Procedural Texture Systems",
+        "Core Principles",
+        "1. The 4-Tier Atmosphere Ladder",
+        "2. Procedural Background Taxonomy (`22` Archetypes)",
+        "3. SVG Filter Pipelines (`4` Recipes + Tileable Grain)",
+        "Implementation Patterns",
+        "Domain → Atmosphere Pairing Matrix",
+        "Retrieval via `kb_forge` & `kb_engine`",
+        "Tradeoffs & Boundaries",
         "Related"
       ]
     },
@@ -1104,18 +1251,19 @@
         "css"
       ],
       "budget_tier": "micro",
-      "tokens_est": 711,
-      "principles_tokens_est": 403,
+      "tokens_est": 1067,
+      "principles_tokens_est": 404,
       "compact_tokens_est": 170,
       "requires": [],
       "related": [
         "foundation-color-materiality",
+        "art-direction-color-territories",
         "eng-stack-react-next-astro",
         "foundation-typography",
         "anti-pattern-ai-slop"
       ],
       "status": "validated",
-      "last_verified": "2026-12-16",
+      "last_verified": "2026-12-25",
       "summary": {
         "use_when": "Styling a Tailwind CSS project so it looks bespoke and human-crafted rather than default Tailwind slate/indigo template output.",
         "skip_when": "Writing vanilla CSS without Tailwind or tuning 3D shaders.",
@@ -1128,6 +1276,7 @@
         "Core Principles",
         "Break Default Tailwind Reflexes",
         "Implementation Patterns",
+        "Multi-Theme Polarity Switching & Scroll-Anchor Preservation",
         "Tradeoffs & Boundaries",
         "Related"
       ]
@@ -1587,6 +1736,55 @@
       ]
     },
     {
+      "id": "ref-proverom-tlbonnerud",
+      "title": "Prøverommet — Creative Building Blocks & Remix Catalog",
+      "path": "kb/07-references/proverom-tlbonnerud.md",
+      "domain": "references",
+      "layer": "reference",
+      "applies_to": [
+        "portfolio-studio",
+        "marketing-product-landing",
+        "webgl-immersive",
+        "saas-dashboard"
+      ],
+      "stack": [
+        "vanilla-css",
+        "svg-filters",
+        "webgl2",
+        "webgpu"
+      ],
+      "budget_tier": "standard",
+      "tokens_est": 1360,
+      "principles_tokens_est": 808,
+      "compact_tokens_est": 218,
+      "requires": [],
+      "related": [
+        "art-direction-color-territories",
+        "eng-css-backgrounds",
+        "eng-stack-tailwind",
+        "motion-real-demos"
+      ],
+      "status": "validated",
+      "last_verified": "2026-12-25",
+      "summary": {
+        "use_when": "Finding reusable creative ingredients—palettes, surface styles, SVG filters, procedural backdrop archetypes, footer grids, fonts, or MIT WebGPU effects—to remix into fresh builds.",
+        "skip_when": "Looking for a site critique of the showroom page itself (this catalogs the **reusable elements**).",
+        "core_thesis": "Original craft emerges from cross-pollinating atomic ingredients—polarity-safe palettes, tactile filters, math backdrops, and footer grids—across new brand briefs.",
+        "key_tradeoffs": "Only compact metadata lives in `tools/data/proverom/`; binaries, proprietary shaders, and multi-MB bundles stay excluded.",
+        "stop_reading_if": "You already queried `kb_forge({ generator: \"catalog\" })`."
+      },
+      "headings": [
+        "Prøverommet — Creative Building Blocks & Remix Catalog",
+        "Core Principles",
+        "Catalog Inventory",
+        "Attribution & License Split",
+        "Implementation Patterns",
+        "How to Imagine & Remix Fresh Pairs",
+        "Promotion Tracker",
+        "Related"
+      ]
+    },
+    {
       "id": "ref-stripe-interactive-proof",
       "title": "Stripe — Interactive Product Proof & Editorial Lightness",
       "path": "kb/07-references/stripe-interactive-proof.md",
@@ -1797,9 +1995,9 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1031,
-      "principles_tokens_est": 801,
-      "compact_tokens_est": 235,
+      "tokens_est": 1024,
+      "principles_tokens_est": 794,
+      "compact_tokens_est": 234,
       "requires": [],
       "related": [
         "workflow-design-review"
@@ -1835,8 +2033,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1556,
-      "principles_tokens_est": 1082,
+      "tokens_est": 1590,
+      "principles_tokens_est": 1113,
       "compact_tokens_est": 238,
       "requires": [
         "workflow-design-process"
@@ -1854,7 +2052,7 @@
       "headings": [
         "Adversarial Visual QA & Critique Protocol",
         "Core Principles",
-        "The 7 Separate Visual Review Questions",
+        "The 8 Separate Visual Review Questions",
         "The 5-Axis Critique Audit",
         "Implementation Patterns",
         "Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)",

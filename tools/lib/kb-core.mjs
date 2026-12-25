@@ -855,16 +855,18 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
 
   const recommendedEnginesFor = (arch, taskText = '') => {
     const t = String(taskText || '').toLowerCase();
+    const isMultiBg = /\b(multi-canvas|shader gallery|background blitter|procedural backgrounds?|theme switcher|background gallery|backdrop)\b/i.test(t);
     const isHardware = /\b(hardware|audio|synth|synthesizer|preamp|speaker|camera|lens|watch|tactile|physical|turntable|dac)\b/i.test(t);
     const isDevSoftware = /\b(cli|devtool|developer|sdk|api|compiler|database|build|infra|cloud|terminal|syscall|ebpf|saas|dashboard|console|observability|ci)\b/i.test(t);
-    if (isHardware || arch === 'ecommerce') return ['tactile-spring-controls', 'webgl-light-field'];
-    if (isDevSoftware || arch === 'dashboard' || arch === 'saas') return ['live-dom-workbench', 'canvas-viz-stage'];
+    if (isMultiBg) return ['glsl-background-blitter', 'choreo-motion', 'kinetic-scroll-stage'];
+    if (isHardware || arch === 'ecommerce') return ['tactile-spring-controls', 'webgl-light-field', 'choreo-motion'];
+    if (isDevSoftware || arch === 'dashboard' || arch === 'saas') return ['live-dom-workbench', 'canvas-viz-stage', 'choreo-motion'];
     if (arch === 'marketing' || arch === 'portfolio' || arch === 'webgl' || arch === 'experimental') {
       return /\b(data|trace|chart|graph|viz|timeline|metrics|benchmark)\b/i.test(t)
-        ? ['canvas-viz-stage', 'kinetic-scroll-stage']
-        : ['webgl-light-field', 'kinetic-scroll-stage'];
+        ? ['canvas-viz-stage', 'choreo-motion', 'kinetic-scroll-stage']
+        : ['webgl-light-field', 'choreo-motion', 'kinetic-scroll-stage'];
     }
-    return ['kinetic-scroll-stage', 'canvas-viz-stage'];
+    return ['choreo-motion', 'kinetic-scroll-stage', 'canvas-viz-stage'];
   };
 
   if (normalizedStage === 'brief' || normalizedStage === 'review') {
@@ -1027,7 +1029,17 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
       }
     }
 
+    const wantsUx = /\b(ux|flow|usability|interaction|affordance|feedback|navigation|filter|search|form)\b/i.test(task);
+    if (wantsUx && doc.id === 'foundation-ux-flow') {
+      score += 36;
+      reasons.push('ux flow & interaction craft');
+    }
+
     if (normalizedStage === 'build') {
+      if (doc.id === 'foundation-ux-flow') {
+        score += 22;
+        reasons.push('ux flow & interaction craft');
+      }
       if (doc.id === 'motion-real-demos') {
         score += 32;
         reasons.push('real-medium interactive proof');
@@ -1059,6 +1071,10 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
         reasons.push('visual QA protocol');
       }
     } else if (normalizedBudget === 'deep') {
+      if (doc.id === 'foundation-ux-flow' && !wantsContributing && !wantsRefWorkflow) {
+        score += 22;
+        reasons.push('ux flow & interaction craft');
+      }
       if (doc.id === 'motion-real-demos' && !wantsContributing && !wantsRefWorkflow) {
         score += 36;
         reasons.push('real-medium demo architecture');
@@ -1262,21 +1278,21 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
   const normalized = (phase || 'review').toLowerCase();
   const checklists = {
     brief: [
-      'Call kb_forge({ generator: "blueprint", archetype, domain }) for 0-token divergence (incl. closingPattern rotation), call kb_visual_refs for 2–3 moodboard images, sketch 3 spatial concepts, and KILL Concept #1.',
+      'Call kb_forge({ generator: "blueprint", archetype, domain }) for 0-token divergence (compositionArchetype incl. Quiet Void, typeVoice whisper/refined/compact, colorWorld 90/8/2, motionGrammar, uxPriority, 3–5 varied chapters, closingPattern), call kb_visual_refs for 2–3 moodboard images, sketch 3 concepts, and KILL Concept #1.',
       'Pick a real-medium interactive proof matched to domain: live-dom-workbench or canvas-viz-stage for software/CLI/SaaS (NEVER toy <svg><rect> flowcharts, bolted rotary knobs, or gradient-rectangle hardware fakes); tactile-spring-controls ONLY for hardware/audio/physical products.',
-      'Commit to surface polarity & break palette clones (no 3+ dark rounded widget cards on pale ground, no pale-mint/obsidian/cyan dev cliché, no dark-espresso + pastel-peach #0b0605/#ffb199 clones, no warm-beige/terracotta uniform). Pick 1 of 5 non-cloned navs and vary chapter silhouettes (<4 two-column split grids).',
-      'Lock 1–10 scores on all 6 Axes, rotate fonts (scale down ultra-wide Syne heroes), ban period-ended heading habits (>=4 h1/h2 ending with "."), fake GPS coordinates (°N/°E), Step N of M / PLATE I / DISCIPLINE I prefixes, robotic CTAs, and LED dots.',
+      'Commit to 90/8/2 surface polarity & break palette clones (use gallery-bone, chalk-klein, graphite-tungsten, monochrome-void, sage-mineral or --harmony neutral-signal/monochrome/split-temperature; no 3+ dark cards on pale ground, no cyan-on-obsidian, no espresso/peach #0b0605/#ffb199, no beige/terracotta). Pick 1 of 5 non-cloned navs and vary silhouettes (<4 splits).',
+      'Lock 1–10 scores on all 6 Axes, match typeVoice (whisper/refined — stop screaming 80px+ headings on every screen), ban period-ended heading habits (>=4 h1/h2 ending with "."), fake GPS coordinates, Step N of M / PLATE I prefixes, dead href="#" links, generic AI buzzwords, and LED dots.',
     ],
     build: [
-      'Use palette --hue --scheme (neutral-tinted dark warm hues, rich gold/vermilion instead of peach, WCAG >=4.5:1 --ink-dim / --ink-dim-inv), type-scale (auto-scaled Syne hero + overflow-wrap + white-space: nowrap metrics), and layout (--dock-clearance: 5.5rem + minmax(0, 1fr) mobile grids so overflow-x: clip never slices content).',
-      'Mandatory Living Motion Budget (>=2 lightweight layers): continuous subtle ambient centerpiece life + scroll choreography or tactile response. Force immediate canvas paint on IntersectionObserver reveal (never blank deferred canvas). Keep data bars >=3:1 fill-to-track contrast.',
-      'Use utility forges (blueprint, palette, type-scale, layout, icons / bundled Lucide, >=3 UI icons); opt-in workshop forges max 1. Render static SVGs inline; enforce mobile overflow-x + 44px touch targets; rotate closing patterns (no cloned 3-tab dark CLI install box).',
+      'Use palette --preset / --hue --harmony --scheme (90/8/2 neutral-dominant restraint, WCAG >=4.5:1 --ink-dim / --ink-dim-inv), type-scale --density <whisper|refined|balanced|editorial|compact> (overflow-wrap + white-space: nowrap metrics), and layout (--dock-clearance: 5.5rem + minmax(0, 1fr) mobile grids).',
+      'Cohesive Living Motion (>=2 layers): mount engines/choreo-motion.mjs (never-blank [data-reveal], passive pointer sheen --mx/--my, --page-scroll/--band-progress, scroll-spy aria-current="location") + domain-matched engine. Force immediate canvas paint on IO reveal. Data bars >=3:1.',
+      'UX Interaction Craft: zero dead href="#" links, [hidden] { display: none !important; }, instant visual + aria-live="polite" feedback on filters/search/tabs/forms, :focus-visible outlines, Esc overlay dismissal, >=44px touch targets, >=3 inline UI icons, and rotated closing patterns.',
       'HTML/ARIA hygiene: sequential headings (h1 -> h2 -> h3), tabindex="0" on overflow-x: auto code strips (scrollable-region-focusable), <div role="dialog"> or <dialog> (never <aside role="dialog">), <div role="tabpanel">, zero aria-label on generic div/span, match button aria-labels verbatim.',
     ],
     review: [
-      'Run kb_lint (44 static rules, <65ms, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow, 0 axe-core violations, missingDeclaredFonts: [], and all 17 v7QualityGates true (incl. cleanLaptopFold, noFixedChromeOverlap, noInvisibleVisuals, zeroSmallTouchTargets, noClippedTextOrElements, goodCls).',
-      'Answer 7 separate visual review questions from rendered desktop/tablet/mobile pixels: (1) Composition (vary splits, break 1px wireframe box monotony), (2) Hierarchy, (3) Alignment (zero silent right-edge clipping or chopped headings), (4) Section Connection, (5) Living Motion, (6) Anti-Clone Check (no espresso/peach clone, no cloned 3-tab install footer), (7) Real-Medium Proof Check (no blank canvas, no gradient-rectangle hardware fakes).',
-      'Performance & AI-Slop Audit: check Lighthouse mobile (target >=90) after refactors, CLS <= 0.10, and scan for fake GPS coordinates, Step N of M / PLATE I prefixes, period-ended heading habits, dimmed-opacity contrast traps, LED dots, sub-13px text, and copy spam.',
+      'Run kb_lint (50 static rules, <70ms, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow, 0 axe-core violations, missingDeclaredFonts: [], and all 18 v7QualityGates true (incl. uxFocusReady, noClippedTextOrElements, goodCls, cleanLaptopFold, noFixedChromeOverlap, noInvisibleVisuals, zeroSmallTouchTargets).',
+      'Answer 8 separate visual review questions from rendered desktop/tablet/mobile pixels: (1) Composition (non-formulaic, vary splits, break box monotony), (2) Hierarchy (calm typeVoice, not screaming every screen), (3) Alignment (zero clipping/chopped headings), (4) Section Connection, (5) Living Motion, (6) Anti-Clone Check, (7) Real-Medium Proof Check, (8) Feel, Restraint & UX Flow (zero dead controls, instant feedback, breathing room).',
+      'Performance & AI-Slop Audit: check Lighthouse mobile (target >=90) after refactors, CLS <= 0.10, and scan for dead href="#", screaming >=54px h2 walls, monotonous card grids, missing :focus-visible/aria-live, formulaic funnel stacks, buzzwords, fake GPS, Step prefixes, LED dots, and sub-13px text.',
       'Honest Verification Ledger: separate Verified (tool, viewports, scores) from Unverified. If browser inspection, scroll transitions, rendered label bounds, or a post-refactor Lighthouse rerun was skipped/delegated, list every unverified claim explicitly.',
     ],
   };
@@ -1353,9 +1369,11 @@ export const ENGINES_DIR = path.join(REPO_ROOT, 'engines');
 export const REFS_DIR = path.join(REPO_ROOT, '.local', 'references');
 
 const ENGINE_PURPOSES = {
+  'choreo-motion': 'Page-wide tactile feel & wayfinding: never-blank [data-reveal] observer, passive pointer sheen (--mx/--my), --page-scroll / --band-progress, and aria-current="location" scroll-spy.',
   'canvas-viz-stage': 'HiDPI 2D <canvas> interactive stage (dpr<=2, offscreen sleep, spring-damped pointer scrub, reduced-motion static frame) for software/CLI/data proofs.',
   'live-dom-workbench': 'Real clickable/filterable DOM product-proof controller (keyboard nav, ARIA states, sliding translate3d indicator) replacing toy SVG flowcharts.',
   'webgl-light-field': 'Parameterized GLSL fBM optical caustics, specular pointer light drift, scroll uniform & film-grain dither.',
+  'glsl-background-blitter': 'Single-context offscreen WebGL2->2D multi-canvas background blitter (aurora, contour, ripple, grain-mesh, halftone; DPR<=1.5, >30ms throttle, pointer lerp 0.12, offscreen sleep, t=8.0 reduced-motion freeze).',
   'kinetic-scroll-stage': 'Native-scroll --stage-progress, bounded <=12% parallax, clip-path reveals & sticky chapter switching.',
   'tactile-spring-controls': 'Hardware/audio/physical products ONLY: damped spring physics, accessible role="slider" rotary dial with relay clicks, and bounded magnetic pull.',
 };

@@ -443,6 +443,17 @@ export function lintBuildDir(dirPath) {
   let hasMapContext = false;
   const htmlCmdCodeCandidates = [];
   const htmlSplitSectionRecords = [];
+  // v7.5 corpus accumulators
+  let totalH2Count = 0;
+  let screamingH2Hit = null;
+  const cardGridClasses = new Set();
+  const boxedCardClasses = new Set();
+  let hasFocusVisibleRule = false;
+  let hasAriaLiveAttr = false;
+  let hasInteractiveUxControls = false;
+  let hasStatWallSignal = false;
+  let lastSectionTabCount = 0;
+  const htmlCardGridSections = [];
 
   // Pass 0: collect CSS custom properties holding dark hex colors (e.g. --chassis: #0b1216)
   for (const f of files) {
@@ -486,7 +497,41 @@ export function lintBuildDir(dirPath) {
         if (/(?:cmd|command|snippet|install|beat)[^{]*\bcode\b/i.test(selector)) hasCmdCodeOverflowX = true;
         if (/\bpre\b/i.test(selector)) hasPreOverflowX = true;
       }
-      // Track 2-column CSS grid classes for consecutive-split-layout detection
+      if (/:focus-visible\b/i.test(selector)) {
+        hasFocusVisibleRule = true;
+      }
+
+      // v7.5 screaming-section-headings: capture max font-size on h2 or --text-h2
+      const h2MaxFromVal = (val) => {
+        const s = String(val || '').trim();
+        const clampParts = /^clamp\(\s*([^,]+),([^,]+),\s*([^)]+)\)/i.exec(s);
+        const target = clampParts ? clampParts[3].trim() : s;
+        const remM = /^([0-9]*\.?[0-9]+)rem$/i.exec(target);
+        if (remM) return Number.parseFloat(remM[1]) * 16;
+        const pxM = /^([0-9]*\.?[0-9]+)px$/i.exec(target);
+        if (pxM) return Number.parseFloat(pxM[1]);
+        return 0;
+      };
+      const textH2Var = /--text-h2\s*:\s*([^;]+)/i.exec(decls);
+      if (textH2Var) {
+        const maxPx = h2MaxFromVal(textH2Var[1]);
+        if (maxPx >= 54.4 && !screamingH2Hit) {
+          const absIdx = baseOffset + bm.index + bm[1].length + 1 + textH2Var.index;
+          screamingH2Hit = { px: maxPx, file, line: lineNumberAt(raw, absIdx), snippet: snippetAt(raw, absIdx) };
+        }
+      }
+      if (selector.split(',').some((p) => { const t = p.trim().toLowerCase(); return t === 'h2' || t.endsWith(' h2'); })) {
+        const fsM = /\bfont-size\s*:\s*([^;]+)/i.exec(decls);
+        if (fsM && !/^var\(/i.test(fsM[1].trim())) {
+          const maxPx = h2MaxFromVal(fsM[1]);
+          if (maxPx >= 54.4 && !screamingH2Hit) {
+            const absIdx = baseOffset + bm.index + bm[1].length + 1 + fsM.index;
+            screamingH2Hit = { px: maxPx, file, line: lineNumberAt(raw, absIdx), snippet: snippetAt(raw, absIdx) };
+          }
+        }
+      }
+
+      // v7.5 monotonous-card-grid-slop: track uniform 3/4-column grids + boxed cards
       const gtcMatch = /\bgrid-template-columns\s*:\s*([^;]+)/i.exec(decls);
       if (gtcMatch && /\bdisplay\s*:\s*grid\b/i.test(decls)) {
         const trackVal = gtcMatch[1].trim();
@@ -495,6 +540,16 @@ export function lintBuildDir(dirPath) {
           const clsList = selector.match(/\.[a-z0-9_-]+/gi) || [];
           for (const c of clsList) twoColGridClasses.add(c.slice(1).toLowerCase());
         }
+        if (/repeat\(\s*[34]\s*,/i.test(trackVal)) {
+          const clsList = selector.match(/\.[a-z0-9_-]+/gi) || [];
+          for (const c of clsList) cardGridClasses.add(c.slice(1).toLowerCase());
+        }
+      }
+      const hasBoxBorder = /\bborder\s*:\s*[^;]*(?:1px|2px)\s+solid\b/i.test(decls);
+      const hasBoxShadow = /\bbox-shadow\s*:\s*(?!none\b)[^;]+/i.test(decls);
+      if (hasBoxBorder && hasBoxShadow && /\bcard|tile|feature|panel|box\b/i.test(selector)) {
+        const clsList = selector.match(/\.[a-z0-9_-]+/gi) || [];
+        for (const c of clsList) boxedCardClasses.add(c.slice(1).toLowerCase());
       }
 
       const absBlockIdx = baseOffset + bm.index;
@@ -1317,11 +1372,61 @@ export function lintBuildDir(dirPath) {
           htmlDockNavs.push({ file, line: lineNumberAt(raw, nb.index), linkCount, svgCount, snippet: snippetAt(raw, nb.index) });
         }
       }
+
+      // 31. v7.5 dead-dummy-control (dead href="#", javascript:void(0), onclick="return false")
+      const deadAnchorRe = /<a\b([^>]*\bhref\s*=\s*["'](?:#|javascript:\s*void\(0\))["'][^>]*)>/gi;
+      let dam;
+      while ((dam = deadAnchorRe.exec(noComments)) !== null) {
+        const attrs = dam[1] || '';
+        if (/\bhref\s*=\s*["']#["']/i.test(attrs) && (/\bdata-[a-z0-9-]+\b/i.test(attrs) || /\brole\s*=\s*["']button["']/i.test(attrs))) {
+          continue;
+        }
+        add('dead-dummy-control', 'warning', file, lineNumberAt(raw, dam.index), 'Dead placeholder link (href="#" or javascript:void(0)) detected; wire a real action/anchor or remove it.', snippetAt(raw, dam.index));
+      }
+      const deadClickRe = /<([a-z0-9]+)\b[^>]*\bonclick\s*=\s*["'][^"']*return\s+false[^"']*["'][^>]*>/gi;
+      let dclm;
+      while ((dclm = deadClickRe.exec(noComments)) !== null) {
+        add('dead-dummy-control', 'warning', file, lineNumberAt(raw, dclm.index), 'Dead onclick="return false" control detected; attach a real interactive handler.', snippetAt(raw, dclm.index));
+      }
+
+      // 32. v7.5 generic-ai-buzzwords (max 3 per file)
+      const buzzRe = /\b(?:next-generation|reimagine|revolutionize|unleash|elevate your|seamless experience|cutting-edge|game-changing|built for the future|empower your|delightful experience|supercharge)\b/gi;
+      let bzm;
+      let buzzCount = 0;
+      while ((bzm = buzzRe.exec(visible)) !== null && buzzCount < 3) {
+        buzzCount += 1;
+        add('generic-ai-buzzwords', 'warning', file, lineNumberAt(raw, bzm.index), `Generic AI hype phrase ("${bzm[0]}") detected; replace with concrete product facts.`, snippetAt(raw, bzm.index));
+      }
+
+      // 33. v7.5 accumulators for corpus-wide checks
+      const h2Matches = htmlNoTemplates.match(/<h2\b/gi);
+      if (h2Matches) totalH2Count += h2Matches.length;
+      if (/\baria-live\s*=/i.test(noComments)) hasAriaLiveAttr = true;
+      if (/<form\b|<input\b|\bdata-wb-filter\b|\bdata-genre\b|\bdata-cart\b|\brole\s*=\s*["']tablist["']/i.test(noComments)) {
+        hasInteractiveUxControls = true;
+      }
+      const metricCellMatches = noComments.match(/\b(?:metric-val|stat-grid|kpi-grid|stat-card|kpi-card)\b/gi);
+      if (metricCellMatches && metricCellMatches.length >= 4) hasStatWallSignal = true;
+      if (sectionBlocks.length > 0) {
+        const lastSec = sectionBlocks[sectionBlocks.length - 1];
+        const tabHits = lastSec.inner.match(/\brole\s*=\s*["']tab["']/gi);
+        lastSectionTabCount = Math.max(lastSectionTabCount, tabHits ? tabHits.length : 0);
+      }
+      for (const sb of sectionBlocks) {
+        const clsMatches = `${sb.match[0]} ${sb.inner}`.match(/class\s*=\s*["']([^"']*)["']/gi) || [];
+        const tokens = [];
+        for (const attr of clsMatches) {
+          tokens.push(...attr.replace(/^class\s*=\s*["']|["']$/gi, '').toLowerCase().split(/\s+/).filter(Boolean));
+        }
+        const articleCount = (sb.inner.match(/<article\b/gi) || []).length;
+        const cardCount = tokens.filter((t) => /\bcard\b/.test(t)).length;
+        htmlCardGridSections.push({ file, line: lineNumberAt(raw, sb.index), snippet: snippetAt(raw, sb.index), tokens, itemCount: Math.max(articleCount, cardCount) });
+      }
     }
 
     if (ext === '.js' || ext === '.mjs') {
       hasAssetFiles = true;
-      if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|createSpring/i.test(raw)) {
+      if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|mountChoreoMotion|mountCanvasStage|mountDomWorkbench|createSpring/i.test(raw)) {
         hasLivingMotion = true;
       }
       const literals = extractJsStringLiterals(raw);
@@ -1603,6 +1708,61 @@ export function lintBuildDir(dirPath) {
       p.line,
       `Dark-espresso + pastel-peach clone palette detected (${e.hex} paired with ${p.hex}). Rotate fresh hues or neutral-tinted grounds via kb_forge("palette", { hue }).`,
       p.snippet,
+    );
+  }
+
+  // v7.5 screaming-section-headings
+  if (totalH2Count >= 4 && screamingH2Hit) {
+    add(
+      'screaming-section-headings',
+      'warning',
+      screamingH2Hit.file,
+      screamingH2Hit.line,
+      `${totalH2Count} <h2> headings paired with a max font-size of ${screamingH2Hit.px.toFixed(1)}px (>= 54.4px / 3.4rem); switch to a calmer whisper or refined type scale.`,
+      screamingH2Hit.snippet,
+    );
+  }
+
+  // v7.5 monotonous-card-grid-slop
+  const repeatedBoxedGridSections = htmlCardGridSections.filter(
+    (s) => s.itemCount >= 3 && s.tokens.some((t) => cardGridClasses.has(t)) && s.tokens.some((t) => boxedCardClasses.has(t)),
+  );
+  if (repeatedBoxedGridSections.length >= 2) {
+    const first = repeatedBoxedGridSections[0];
+    add(
+      'monotonous-card-grid-slop',
+      'warning',
+      first.file,
+      first.line,
+      `${repeatedBoxedGridSections.length} sections repeat uniform 3/4-column boxed card grids; alternate open hairline rows, editorial splits, or interactive workbenches.`,
+      first.snippet,
+    );
+  }
+
+  // v7.5 missing-ux-feedback
+  if (totalSectionCount >= 3 && hasInteractiveUxControls && (!hasFocusVisibleRule || !hasAriaLiveAttr)) {
+    const missing = [];
+    if (!hasFocusVisibleRule) missing.push(':focus-visible CSS');
+    if (!hasAriaLiveAttr) missing.push('aria-live status region');
+    add(
+      'missing-ux-feedback',
+      'warning',
+      files[0] || absDir,
+      1,
+      `Interactive multi-section page is missing ${missing.join(' and ')}; add clear keyboard focus rings and polite status feedback.`,
+      'Add :focus-visible outline and <div aria-live="polite">',
+    );
+  }
+
+  // v7.5 formulaic-funnel-cliche
+  if (totalSectionCount >= 4 && hasStatWallSignal && lastSectionTabCount >= 3) {
+    add(
+      'formulaic-funnel-cliche',
+      'warning',
+      files[0] || absDir,
+      1,
+      `Formulaic AI funnel stack detected (${totalSectionCount} sections + 4-cell stat wall + ${lastSectionTabCount}-tab closing CTA box). Vary chapter count and closing pattern via kb_forge("blueprint").`,
+      'Break the stacked hero + stat wall + 3-tab footer formula.',
     );
   }
 

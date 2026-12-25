@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1.0",
+  "count": 8,
+  "footers": [
+    {
+      "id": "fot-lavering",
+      "name": "Ink Line & Wash",
+      "refNo": "Strek og lavering",
+      "columns": 3,
+      "polarity": "light",
+      "scrimColors": {
+        "ground": "#FEF5E3",
+        "text": "#14318F"
+      },
+      "contrastRatio": 10.39,
+      "focalPattern": "left-anchored (14% X) single-wash illustration blending seamlessly into cream paper ground",
+      "typographyRole": {
+        "brandFont": "Marcellus",
+        "brandScale": "clamp(44px, 5.2vw, 84px)"
+      },
+      "useCases": [
+        "travel & coastal",
+        "boutique hotel",
+        "restaurant",
+        "local history"
+      ]
+    },
+    {
+      "id": "fot-lukkertid",
+      "name": "Long Exposure",
+      "refNo": "Lang lukkertid",
+      "columns": 3,
+      "polarity": "dark",
+      "scrimColors": {
+        "ground": "#000103",
+        "text": "#EEF1F5"
+      },
+      "contrastRatio": 18.43,
+      "focalPattern": "centered (50% X) light-trail horizon fading softly into pure night black",
+      "typographyRole": {
+        "brandFont": "Michroma",
+        "brandScale": "clamp(34px, 3.9vw, 62px)"
+      },
+      "useCases": [
+        "automotive",
+        "nightlife",
+        "hardware showcase",
+        "tech flagship"
+      ]
+    },
+    {
+      "id": "fot-megafooter",
+      "name": "Editorial Megafooter",
+      "refNo": "Megafooter",
+      "columns": 4,
+      "polarity": "dark",
+      "scrimColors": {
+        "ground": "#052B87",
+        "text": "#FBF4E4"
+      },
+      "contrastRatio": 11.26,
+      "focalPattern": "centered (50% X) structured 4-column sitemap over saturated cobalt ground",
+      "typographyRole": {
+        "brandFont": "Gloock",
+        "brandScale": "clamp(44px, 5.2vw, 84px)"
+      },
+      "useCases": [
+        "large content sites",
+        "SaaS platforms",
+        "institutions",
+        "multi-brand groups"
+      ]
+    },
+    {
+      "id": "fot-aksent",
+      "name": "Single Accent Anchor",
+      "refNo": "Én aksentfarge",
+      "columns": 3,
+      "polarity": "light",
+      "scrimColors": {
+        "ground": "#CCD0D3",
+        "text": "#14181A"
+      },
+      "contrastRatio": 11.51,
+      "focalPattern": "right-weighted (72% X) oversized condensed wordmark + one focal color cue on cool grey",
+      "typographyRole": {
+        "brandFont": "League Gothic",
+        "brandScale": "clamp(60px, 7vw, 112px)"
+      },
+      "useCases": [
+        "industrial design",
+        "studios",
+        "athletic gear",
+        "bold product sites"
+      ]
+    },
+    {
+      "id": "fot-penn",
+      "name": "Pen & Ink Folio",
+      "refNo": "Penn og blekk",
+      "columns": 3,
+      "polarity": "light",
+      "scrimColors": {
+        "ground": "#FDF8F0",
+        "text": "#1B2F86"
+      },
+      "contrastRatio": 11.05,
+      "focalPattern": "centered (50% X) delicate monochrome ink artwork on warm parchment",
+      "typographyRole": {
+        "brandFont": "Shippori Mincho",
+        "brandScale": "clamp(44px, 5.2vw, 84px)"
+      },
+      "useCases": [
+        "bookshops",
+        "artisan goods",
+        "tea houses",
+        "cultural essays"
+      ]
+    },
+    {
+      "id": "fot-blatime",
+      "name": "Blue Hour Scrim",
+      "refNo": "Blå time",
+      "columns": 3,
+      "polarity": "mid",
+      "scrimColors": {
+        "ground": "#4A648E",
+        "text": "#FFFFFF"
+      },
+      "contrastRatio": 5.99,
+      "focalPattern": "slightly right-offset (56% X) dusk gradient scrim calibrated for crisp white navigation",
+      "typographyRole": {
+        "brandFont": "Italiana",
+        "brandScale": "clamp(44px, 5.2vw, 84px)"
+      },
+      "useCases": [
+        "hospitality",
+        "Nordic travel",
+        "architecture",
+        "editorial monographs"
+      ]
+    },
+    {
+      "id": "fot-gravering",
+      "name": "Copperplate Engraving",
+      "refNo": "Gravering",
+      "columns": 3,
+      "polarity": "light",
+      "scrimColors": {
+        "ground": "#FAF4E7",
+        "text": "#1F2A6B"
+      },
+      "contrastRatio": 11.96,
+      "focalPattern": "centered (52% X) fine cross-hatched illustration paired with deep indigo ink and didone masthead",
+      "typographyRole": {
+        "brandFont": "Bodoni Moda",
+        "brandScale": "clamp(44px, 5.2vw, 84px)"
+      },
+      "useCases": [
+        "heritage brands",
+        "museums",
+        "distilleries",
+        "publishing"
+      ]
+    },
+    {
+      "id": "fot-filmkorn",
+      "name": "Analog Film Grain",
+      "refNo": "Filmkorn",
+      "columns": 3,
+      "polarity": "mid",
+      "scrimColors": {
+        "ground": "#CBCBCB",
+        "text": "#121314"
+      },
+      "contrastRatio": 11.47,
+      "focalPattern": "right-of-center (57% X) monochrome grain texture beneath bold neo-grotesk links",
+      "typographyRole": {
+        "brandFont": "Familjen Grotesk",
+        "brandScale": "clamp(44px, 5.2vw, 84px)"
+      },
+      "useCases": [
+        "film studios",
+        "photography",
+        "independent music",
+        "creative agencies"
+      ]
+    }
+  ]
+}

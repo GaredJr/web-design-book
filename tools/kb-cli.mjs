@@ -14,8 +14,11 @@ import {
   validateCorpus,
 } from './lib/kb-core.mjs';
 import {
+  forgeBackground,
   forgeBriefBlueprint,
+  forgeCatalog,
   forgeConveyorStage,
+  forgeFooter,
   forgeFoundationBundle,
   forgeIconKit,
   forgeIsometricStage,
@@ -24,6 +27,7 @@ import {
   forgeMosaicSurface,
   forgePalette,
   forgePixelSprite,
+  forgeStyle,
   forgeTypeScale,
   listForges,
 } from './design-forge.mjs';
@@ -62,8 +66,8 @@ Commands:
   engine [name] [--json]                    List or output a generative craft engine from engines/
   checklist [--phase brief|build|review] [--archetype <a>] [--json]   Return milestone checklist
   refs [--mood <m>] [--archetype <a>] [--limit <n>] [--json]   List visual moodboard refs in .local/references/
-  forge <blueprint|palette|type-scale|layout|foundation|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
-  lint --dir <path> [--json]                Run zero-token static anti-slop linter (44 rules, <65ms)
+  forge <blueprint|palette|type-scale|layout|foundation|catalog|background|style|footer|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
+  lint --dir <path> [--json]                Run zero-token static anti-slop linter (50 rules, <70ms)
   audit [--stale-days <n>] [--json]        Audit corpus health, staleness, and reference promotions`);
 }
 
@@ -235,10 +239,12 @@ function main() {
       const hue = typeof flags.hue === 'string' ? Number.parseFloat(flags.hue) : undefined;
       const dark = flags.light ? false : flags.dark ? true : undefined;
       result = forgePalette({
+        id: typeof flags.id === 'string' ? flags.id : undefined,
         preset: typeof flags.preset === 'string' ? flags.preset : 'obsidian-lime',
         hue: Number.isFinite(hue) ? hue : undefined,
         dark,
         scheme: typeof flags.scheme === 'string' ? flags.scheme : 'minimal',
+        harmony: typeof flags.harmony === 'string' ? flags.harmony : 'neutral-signal',
       });
       fileText = result.css;
     } else if (gen === 'type-scale') {
@@ -266,6 +272,7 @@ function main() {
         hue: Number.isFinite(hue) ? hue : undefined,
         dark,
         scheme: typeof flags.scheme === 'string' ? flags.scheme : 'minimal',
+        harmony: typeof flags.harmony === 'string' ? flags.harmony : 'neutral-signal',
         pairing: typeof flags.pairing === 'string' ? flags.pairing : 'neo-grotesque',
         density: typeof flags.density === 'string' ? flags.density : 'balanced',
         maxWidth: Number.isFinite(maxWidth) ? maxWidth : undefined,
@@ -321,6 +328,37 @@ function main() {
         seed: Number.isFinite(seed) ? seed : undefined,
       });
       fileText = result.css;
+    } else if (gen === 'catalog') {
+      const limit = typeof flags.limit === 'string' ? Number.parseInt(flags.limit, 10) : 12;
+      result = forgeCatalog({
+        query: typeof flags.query === 'string' ? flags.query : '',
+        type: typeof flags.type === 'string' ? flags.type : (typeof flags.kind === 'string' ? flags.kind : ''),
+        category: typeof flags.category === 'string' ? flags.category : '',
+        polarity: typeof flags.polarity === 'string' ? flags.polarity : '',
+        limit: Number.isFinite(limit) ? limit : 12,
+      });
+      fileText = JSON.stringify(result, null, 2);
+    } else if (gen === 'background') {
+      result = forgeBackground({
+        id: typeof flags.id === 'string' ? flags.id : undefined,
+        animated: flags.animated === true ? true : flags.animated === 'false' ? false : flags.animated === 'true' ? true : undefined,
+        pointer: flags.pointer === true ? true : flags.pointer === 'false' ? false : flags.pointer === 'true' ? true : undefined,
+        query: typeof flags.query === 'string' ? flags.query : '',
+      });
+      fileText = result.css ? `${result.css}\n\n/* HTML */\n${result.html}\n\n/* JS */\n${result.js}` : JSON.stringify(result, null, 2);
+    } else if (gen === 'style') {
+      result = forgeStyle({
+        id: typeof flags.id === 'string' ? flags.id : undefined,
+        polarity: typeof flags.polarity === 'string' ? flags.polarity : '',
+        query: typeof flags.query === 'string' ? flags.query : '',
+      });
+      fileText = result.css || JSON.stringify(result, null, 2);
+    } else if (gen === 'footer') {
+      result = forgeFooter({
+        id: typeof flags.id === 'string' ? flags.id : undefined,
+        query: typeof flags.query === 'string' ? flags.query : '',
+      });
+      fileText = result.css || JSON.stringify(result, null, 2);
     } else {
       console.error(`Unknown forge generator: ${gen}`);
       process.exit(1);

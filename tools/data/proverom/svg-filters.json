@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "1.0",
+  "count": 4,
+  "totalWithGrain": 5,
+  "filters": [
+    {
+      "id": "f-leire",
+      "kind": "svg-filter",
+      "name": "Volumetric Clay Cushion",
+      "region": {
+        "x": "-20%",
+        "y": "-20%",
+        "width": "140%",
+        "height": "140%"
+      },
+      "primitives": [
+        {
+          "primitive": "feGaussianBlur",
+          "params": {
+            "stdDeviation": "edge-soften"
+          }
+        },
+        {
+          "primitive": "feComponentTransfer",
+          "params": {
+            "alphaSlope": 18,
+            "alphaIntercept": -6
+          }
+        },
+        {
+          "primitive": "feGaussianBlur",
+          "params": {
+            "stdDeviation": 16,
+            "role": "heightfield"
+          }
+        },
+        {
+          "primitive": "feDiffuseLighting",
+          "params": {
+            "surfaceScale": 8,
+            "diffuseConstant": 1,
+            "azimuth": 235,
+            "elevation": 58
+          }
+        },
+        {
+          "primitive": "feSpecularLighting",
+          "params": {
+            "surfaceScale": 8,
+            "specularExponent": 22,
+            "azimuth": 235,
+            "elevation": 58
+          }
+        },
+        {
+          "primitive": "feBlend + feComposite + feMerge",
+          "params": {
+            "mode": "multiply-diffuse + overlay-specular"
+          }
+        }
+      ],
+      "visualEffect": "Softly inflates shape alpha into a matte tactile cushion with top-left diffuse shading and a subtle specular rim.",
+      "pairedStyleIds": [
+        "stil-claymorphism"
+      ],
+      "useCases": [
+        "playful UI badges",
+        "claymorphism cards",
+        "toy/food mascots"
+      ]
+    },
+    {
+      "id": "f-krom",
+      "kind": "svg-filter",
+      "name": "Liquid Chrome Reflection",
+      "region": {
+        "x": "-20%",
+        "y": "-20%",
+        "width": "140%",
+        "height": "140%"
+      },
+      "primitives": [
+        {
+          "primitive": "feGaussianBlur",
+          "params": {
+            "in": "SourceAlpha",
+            "stdDeviation": 11,
+            "role": "heightfield"
+          }
+        },
+        {
+          "primitive": "feDiffuseLighting",
+          "params": {
+            "surfaceScale": 10,
+            "azimuth": 250,
+            "elevation": 40
+          }
+        },
+        {
+          "primitive": "feComponentTransfer",
+          "params": {
+            "channels": "R/G/B",
+            "stops": 9,
+            "curve": "cool-silver-horizon-reflection"
+          }
+        },
+        {
+          "primitive": "feComposite",
+          "params": {
+            "operator": "in",
+            "mask": "SourceAlpha"
+          }
+        }
+      ],
+      "visualEffect": "Turns a flat vector silhouette into glossy liquid metal via blurred heightfield lighting and 9-stop RGB transfer curves.",
+      "pairedStyleIds": [
+        "stil-y2k"
+      ],
+      "useCases": [
+        "Y2K wordmarks",
+        "metallic badges",
+        "chrome stickers"
+      ]
+    },
+    {
+      "id": "f-riss",
+      "kind": "svg-filter",
+      "name": "Hand-Drawn Ink Displacement",
+      "region": {
+        "x": "-5%",
+        "y": "-5%",
+        "width": "110%",
+        "height": "110%"
+      },
+      "primitives": [
+        {
+          "primitive": "feTurbulence",
+          "params": {
+            "type": "fractalNoise",
+            "baseFrequency": 0.035,
+            "numOctaves": 2,
+            "seed": 4
+          }
+        },
+        {
+          "primitive": "feDisplacementMap",
+          "params": {
+            "scale": 4.5
+          }
+        }
+      ],
+      "visualEffect": "Applies gentle organic wobble to crisp SVG edges so vectors read like ink-pen sketches.",
+      "pairedStyleIds": [],
+      "useCases": [
+        "concept sketches",
+        "editorial underlines",
+        "illustrated callouts"
+      ]
+    },
+    {
+      "id": "f-pensel",
+      "kind": "svg-filter",
+      "name": "Dry Brush Edge Texture",
+      "region": {
+        "x": "-10%",
+        "y": "-10%",
+        "width": "120%",
+        "height": "120%"
+      },
+      "primitives": [
+        {
+          "primitive": "feTurbulence",
+          "params": {
+            "type": "fractalNoise",
+            "baseFrequency": [
+              0.09,
+              0.02
+            ],
+            "numOctaves": 4,
+            "seed": 8
+          }
+        },
+        {
+          "primitive": "feDisplacementMap",
+          "params": {
+            "scale": 9
+          }
+        },
+        {
+          "primitive": "feColorMatrix",
+          "params": {
+            "alphaThreshold": "steep (-7, +4.6)"
+          }
+        },
+        {
+          "primitive": "feComposite",
+          "params": {
+            "operator": "in",
+            "mask": "SourceGraphic"
+          }
+        }
+      ],
+      "visualEffect": "Stretches noise anisotropically along one axis and sharpens alpha to mimic dry-brush bristle streaks.",
+      "pairedStyleIds": [],
+      "useCases": [
+        "painterly dividers",
+        "poster headlines",
+        "craft accents"
+      ]
+    }
+  ],
+  "filmGrain": {
+    "id": "film-grain",
+    "kind": "grain-token",
+    "cssToken": "--korn",
+    "name": "Seamless Fractal Film Grain",
+    "primitives": [
+      {
+        "primitive": "feTurbulence",
+        "params": {
+          "type": "fractalNoise",
+          "baseFrequency": 0.8,
+          "numOctaves": 2,
+          "stitchTiles": "stitch"
+        }
+      },
+      {
+        "primitive": "feColorMatrix",
+        "params": {
+          "type": "saturate",
+          "values": 0
+        }
+      }
+    ],
+    "parameters": {
+      "tileSize": 240,
+      "baseFrequency": 0.8,
+      "numOctaves": 2,
+      "opacityRange": [
+        0.03,
+        0.45
+      ],
+      "blendModes": [
+        "overlay",
+        "soft-light",
+        "multiply"
+      ]
+    },
+    "visualEffect": "Tileable monochrome paper and film grain overlay that removes sterile digital flatness and color-gradient banding.",
+    "pairedStyleIds": [
+      "stil-scrapbook",
+      "stil-wabisabi"
+    ],
+    "useCases": [
+      "wabi-sabi surfaces",
+      "scrapbook paper",
+      "gradient anti-banding",
+      "editorial photos"
+    ]
+  }
+}

@@ -1,0 +1,610 @@
+{
+  "schemaVersion": "1.0",
+  "note": "Font family classifications & pairings only. Zero binary .woff2 files bundled; verify SIL OFL / Google Fonts licenses before loading.",
+  "count": 45,
+  "families": [
+    {
+      "name": "Baloo 2",
+      "classification": "rounded-display-sans",
+      "category": "display",
+      "weights": [
+        700
+      ],
+      "role": "hero-display",
+      "pairedStyleIds": [
+        "stil-claymorphism"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Zen Dots",
+      "classification": "geometric-techno-display",
+      "category": "display",
+      "weights": [
+        400
+      ],
+      "role": "hero-display",
+      "pairedStyleIds": [
+        "stil-cybercore"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Familjen Grotesk",
+      "classification": "neo-grotesk-sans",
+      "category": "sans",
+      "weights": [
+        700
+      ],
+      "role": "ui-body",
+      "pairedStyleIds": [
+        "stil-neobrutalisme"
+      ],
+      "pairedFooterIds": [
+        "fot-filmkorn"
+      ],
+      "posterUses": 2
+    },
+    {
+      "name": "Reenie Beanie",
+      "classification": "handwriting-script",
+      "category": "handwriting",
+      "weights": [
+        400
+      ],
+      "role": "accent-script",
+      "pairedStyleIds": [
+        "stil-scrapbook"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "League Gothic",
+      "classification": "condensed-grotesk-display",
+      "category": "display",
+      "weights": [
+        400
+      ],
+      "role": "hero-display",
+      "pairedStyleIds": [
+        "stil-surrealisme",
+        "stil-viktoriansk"
+      ],
+      "pairedFooterIds": [
+        "fot-aksent"
+      ],
+      "posterUses": 5
+    },
+    {
+      "name": "Bagel Fat One",
+      "classification": "heavy-rounded-display",
+      "category": "display",
+      "weights": [
+        400
+      ],
+      "role": "hero-display",
+      "pairedStyleIds": [
+        "stil-y2k"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Pixelify Sans",
+      "classification": "pixel-bitmap-sans",
+      "category": "pixel",
+      "weights": [
+        600
+      ],
+      "role": "retro-pixel",
+      "pairedStyleIds": [
+        "stil-pikselkunst"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Audiowide",
+      "classification": "futuristic-techno-display",
+      "category": "display",
+      "weights": [
+        400
+      ],
+      "role": "hero-display",
+      "pairedStyleIds": [
+        "stil-synthwave"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Figtree",
+      "classification": "geometric-humanist-sans",
+      "category": "sans",
+      "weights": [
+        600
+      ],
+      "role": "ui-body",
+      "pairedStyleIds": [
+        "stil-glassmorphism"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Albert Sans",
+      "classification": "geometric-sans",
+      "category": "sans",
+      "weights": [
+        500
+      ],
+      "role": "ui-body",
+      "pairedStyleIds": [
+        "stil-neumorphism"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Onest",
+      "classification": "humanist-sans",
+      "category": "sans",
+      "weights": [
+        600
+      ],
+      "role": "ui-body",
+      "pairedStyleIds": [
+        "stil-bento"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Gloock",
+      "classification": "high-contrast-serif-display",
+      "category": "serif",
+      "weights": [
+        400
+      ],
+      "role": "editorial-headline",
+      "pairedStyleIds": [
+        "stil-redaksjonell"
+      ],
+      "pairedFooterIds": [
+        "fot-megafooter"
+      ],
+      "posterUses": 4
+    },
+    {
+      "name": "Schibsted Grotesk",
+      "classification": "editorial-grotesk-sans",
+      "category": "sans",
+      "weights": [
+        400,
+        700
+      ],
+      "role": "ui-body",
+      "pairedStyleIds": [
+        "stil-sveitsisk"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 2
+    },
+    {
+      "name": "Public Sans",
+      "classification": "neutral-ui-sans",
+      "category": "sans",
+      "weights": [
+        500
+      ],
+      "role": "ui-body",
+      "pairedStyleIds": [
+        "stil-minimalisme"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Bungee",
+      "classification": "inline-block-display",
+      "category": "display",
+      "weights": [
+        400
+      ],
+      "role": "hero-display",
+      "pairedStyleIds": [
+        "stil-maksimalisme"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 2
+    },
+    {
+      "name": "Bodoni Moda",
+      "classification": "didone-high-contrast-serif",
+      "category": "serif",
+      "weights": [
+        400
+      ],
+      "role": "editorial-headline",
+      "pairedStyleIds": [
+        "stil-luksusskrift",
+        "stil-viktoriansk"
+      ],
+      "pairedFooterIds": [
+        "fot-gravering"
+      ],
+      "posterUses": 2
+    },
+    {
+      "name": "Architects Daughter",
+      "classification": "handwriting-sketch",
+      "category": "handwriting",
+      "weights": [
+        400
+      ],
+      "role": "accent-script",
+      "pairedStyleIds": [
+        "stil-konseptskisse"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Marcellus",
+      "classification": "classical-flared-serif",
+      "category": "serif",
+      "weights": [
+        400
+      ],
+      "role": "editorial-headline",
+      "pairedStyleIds": [
+        "stil-eterisk"
+      ],
+      "pairedFooterIds": [
+        "fot-lavering"
+      ],
+      "posterUses": 2
+    },
+    {
+      "name": "Caprasimo",
+      "classification": "soft-display-serif",
+      "category": "serif",
+      "weights": [
+        400
+      ],
+      "role": "editorial-headline",
+      "pairedStyleIds": [
+        "stil-bohemsk"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 3
+    },
+    {
+      "name": "Elsie Swash Caps",
+      "classification": "swash-victorian-display-serif",
+      "category": "serif",
+      "weights": [
+        900
+      ],
+      "role": "editorial-headline",
+      "pairedStyleIds": [
+        "stil-viktoriansk"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Chakra Petch",
+      "classification": "square-cyber-sans",
+      "category": "sans",
+      "weights": [
+        600
+      ],
+      "role": "ui-body",
+      "pairedStyleIds": [
+        "stil-cyberpunk"
+      ],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Shippori Mincho",
+      "classification": "japanese-mincho-serif",
+      "category": "serif",
+      "weights": [
+        500
+      ],
+      "role": "editorial-headline",
+      "pairedStyleIds": [
+        "stil-wabisabi"
+      ],
+      "pairedFooterIds": [
+        "fot-penn"
+      ],
+      "posterUses": 2
+    },
+    {
+      "name": "Gruppo",
+      "classification": "wide-geometric-display",
+      "category": "display",
+      "weights": [
+        400
+      ],
+      "role": "hero-display",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Italiana",
+      "classification": "editorial-didone-display",
+      "category": "serif",
+      "weights": [
+        400
+      ],
+      "role": "editorial-headline",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [
+        "fot-blatime"
+      ],
+      "posterUses": 2
+    },
+    {
+      "name": "Michroma",
+      "classification": "extended-techno-sans",
+      "category": "display",
+      "weights": [
+        400
+      ],
+      "role": "hero-display",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [
+        "fot-lukkertid"
+      ],
+      "posterUses": 1
+    },
+    {
+      "name": "Dela Gothic One",
+      "classification": "ultra-heavy-gothic-display",
+      "category": "display",
+      "weights": [
+        400
+      ],
+      "role": "hero-display",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 1
+    },
+    {
+      "name": "Azeret Mono",
+      "classification": "geometric-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Courier Prime",
+      "classification": "typewriter-slab-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Cutive Mono",
+      "classification": "vintage-typewriter-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Fira Code",
+      "classification": "coding-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Geist Mono",
+      "classification": "ui-technical-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "IBM Plex Mono",
+      "classification": "humanist-technical-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "JetBrains Mono",
+      "classification": "coding-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Major Mono Display",
+      "classification": "display-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Martian Mono",
+      "classification": "grotesk-wide-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Nova Mono",
+      "classification": "stylized-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Press Start 2P",
+      "classification": "8bit-pixel-mono",
+      "category": "pixel",
+      "weights": [
+        400
+      ],
+      "role": "retro-pixel",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Roboto Mono",
+      "classification": "neutral-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Share Tech Mono",
+      "classification": "sci-fi-terminal-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Silkscreen",
+      "classification": "pixel-ui-mono",
+      "category": "pixel",
+      "weights": [
+        400
+      ],
+      "role": "retro-pixel",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Source Code Pro",
+      "classification": "coding-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Space Mono",
+      "classification": "editorial-retro-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Syne Mono",
+      "classification": "avant-garde-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "VT323",
+      "classification": "crt-terminal-mono",
+      "category": "pixel",
+      "weights": [
+        400
+      ],
+      "role": "retro-pixel",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    },
+    {
+      "name": "Xanh Mono",
+      "classification": "editorial-italic-serif-mono",
+      "category": "mono",
+      "weights": [
+        400
+      ],
+      "role": "technical-mono",
+      "pairedStyleIds": [],
+      "pairedFooterIds": [],
+      "posterUses": 0
+    }
+  ]
+}

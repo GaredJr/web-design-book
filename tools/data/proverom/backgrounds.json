@@ -1,0 +1,648 @@
+{
+  "schemaVersion": "1.0",
+  "architecture": "Single offscreen WebGL2 context blitting to visible 2D canvases (see engines/glsl-background-blitter.mjs). Clean-room recipes only; zero copied GLSL.",
+  "count": 22,
+  "animatedCount": 13,
+  "pointerReactiveCount": 8,
+  "backgrounds": [
+    {
+      "id": "bak-filt",
+      "name": "Felt texture",
+      "refNo": "Filt",
+      "technique": [
+        "fbm",
+        "tiled-grid",
+        "rotated-frame",
+        "fiber-noise"
+      ],
+      "animated": false,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution"
+      ],
+      "paletteHex": [
+        "#B31A17",
+        "#FADBAD"
+      ],
+      "textPolarity": "light-on-dark",
+      "mood": "tactile, warm, woven",
+      "useCases": [
+        "craft goods",
+        "kids products",
+        "seasonal cards"
+      ],
+      "cleanRoomRecipe": "Layer 3–4 rotated high-aspect directional fBM passes over a base hue; darken intersections softly for woven fiber shadow without enlarging scale into carpet grain."
+    },
+    {
+      "id": "bak-rifletglass",
+      "name": "Fluted glass",
+      "refNo": "Riflet glass",
+      "technique": [
+        "tiled-grid",
+        "image-sample",
+        "refraction",
+        "fluted-glass"
+      ],
+      "animated": true,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_time",
+        "u_texture"
+      ],
+      "paletteHex": [],
+      "textPolarity": "light-on-dark",
+      "mood": "refractive, architectural, sleek",
+      "useCases": [
+        "editorial heroes",
+        "gallery framing",
+        "product reveals"
+      ],
+      "cleanRoomRecipe": "Subdivide UV.x into repeating vertical slats via fract(), apply sinusoidal horizontal displacement per slat plus subtle edge highlight and slight RGB channel offset on a source texture."
+    },
+    {
+      "id": "bak-varme",
+      "name": "Thermal gradients",
+      "refNo": "Varmekart",
+      "technique": [
+        "fbm",
+        "pointer-field",
+        "falloff-lighting",
+        "thermal-ramp",
+        "heatmap"
+      ],
+      "animated": true,
+      "pointerReactive": true,
+      "uniforms": [
+        "u_resolution",
+        "u_time",
+        "u_pointer"
+      ],
+      "paletteHex": [
+        "#0D0529",
+        "#5C0A6B",
+        "#DB2938",
+        "#FF8C1A",
+        "#FFF29E"
+      ],
+      "textPolarity": "light-on-dark",
+      "mood": "thermal, kinetic, electric",
+      "useCases": [
+        "audio visualizers",
+        "energy/climate tech",
+        "music promos"
+      ],
+      "cleanRoomRecipe": "Advect a slow multi-octave fBM scalar field blended with a smooth exponential pointer Gaussian blob, then map scalar 0..1 across a 5-stop deep-indigo to pale-yellow thermal gradient."
+    },
+    {
+      "id": "bak-vann",
+      "name": "Water ripples",
+      "refNo": "Vannringer",
+      "technique": [
+        "pointer-field",
+        "falloff-lighting",
+        "ripple"
+      ],
+      "animated": true,
+      "pointerReactive": true,
+      "uniforms": [
+        "u_resolution",
+        "u_time",
+        "u_pointer"
+      ],
+      "paletteHex": [
+        "#4DC2C7",
+        "#8FE6DE"
+      ],
+      "textPolarity": "dark-on-light",
+      "mood": "fluid, calm, reflective",
+      "useCases": [
+        "wellness",
+        "coastal brands",
+        "interactive hero canvases"
+      ],
+      "cleanRoomRecipe": "Superpose concentric damped sine ripples radiating from drifting centers and smoothed pointer position; estimate fake normals via finite differences to add specular sky glints."
+    },
+    {
+      "id": "bak-grafitt",
+      "name": "Speckled graphite",
+      "refNo": "Flekkete grafitt",
+      "technique": [
+        "hash-noise",
+        "falloff-lighting",
+        "grain"
+      ],
+      "animated": false,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution"
+      ],
+      "paletteHex": [
+        "#131416",
+        "#3B3D41"
+      ],
+      "textPolarity": "light-on-dark",
+      "mood": "mineral, matte, austere",
+      "useCases": [
+        "industrial design",
+        "developer sites",
+        "editorial dark sections"
+      ],
+      "cleanRoomRecipe": "Combine high-frequency deterministic hash speckle with a broad radial vignette falloff across two charcoal stops so the surface reads like matte graphite paper."
+    },
+    {
+      "id": "bak-enfarge",
+      "name": "Single-hue landscapes",
+      "refNo": "Landskap i én farge",
+      "technique": [
+        "fbm",
+        "layered-horizon"
+      ],
+      "animated": true,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_time"
+      ],
+      "paletteHex": [
+        "#FCCC8C",
+        "#F7A85C",
+        "#FFEDC7",
+        "#ED944D",
+        "#541F08"
+      ],
+      "textPolarity": "light-on-dark",
+      "mood": "serene, atmospheric, horizon-led",
+      "useCases": [
+        "travel storytelling",
+        "editorial headers",
+        "ambient dashboards"
+      ],
+      "cleanRoomRecipe": "Stack 4–5 horizontal fBM ridge silhouettes descending in luminance within one hue family, tinting upper sky bands lighter and adding subtle horizontal drift parallax."
+    },
+    {
+      "id": "bak-blakopi",
+      "name": "Blueprint grids",
+      "refNo": "Blåkopi",
+      "technique": [
+        "fbm",
+        "tiled-grid",
+        "blueprint-grid"
+      ],
+      "animated": false,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_variant"
+      ],
+      "paletteHex": [
+        "#0E3385",
+        "#E0F0FF"
+      ],
+      "textPolarity": "light-on-dark",
+      "mood": "technical, precise, architectural",
+      "useCases": [
+        "engineering docs",
+        "CAD tools",
+        "architecture portfolios"
+      ],
+      "cleanRoomRecipe": "Draw crisp anti-aliased major and minor grid lines using fract() + smoothstep on cobalt ground; add subtle paper-grain fBM modulation so lines feel plotted rather than sterile."
+    },
+    {
+      "id": "bak-halvtone",
+      "name": "Halftone",
+      "refNo": "Halvtone",
+      "technique": [
+        "image-sample",
+        "rotated-frame",
+        "halftone"
+      ],
+      "animated": false,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_variant"
+      ],
+      "paletteHex": [
+        "#F4F1E6",
+        "#21339E"
+      ],
+      "textPolarity": "dark-on-light",
+      "mood": "print-retro, punchy, graphic",
+      "useCases": [
+        "editorial posters",
+        "magazines",
+        "pop campaigns"
+      ],
+      "cleanRoomRecipe": "Rotate UV by ~15–45°, snap to a periodic dot grid, sample luminance or radial gradient at each cell center, and render circles whose radius scales with darkness using smoothstep."
+    },
+    {
+      "id": "bak-kornet",
+      "name": "Grainy gradients",
+      "refNo": "Kornet overgang",
+      "technique": [
+        "fbm",
+        "hash-noise",
+        "grain",
+        "mesh-gradient"
+      ],
+      "animated": true,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_time"
+      ],
+      "paletteHex": [
+        "#082924",
+        "#175C4A",
+        "#E66B29"
+      ],
+      "textPolarity": "light-on-dark",
+      "mood": "atmospheric, tactile, modern-editorial",
+      "useCases": [
+        "product heroes",
+        "newsletter headers",
+        "music releases"
+      ],
+      "cleanRoomRecipe": "Blend 3–4 slow-drifting radial/fBM color anchors in perceptual color space (or OKLab mix) and overlay monochrome high-frequency hash dither at low opacity to kill 8-bit banding."
+    },
+    {
+      "id": "bak-gress",
+      "name": "Grass texture",
+      "refNo": "Gress",
+      "technique": [
+        "pointer-field",
+        "hash-noise",
+        "falloff-lighting",
+        "rotated-frame",
+        "blade-field"
+      ],
+      "animated": true,
+      "pointerReactive": true,
+      "uniforms": [
+        "u_resolution",
+        "u_time",
+        "u_pointer"
+      ],
+      "paletteHex": [
+        "#08210A",
+        "#0F3D0D",
+        "#6BB329"
+      ],
+      "textPolarity": "light-on-dark",
+      "mood": "organic, lively, playful",
+      "useCases": [
+        "outdoor brands",
+        "sustainability",
+        "nature microsites"
+      ],
+      "cleanRoomRecipe": "Generate rotated cell rows with hash-randomized blade tilt and height; animate gentle wind sway via sin(u_time + x) and push blades radially away from the smoothed pointer vector."
+    },
+    {
+      "id": "bak-dither",
+      "name": "Dithered images",
+      "refNo": "Rasterbilde",
+      "technique": [
+        "bayer-dither",
+        "image-sample",
+        "falloff-lighting"
+      ],
+      "animated": false,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_texture"
+      ],
+      "paletteHex": [
+        "#0F1229",
+        "#2B4770",
+        "#ED7847",
+        "#FCE0AB"
+      ],
+      "textPolarity": "dark-on-light",
+      "mood": "lo-fi, crisp, nostalgic-digital",
+      "useCases": [
+        "retro dev tools",
+        "indie games",
+        "zine art"
+      ],
+      "cleanRoomRecipe": "Sample luminance of a source texture or gradient, offset by a 4×4 normalized Bayer threshold matrix scaled to quantization spread, and snap to a curated 3–4 color palette."
+    },
+    {
+      "id": "bak-papir",
+      "name": "Paper texture",
+      "refNo": "Papir",
+      "technique": [
+        "fbm",
+        "tiled-grid",
+        "hash-noise",
+        "rotated-frame",
+        "grain",
+        "fiber-noise"
+      ],
+      "animated": false,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution"
+      ],
+      "paletteHex": [
+        "#CCDBE0"
+      ],
+      "textPolarity": "dark-on-light",
+      "mood": "calm, archival, soft",
+      "useCases": [
+        "essays",
+        "stationery",
+        "minimalist stores"
+      ],
+      "cleanRoomRecipe": "Blend broad low-octave tonal clouds with fine anisotropic hash fiber streaks and subtle warm/cool micro-variation so light grounds look like uncoated cotton stock."
+    },
+    {
+      "id": "bak-hoydekurver",
+      "name": "Contour lines",
+      "refNo": "Høydekurver",
+      "technique": [
+        "fbm",
+        "contour",
+        "tiled-grid",
+        "pointer-field",
+        "falloff-lighting"
+      ],
+      "animated": true,
+      "pointerReactive": true,
+      "uniforms": [
+        "u_resolution",
+        "u_time",
+        "u_pointer"
+      ],
+      "paletteHex": [
+        "#DBEDCC",
+        "#F7F2DB",
+        "#A8D6E8",
+        "#9E5C33"
+      ],
+      "textPolarity": "dark-on-light",
+      "mood": "cartographic, analytical, tactile",
+      "useCases": [
+        "geospatial apps",
+        "outdoor gear",
+        "architecture"
+      ],
+      "cleanRoomRecipe": "Evaluate a drifting fBM elevation field (with optional pointer depression/lift), take fract(h * levels), and stroke crisp anti-aliased isolines via fwidth() with bold index contours every 5th line."
+    },
+    {
+      "id": "bak-skyer",
+      "name": "Cloud sky",
+      "refNo": "Skyer",
+      "technique": [
+        "fbm",
+        "domain-warp",
+        "procedural-sky"
+      ],
+      "animated": true,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_time"
+      ],
+      "paletteHex": [
+        "#61A1DB",
+        "#1752A3",
+        "#A1B3CC"
+      ],
+      "textPolarity": "light-on-dark",
+      "mood": "airy, slow, expansive",
+      "useCases": [
+        "aviation",
+        "weather apps",
+        "calm hero backdrops"
+      ],
+      "cleanRoomRecipe": "Perform two-pass fBM domain warping (q = fbm(p), r = fbm(p + q + drift)), map density through smoothstep over a vertical sky ramp, and shade cloud tops warmer against cool shadows."
+    },
+    {
+      "id": "bak-mosaikk",
+      "name": "Pixel mosaics",
+      "refNo": "Pikselmosaikk",
+      "technique": [
+        "image-sample",
+        "pointer-field",
+        "hash-noise",
+        "pixel-mosaic"
+      ],
+      "animated": true,
+      "pointerReactive": true,
+      "uniforms": [
+        "u_resolution",
+        "u_time",
+        "u_pointer",
+        "u_texture"
+      ],
+      "paletteHex": [],
+      "textPolarity": "light-on-dark",
+      "mood": "digital, kinetic, playful",
+      "useCases": [
+        "interactive showcases",
+        "media tech",
+        "event posters"
+      ],
+      "cleanRoomRecipe": "Quantize UV into square cells whose size modulates subtly near the pointer or over time; sample the underlying image or gradient at cell center and round cell edges gently."
+    },
+    {
+      "id": "bak-linse",
+      "name": "Lens distortion",
+      "refNo": "Linse",
+      "technique": [
+        "image-sample",
+        "pointer-field",
+        "lens-warp"
+      ],
+      "animated": true,
+      "pointerReactive": true,
+      "uniforms": [
+        "u_resolution",
+        "u_pointer",
+        "u_texture"
+      ],
+      "paletteHex": [],
+      "textPolarity": "light-on-dark",
+      "mood": "optical, tactile, experimental",
+      "useCases": [
+        "photography portfolios",
+        "optical hardware",
+        "motion teasers"
+      ],
+      "cleanRoomRecipe": "Compute radial distance from the pointer center inside a soft lens radius, apply barrel/pincushion UV remapping proportional to smooth radial falloff, plus subtle chromatic fringe near the rim."
+    },
+    {
+      "id": "bak-prikket",
+      "name": "Stippled gradients",
+      "refNo": "Prikket overgang",
+      "technique": [
+        "fbm",
+        "tiled-grid",
+        "hash-noise",
+        "stipple"
+      ],
+      "animated": false,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution"
+      ],
+      "paletteHex": [
+        "#F5B529",
+        "#9E171A"
+      ],
+      "textPolarity": "dark-on-light",
+      "mood": "risograph, tactile, illustrative",
+      "useCases": [
+        "editorial art",
+        "indie publishing",
+        "poster headers"
+      ],
+      "cleanRoomRecipe": "Threshold fine periodic dot cells against a smooth tonal field perturbed by deterministic hash noise, creating organic stippled transitions between warm gold and deep crimson ink."
+    },
+    {
+      "id": "bak-ruteprikker",
+      "name": "Square-dot grids",
+      "refNo": "Ruteprikker",
+      "technique": [
+        "fbm",
+        "tiled-grid",
+        "pointer-field",
+        "falloff-lighting",
+        "dot-matrix"
+      ],
+      "animated": true,
+      "pointerReactive": true,
+      "uniforms": [
+        "u_resolution",
+        "u_time",
+        "u_pointer"
+      ],
+      "paletteHex": [
+        "#E6F5E8",
+        "#126B4D",
+        "#85C49E"
+      ],
+      "textPolarity": "dark-on-light",
+      "mood": "clean, systematic, responsive",
+      "useCases": [
+        "SaaS canvases",
+        "data tools",
+        "modern product grids"
+      ],
+      "cleanRoomRecipe": "Tile square cells via fract(); modulate each square size using drifting fBM wave plus smooth pointer proximity falloff so dots breathe softly without distracting text."
+    },
+    {
+      "id": "bak-uskarpt",
+      "name": "Blurred photos",
+      "refNo": "Uskarpt bilde",
+      "technique": [
+        "hash-noise",
+        "bokeh-blur"
+      ],
+      "animated": false,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_variant"
+      ],
+      "paletteHex": [],
+      "textPolarity": "light-on-dark",
+      "mood": "soft, dreamy, photography-led",
+      "useCases": [
+        "mood heroes",
+        "testimonials",
+        "ambient modal backdrops"
+      ],
+      "cleanRoomRecipe": "Simulate wide Gaussian or radial multi-tap blur over muted color planes or source media, plus light hash grain at ~2–3% to restore texture and prevent smooth banding."
+    },
+    {
+      "id": "bak-regnbue",
+      "name": "Iridescent shapes",
+      "refNo": "Regnbueskimmer",
+      "technique": [
+        "pointer-field",
+        "falloff-lighting",
+        "iridescent",
+        "thin-film"
+      ],
+      "animated": true,
+      "pointerReactive": true,
+      "uniforms": [
+        "u_resolution",
+        "u_time",
+        "u_pointer"
+      ],
+      "paletteHex": [
+        "#0054AB",
+        "#E6E4E0"
+      ],
+      "textPolarity": "dark-on-light",
+      "mood": "iridescent, fluid, futuristic",
+      "useCases": [
+        "creative tech",
+        "audio hardware",
+        "launch teasers"
+      ],
+      "cleanRoomRecipe": "Compute cosine color palette from a smooth phase angle driven by pointer-warped distance fields and fresnel-like gradient slope, mixing over a restrained slate/silver base."
+    },
+    {
+      "id": "bak-impresjonisme",
+      "name": "Impressionist paintings",
+      "refNo": "Impresjonistisk maleri",
+      "technique": [
+        "fbm",
+        "image-sample",
+        "hash-noise",
+        "rotated-frame",
+        "brush-dab"
+      ],
+      "animated": false,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_texture"
+      ],
+      "paletteHex": [],
+      "textPolarity": "dark-on-light",
+      "mood": "painterly, expressive, cultured",
+      "useCases": [
+        "museums",
+        "cultural events",
+        "artisan food & wine"
+      ],
+      "cleanRoomRecipe": "Overlay jittered, directionally rotated elliptical brush dabs sampled from a coarse underlying image or color field, using fBM orientation flow and light edge contrast."
+    },
+    {
+      "id": "bak-ascii",
+      "name": "ASCII and pixels",
+      "refNo": "ASCII",
+      "technique": [
+        "tiled-grid",
+        "image-sample",
+        "ascii-atlas"
+      ],
+      "animated": true,
+      "pointerReactive": false,
+      "uniforms": [
+        "u_resolution",
+        "u_time",
+        "u_variant",
+        "u_atlas"
+      ],
+      "paletteHex": [
+        "#4D5966",
+        "#0E1116"
+      ],
+      "textPolarity": "light-on-dark",
+      "mood": "terminal, engineered, kinetic",
+      "useCases": [
+        "developer tools",
+        "CLI launches",
+        "creative coding"
+      ],
+      "cleanRoomRecipe": "Divide viewport into monospace character cells, evaluate luminance of an animated field or media input, pick a density-ordered glyph from a packed 1D/2D bitmap atlas, and render crisp monochrome ink."
+    }
+  ]
+}

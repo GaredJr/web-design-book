@@ -1,0 +1,1187 @@
+{
+  "schemaVersion": "1.0",
+  "count": 22,
+  "styles": [
+    {
+      "id": "stil-claymorphism",
+      "slug": "claymorphism",
+      "name": "Claymorphism",
+      "family": "tactile-3d",
+      "polarity": "light",
+      "primaryGround": "#ffd257",
+      "primaryInk": "#4a2415",
+      "tokens": {
+        "radii": [
+          "30px",
+          "40px"
+        ],
+        "borders": [
+          "0",
+          "30px",
+          "40px"
+        ],
+        "shadowCount": 3,
+        "shadows": [
+          "0 12px 20px #b8790055,inset 0 -8px 12px #e6a92f80,inset 0 6px 8px #fff",
+          "0 16px 26px #a8480066,inset 0 -10px 14px #c9402f80,inset 0 8px 10px #ffd3caa6",
+          "0 6px 10px #a8480066,inset 0 -4px 8px #c9402f80,inset 0 8px 14px #b0392966"
+        ],
+        "backdropFilters": [],
+        "filters": [
+          "url(#f-leire) drop-shadow(0 26px 26px #a86a0080)"
+        ],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [
+          "translateY(6px) scale(.98)"
+        ],
+        "transitions": [
+          "transform .15s,box-shadow .15s"
+        ],
+        "paletteHex": [
+          "#FFD257",
+          "#4A2415",
+          "#A86A0080",
+          "#FFE9AD",
+          "#B8790055",
+          "#E6A92F80",
+          "#FFF",
+          "#FF7D6B"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": "f-leire",
+      "grain": false,
+      "pairedFonts": [
+        "Baloo 2"
+      ],
+      "useCases": [
+        "children & learning",
+        "food apps",
+        "playful consumer tools"
+      ],
+      "pitfalls": "Soft outer shadow alone hides button affordance—pair distinct fill color with verified contrast.",
+      "slopRisk": "Purple clay blobs on white cards read as instant generic AI output; tint strictly from subject."
+    },
+    {
+      "id": "stil-cybercore",
+      "slug": "cybercore",
+      "name": "Cybercore",
+      "family": "retro-digital",
+      "polarity": "light",
+      "primaryGround": "#e4e5e3",
+      "primaryInk": "#111",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "#111",
+          "0"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [
+          "polygon(0 0,100% 0,100% 70%,calc(100% - 16px) 100%,0 100%)"
+        ],
+        "transforms": [
+          "uppercase"
+        ],
+        "transitions": [],
+        "paletteHex": [
+          "#E4E5E3",
+          "#111",
+          "#D2140F",
+          "#FFF"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Zen Dots"
+      ],
+      "useCases": [
+        "indie game UI",
+        "electronic music",
+        "tech zines"
+      ],
+      "pitfalls": "Overcrowded scanlines and chrome frames crush body-text legibility.",
+      "slopRisk": "Avoid stacking random matrix characters and fake HUD badges as decoration."
+    },
+    {
+      "id": "stil-neobrutalisme",
+      "slug": "neobrutalisme",
+      "name": "Neobrutalism",
+      "family": "bold-graphic",
+      "polarity": "light",
+      "primaryGround": "#a9d8ff",
+      "primaryInk": "#0b0b0b",
+      "tokens": {
+        "radii": [
+          "6px"
+        ],
+        "borders": [
+          "3px solid",
+          "0",
+          "6px"
+        ],
+        "shadowCount": 3,
+        "shadows": [
+          "7px 7px 0 #0b0b0b",
+          "4px 4px 0 #0b0b0b",
+          "none"
+        ],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [
+          "translate(3px,3px)",
+          "translate(7px,7px)"
+        ],
+        "transitions": [
+          "none"
+        ],
+        "paletteHex": [
+          "#A9D8FF",
+          "#0B0B0B",
+          "#FFF",
+          "#FFC83D",
+          "#FF7A59"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Familjen Grotesk"
+      ],
+      "useCases": [
+        "creator tools",
+        "youth brands",
+        "indie software",
+        "campaign microsites"
+      ],
+      "pitfalls": "Thick black borders on every element flatten hierarchy into loud visual boxes.",
+      "slopRisk": "Hard-shadow pastel card grids have become a recognizable template cliché."
+    },
+    {
+      "id": "stil-scrapbook",
+      "slug": "scrapbook",
+      "name": "Scrapbook",
+      "family": "handcrafted-organic",
+      "polarity": "mid",
+      "primaryGround": "var(--korn),#c3a676",
+      "primaryInk": "#2c2118",
+      "tokens": {
+        "radii": [
+          "60% 40% 55% 45%/50% 60% 40% 50%"
+        ],
+        "borders": [
+          "1px solid #9db3c9",
+          "3px solid #2b3d8f",
+          "60% 40% 55% 45%/50% 60% 40% 50%"
+        ],
+        "shadowCount": 2,
+        "shadows": [
+          "0 3px 8px #2c211840",
+          "0 6px 16px #2c211866"
+        ],
+        "backdropFilters": [],
+        "filters": [
+          "drop-shadow(0 5px 7px #2c211880)"
+        ],
+        "blendModes": [
+          "overlay",
+          "multiply"
+        ],
+        "clipPaths": [
+          "polygon(0 4%,9% 0,21% 4%,36% 1%,52% 5%,68% 0,83% 4%,100% 1%,99% 96%,86% 100%,70% 95%,55% 100%,38% 96%,22% 100%,8% 95%,1% 99%)"
+        ],
+        "transforms": [
+          "rotate(-2.5deg)",
+          "rotate(1deg)",
+          "rotate(-2deg)",
+          "rotate(5deg)",
+          "rotate(-9deg)",
+          "rotate(-7deg)",
+          "rotate(24deg)",
+          "scaleY(-1) rotate(-12deg)"
+        ],
+        "transitions": [],
+        "paletteHex": [
+          "#C3A676",
+          "#2C2118",
+          "#FFFDF5",
+          "#F3E9C9",
+          "#2C211840",
+          "#9DB3C9",
+          "#2B3D8F",
+          "#2C211866"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": true,
+      "pairedFonts": [
+        "Reenie Beanie"
+      ],
+      "useCases": [
+        "cultural archives",
+        "recipes",
+        "indie zines",
+        "personal portfolios"
+      ],
+      "pitfalls": "Rotated layers and stickers clip awkwardly or break reading order on small viewports.",
+      "slopRisk": "Keep real tactile grain and purposeful asymmetry rather than uniform tilted cards."
+    },
+    {
+      "id": "stil-surrealisme",
+      "slug": "surrealisme",
+      "name": "Surrealism",
+      "family": "expressive-art",
+      "polarity": "dark",
+      "primaryGround": "#3b5a80",
+      "primaryInk": "#fff",
+      "tokens": {
+        "radii": [
+          "99px"
+        ],
+        "borders": [
+          "#ffffff80",
+          "99px"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [
+          "drop-shadow(-30px 40px 50px #0b1a3380) brightness(.94)",
+          "blur(7px)"
+        ],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [
+          "scaleY(-1)",
+          "uppercase"
+        ],
+        "transitions": [],
+        "paletteHex": [
+          "#3B5A80",
+          "#FFF",
+          "#0B1A3380",
+          "#000",
+          "#0000",
+          "#10203A",
+          "#FFFFFF80",
+          "#0B1A3300"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "League Gothic"
+      ],
+      "useCases": [
+        "exhibitions",
+        "film promos",
+        "avant-garde fashion",
+        "editorial features"
+      ],
+      "pitfalls": "Visual spectacle can hijack navigation clarity and slow mobile paint.",
+      "slopRisk": "Arbitrary floating orbs undermine concept—anchor scale distortions to one clear metaphor."
+    },
+    {
+      "id": "stil-y2k",
+      "slug": "y2k",
+      "name": "Y2K",
+      "family": "retro-digital",
+      "polarity": "light",
+      "primaryGround": "radial-gradient(90% 120% at 80% 0,#fff,#c3ecfa 40%,#5fbfe6 100%)",
+      "primaryInk": "#063650",
+      "tokens": {
+        "radii": [
+          "50%",
+          "99px"
+        ],
+        "borders": [
+          "50%",
+          "0",
+          "99px"
+        ],
+        "shadowCount": 3,
+        "shadows": [
+          "0 14px 20px #0a557a66",
+          "0 3px 8px #0a557a55,inset 0 0 0 1px #7cc3df",
+          "0 8px 16px #0a557a66,inset 0 0 0 1px #d96b06"
+        ],
+        "backdropFilters": [],
+        "filters": [
+          "url(#f-krom) drop-shadow(0 22px 22px #0a557a80)",
+          "brightness(.92)"
+        ],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [],
+        "paletteHex": [
+          "#FFF",
+          "#C3ECFA",
+          "#5FBFE6",
+          "#063650",
+          "#0A557A80",
+          "#FFCF9E",
+          "#FF7B12",
+          "#B84300"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": "f-krom",
+      "grain": false,
+      "pairedFonts": [
+        "Bagel Fat One"
+      ],
+      "useCases": [
+        "music drops",
+        "streetwear",
+        "festival identities",
+        "retro product launches"
+      ],
+      "pitfalls": "Glossy chrome reflections degrade contrast on small labels and buttons.",
+      "slopRisk": "Avoid generic silver bubble pills unless balanced with disciplined typography."
+    },
+    {
+      "id": "stil-pikselkunst",
+      "slug": "pikselkunst",
+      "name": "Pixel Art",
+      "family": "retro-digital",
+      "polarity": "dark",
+      "primaryGround": "#16364a",
+      "primaryInk": "#ffe9c4",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "4px dotted #7da6b5",
+          "0"
+        ],
+        "shadowCount": 2,
+        "shadows": [
+          "0 -6px 0 #c8102e,0 6px 0 #7a0a1c,-6px 0 0 #c8102e,6px 0 0 #7a0a1c",
+          "0 -6px 0 #c8102e,-6px 0 0 #c8102e,6px 0 0 #7a0a1c"
+        ],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [
+          "translateY(6px)"
+        ],
+        "transitions": [
+          "none"
+        ],
+        "paletteHex": [
+          "#16364A",
+          "#FFE9C4",
+          "#0F2736",
+          "#7DA6B5",
+          "#C8102E",
+          "#FFF",
+          "#7A0A1C"
+        ],
+        "hasKeyframes": true
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Pixelify Sans"
+      ],
+      "useCases": [
+        "indie games",
+        "retro dev tools",
+        "interactive toys",
+        "merch drops"
+      ],
+      "pitfalls": "Non-integer scaling blurs pixel edges and bitmap fonts become unreadable below 14px.",
+      "slopRisk": "Reserve crisp 8-bit styling strictly for domain-fit subjects, not random SaaS headers."
+    },
+    {
+      "id": "stil-synthwave",
+      "slug": "synthwave",
+      "name": "Synthwave",
+      "family": "retro-digital",
+      "polarity": "dark",
+      "primaryGround": "linear-gradient(#120630,#4a1468 58%,#d43f8d 71.6%,#0c0524 72%)",
+      "primaryInk": "#fff",
+      "tokens": {
+        "radii": [
+          "3px"
+        ],
+        "borders": [
+          "#ff5fb0",
+          "0",
+          "3px"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [
+          "inset(0 0 3% 0)"
+        ],
+        "transforms": [
+          "perspective(300px) rotateX(62deg)"
+        ],
+        "transitions": [],
+        "paletteHex": [
+          "#120630",
+          "#4A1468",
+          "#D43F8D",
+          "#0C0524",
+          "#FFF",
+          "#FF5FB0",
+          "#0000",
+          "#FFE14D"
+        ],
+        "hasKeyframes": true
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Audiowide"
+      ],
+      "useCases": [
+        "audio plugins",
+        "synth music",
+        "arcade revivals",
+        "nightlife events"
+      ],
+      "pitfalls": "Neon glows on pure black trigger eye fatigue and fail contrast for thin text.",
+      "slopRisk": "Sunset grids and magenta-cyan chrome are high-cliché; subvert via restrained palettes."
+    },
+    {
+      "id": "stil-glassmorphism",
+      "slug": "glassmorphism",
+      "name": "Glassmorphism",
+      "family": "futuristic-ui",
+      "polarity": "dark",
+      "primaryGround": "#5a7da3",
+      "primaryInk": "#0c1b2c",
+      "tokens": {
+        "radii": [
+          "28px",
+          "99px"
+        ],
+        "borders": [
+          "28px",
+          "1px solid #fff",
+          "#0c1b2c38",
+          "99px"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [
+          "blur(22px) saturate(1.3)",
+          "none"
+        ],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [],
+        "paletteHex": [
+          "#5A7DA3",
+          "#0C1B2C",
+          "#F4F8FCB3",
+          "#FFF",
+          "#0C1B2C38",
+          "#F4F8FC"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Figtree"
+      ],
+      "useCases": [
+        "spatial/map overlays",
+        "media controls",
+        "floating HUD toolbars"
+      ],
+      "pitfalls": "Backdrop blur needs a rich underlying canvas and falls back to muddy gray on flat fills.",
+      "slopRisk": "Glowing translucent cards stacked over dark gradients are the #1 AI landing-page trope."
+    },
+    {
+      "id": "stil-neumorphism",
+      "slug": "neumorphism",
+      "name": "Neumorphism",
+      "family": "tactile-3d",
+      "polarity": "light",
+      "primaryGround": "#d9dde3",
+      "primaryInk": "#232a33",
+      "tokens": {
+        "radii": [
+          "20px",
+          "22px"
+        ],
+        "borders": [
+          "0",
+          "20px",
+          "1px solid #6a7480",
+          "22px"
+        ],
+        "shadowCount": 3,
+        "shadows": [
+          "inset -5px -5px 10px #fff,inset 5px 5px 10px #aeb5c0",
+          "-9px -9px 18px #fff,9px 9px 18px #a2aab6",
+          "inset -6px -6px 12px #fff,inset 6px 6px 12px #a2aab6"
+        ],
+        "backdropFilters": [],
+        "filters": [
+          "drop-shadow(-12px -12px 16px #fff) drop-shadow(14px 14px 20px #a2aab6)"
+        ],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [
+          "box-shadow .2s"
+        ],
+        "paletteHex": [
+          "#D9DDE3",
+          "#232A33",
+          "#C3C9D1",
+          "#FFF",
+          "#A2AAB6",
+          "#AEB5C0",
+          "#6A7480"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Albert Sans"
+      ],
+      "useCases": [
+        "audio knobs",
+        "minimal thermostats",
+        "hardware-inspired controls"
+      ],
+      "pitfalls": "Dual soft shadows fail WCAG non-text contrast for users with low vision.",
+      "slopRisk": "Never build full forms or dashboards in low-contrast embossed monochrome."
+    },
+    {
+      "id": "stil-bento",
+      "slug": "bento",
+      "name": "Bento Grid",
+      "family": "editorial-grid",
+      "polarity": "light",
+      "primaryGround": "#e9ece6",
+      "primaryInk": "#14281f",
+      "tokens": {
+        "radii": [
+          "26px"
+        ],
+        "borders": [
+          "26px",
+          "0"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [],
+        "paletteHex": [
+          "#E9ECE6",
+          "#14281F",
+          "#14503B",
+          "#F3F7EC",
+          "#10203A00",
+          "#10203AB0",
+          "#FFF",
+          "#F2B33D"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Onest"
+      ],
+      "useCases": [
+        "feature overviews",
+        "product specs",
+        "portfolio indexes"
+      ],
+      "pitfalls": "Equal-sized rounded boxes turn scannable proof into monotonous card soup.",
+      "slopRisk": "Vary cell spans with one clear focal anchor instead of uniform icon-title-body tiles."
+    },
+    {
+      "id": "stil-redaksjonell",
+      "slug": "redaksjonell",
+      "name": "Editorial",
+      "family": "editorial-grid",
+      "polarity": "light",
+      "primaryGround": "#fff",
+      "primaryInk": "#111",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "#111",
+          "2px solid",
+          "0"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [
+          "none"
+        ],
+        "transitions": [],
+        "paletteHex": [
+          "#FFF",
+          "#111"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Gloock"
+      ],
+      "useCases": [
+        "magazines",
+        "essays",
+        "long-form product stories",
+        "cultural brands"
+      ],
+      "pitfalls": "Oversized display serifs wrap awkwardly on mobile without fluid clamp() sizing.",
+      "slopRisk": "Fake numbered chapters (01/02) and filler eyebrows dilute genuine editorial pacing."
+    },
+    {
+      "id": "stil-sveitsisk",
+      "slug": "sveitsisk",
+      "name": "Swiss Grid",
+      "family": "editorial-grid",
+      "polarity": "light",
+      "primaryGround": "#f1f1ef",
+      "primaryInk": "#0c0c0c",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "0",
+          "2px solid"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [],
+        "paletteHex": [
+          "#F1F1EF",
+          "#0C0C0C",
+          "#FFF"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Schibsted Grotesk"
+      ],
+      "useCases": [
+        "architecture",
+        "design systems",
+        "annual reports",
+        "museum wayfinding"
+      ],
+      "pitfalls": "Rigid alignment turns brittle if copy length explodes in localization.",
+      "slopRisk": "Cold monochrome emptiness feels generic unless proportion and baseline tension work hard."
+    },
+    {
+      "id": "stil-minimalisme",
+      "slug": "minimalisme",
+      "name": "Minimalism",
+      "family": "editorial-grid",
+      "polarity": "light",
+      "primaryGround": "#fafafa",
+      "primaryInk": "#16181a",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "0",
+          "1.5px solid"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [
+          "drop-shadow(0 18px 22px #0003)"
+        ],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [],
+        "paletteHex": [
+          "#FAFAFA",
+          "#16181A",
+          "#0003",
+          "#575C61"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Public Sans"
+      ],
+      "useCases": [
+        "luxury goods",
+        "productivity apps",
+        "portfolios",
+        "technical docs"
+      ],
+      "pitfalls": "Stripping too many cues leaves interactive states and affordances ambiguous.",
+      "slopRisk": "Empty white space with generic centered sans copy looks unfinished, not minimal."
+    },
+    {
+      "id": "stil-maksimalisme",
+      "slug": "maksimalisme",
+      "name": "Maximalism",
+      "family": "expressive-art",
+      "polarity": "mid",
+      "primaryGround": "#ff4f9a",
+      "primaryInk": "#12103a",
+      "tokens": {
+        "radii": [
+          "99px"
+        ],
+        "borders": [
+          "8px solid #12103a",
+          "4px solid #12103a",
+          "6px solid #12103a",
+          "3px dashed #12103a",
+          "0",
+          "99px"
+        ],
+        "shadowCount": 1,
+        "shadows": [
+          "12px 12px 0 #ffd02e"
+        ],
+        "backdropFilters": [],
+        "filters": [
+          "drop-shadow(10px 10px 0 #12103a)"
+        ],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [
+          "rotate(12deg)",
+          "rotate(2deg)",
+          "rotate(-2.5deg)"
+        ],
+        "transitions": [],
+        "paletteHex": [
+          "#FF4F9A",
+          "#12103A",
+          "#FF7A3C",
+          "#0000",
+          "#17C3A5",
+          "#3B46F1",
+          "#FFF",
+          "#FFD02E"
+        ],
+        "hasKeyframes": true
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Bungee"
+      ],
+      "useCases": [
+        "festivals",
+        "beverage brands",
+        "music merch",
+        "experimental campaigns"
+      ],
+      "pitfalls": "Competing type scales and color blocks destroy visual entry points fast.",
+      "slopRisk": "Layer with clear foreground/background z-hierarchy instead of chaotic noise."
+    },
+    {
+      "id": "stil-luksusskrift",
+      "slug": "luksusskrift",
+      "name": "Luxury Serif",
+      "family": "atmospheric-luxury",
+      "polarity": "dark",
+      "primaryGround": "#3b0d18",
+      "primaryInk": "#f6e3da",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "#e3b76566",
+          "1px solid #e3b765",
+          "0"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [],
+        "paletteHex": [
+          "#3B0D18",
+          "#F6E3DA",
+          "#E2BFB4",
+          "#E3B76566",
+          "#E3B765"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Bodoni Moda"
+      ],
+      "useCases": [
+        "hospitality",
+        "jewelry",
+        "fine dining",
+        "fragrance"
+      ],
+      "pitfalls": "Hairline didone serifs shimmer or disappear at small sizes and low DPI.",
+      "slopRisk": "Pure black + champagne gold + centered serif is a tired default without bespoke art direction."
+    },
+    {
+      "id": "stil-konseptskisse",
+      "slug": "konseptskisse",
+      "name": "Concept Sketch",
+      "family": "handcrafted-organic",
+      "polarity": "light",
+      "primaryGround": "#fbfbf8",
+      "primaryInk": "#2a3138",
+      "tokens": {
+        "radii": [
+          "255px 18px 225px 18px/18px 225px 18px 255px"
+        ],
+        "borders": [
+          "1.5px dashed #2a3138",
+          "2.5px solid",
+          "255px 18px 225px 18px/18px 225px 18px 255px"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [],
+        "paletteHex": [
+          "#FBFBF8",
+          "#2A3138",
+          "#5B8FB52B",
+          "#0000",
+          "#A8301F"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Architects Daughter"
+      ],
+      "useCases": [
+        "architectural proposals",
+        "product drafts",
+        "creative education"
+      ],
+      "pitfalls": "Wobbly borders on dense input grids harm alignment and scanability.",
+      "slopRisk": "Use displacement selectively on framing accents, never across body paragraphs."
+    },
+    {
+      "id": "stil-eterisk",
+      "slug": "eterisk",
+      "name": "Ethereal",
+      "family": "atmospheric-luxury",
+      "polarity": "dark",
+      "primaryGround": "#4b6a83",
+      "primaryInk": "#fff",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "#ffffff59",
+          "0",
+          "1px solid"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [
+          "blur(3px) saturate(.75) brightness(.86)",
+          "blur(2px) brightness(1.35) saturate(.6)"
+        ],
+        "blendModes": [
+          "soft-light"
+        ],
+        "clipPaths": [],
+        "transforms": [
+          "scale(1.04)"
+        ],
+        "transitions": [],
+        "paletteHex": [
+          "#4B6A83",
+          "#FFF",
+          "#FFF3D8E6",
+          "#FFF3D870",
+          "#0000",
+          "#C9DBE600",
+          "#0F2838D9",
+          "#FFFFFF59"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Marcellus"
+      ],
+      "useCases": [
+        "wellness",
+        "fragrance",
+        "ambient music",
+        "editorial monographs"
+      ],
+      "pitfalls": "Ultra-light text over soft radial mist frequently drops below 4.5:1 contrast.",
+      "slopRisk": "Unanchored fog backgrounds feel generic unless grounded by crisp type and framing."
+    },
+    {
+      "id": "stil-bohemsk",
+      "slug": "bohemsk",
+      "name": "Bohemian",
+      "family": "handcrafted-organic",
+      "polarity": "dark",
+      "primaryGround": "#1f3a52",
+      "primaryInk": "#f8e6c6",
+      "tokens": {
+        "radii": [
+          "16px"
+        ],
+        "borders": [
+          "2px dotted #e39a2d",
+          "16px"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [],
+        "paletteHex": [
+          "#1F3A52",
+          "#F8E6C6",
+          "#C4512B",
+          "#0000",
+          "#F5DFB6",
+          "#7A2432",
+          "#3F6B4A",
+          "#E39A2D"
+        ],
+        "hasKeyframes": true
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Caprasimo"
+      ],
+      "useCases": [
+        "artisan markets",
+        "hospitality",
+        "craft foods",
+        "music collectives"
+      ],
+      "pitfalls": "Warm earthy palettes get muddy when shadows lean pure black.",
+      "slopRisk": "Avoid defaulting to generic terracotta-beige templates; anchor in real textures."
+    },
+    {
+      "id": "stil-viktoriansk",
+      "slug": "viktoriansk",
+      "name": "Victorian",
+      "family": "expressive-art",
+      "polarity": "dark",
+      "primaryGround": "#6d0e18",
+      "primaryInk": "#f5dfae",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "3px double #d9b15f",
+          "0"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [],
+        "transforms": [
+          "scaleX(-1)",
+          "scaleY(-1)",
+          "scale(-1)",
+          "uppercase"
+        ],
+        "transitions": [],
+        "paletteHex": [
+          "#6D0E18",
+          "#F5DFAE",
+          "#D9B15F",
+          "#4D070F"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "League Gothic",
+        "Bodoni Moda",
+        "Elsie Swash Caps"
+      ],
+      "useCases": [
+        "heritage spirits",
+        "theatre",
+        "bookshops",
+        "thematic editorial"
+      ],
+      "pitfalls": "Ornate display caps become illegible in paragraphs or narrow mobile columns.",
+      "slopRisk": "Use swash flourishes strictly on one wordmark; keep utility labels modern and clear."
+    },
+    {
+      "id": "stil-cyberpunk",
+      "slug": "cyberpunk",
+      "name": "Cyberpunk",
+      "family": "retro-digital",
+      "polarity": "light",
+      "primaryGround": "#f7e600",
+      "primaryInk": "#0a0a0a",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "#f7e60066",
+          "0"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [],
+        "clipPaths": [
+          "polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px))",
+          "polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)"
+        ],
+        "transforms": [
+          "uppercase"
+        ],
+        "transitions": [],
+        "paletteHex": [
+          "#F7E600",
+          "#0A0A0A",
+          "#0000",
+          "#F7E60066",
+          "#E3002B",
+          "#FFF"
+        ],
+        "hasKeyframes": true
+      },
+      "svgFilter": null,
+      "grain": false,
+      "pairedFonts": [
+        "Chakra Petch"
+      ],
+      "useCases": [
+        "sci-fi games",
+        "hardware labs",
+        "underground events",
+        "security demos"
+      ],
+      "pitfalls": "Clipped corner polygons complicate responsive padding and focus outlines.",
+      "slopRisk": "Random kanji, glitch text, and fake telemetry numbers instantly signal slop."
+    },
+    {
+      "id": "stil-wabisabi",
+      "slug": "wabisabi",
+      "name": "Wabi-Sabi",
+      "family": "handcrafted-organic",
+      "polarity": "mid",
+      "primaryGround": "var(--korn),#9a9d8f",
+      "primaryInk": "#191a16",
+      "tokens": {
+        "radii": [
+          "0"
+        ],
+        "borders": [
+          "0",
+          "1px solid"
+        ],
+        "shadowCount": 0,
+        "shadows": [],
+        "backdropFilters": [],
+        "filters": [],
+        "blendModes": [
+          "soft-light"
+        ],
+        "clipPaths": [],
+        "transforms": [],
+        "transitions": [],
+        "paletteHex": [
+          "#9A9D8F",
+          "#191A16"
+        ],
+        "hasKeyframes": false
+      },
+      "svgFilter": null,
+      "grain": true,
+      "pairedFonts": [
+        "Shippori Mincho"
+      ],
+      "useCases": [
+        "ceramics",
+        "tea houses",
+        "architecture",
+        "quiet journals"
+      ],
+      "pitfalls": "Excessively faint muted text sacrifices readability for mood.",
+      "slopRisk": "Restraint means intentional imperfection and real paper grain, not sparse grey filler."
+    }
+  ]
+}

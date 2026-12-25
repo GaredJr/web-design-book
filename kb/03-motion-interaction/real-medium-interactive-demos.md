@@ -6,11 +6,11 @@ layer: motion
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1481
+tokens_est: 1632
 requires: []
-related: [art-direction-originality, anti-pattern-clean-ai, motion-choreography, foundation-color-materiality]
+related: [art-direction-originality, anti-pattern-clean-ai, motion-choreography, foundation-color-materiality, ref-proverom-tlbonnerud]
 status: validated
-last_verified: 2026-12-24
+last_verified: 2026-12-25
 ---
 
 > **Decision Header**
@@ -53,6 +53,11 @@ Never paste 3 or more dark rounded terminal, diagram, or install widget cards do
 - **Real DOM Waterfall / Diff:** Render actual semantic rows (`<button data-wb-item data-wb-key="...">`) beside a synchronized detail/diff `<div data-wb-panel data-wb-key="...">`, controlled via `mountDomWorkbench(root)`. Keep data bars high-contrast against their track (`>= 3:1` fill-to-track contrast) so bars never appear blank.
 - **HiDPI Canvas Stage:** Mount `<canvas>` with `mountCanvasStage(canvas, { draw })` so rendering runs at crisp `dpr <= 2`, pauses automatically offscreen (`IntersectionObserver` + `visibilitychange`), and renders one sharp frame under `prefers-reduced-motion: reduce`.
 - **Blueprint Before Code:** Run `kb_forge({ generator: "blueprint", archetype, domain })` to lock territory, non-cloned nav, domain-native proof medium, and 5 non-repeating chapter silhouettes in zero tokens.
+
+### Interactive Specimen & Effect Workbench Pattern
+For themeable systems, filters, or shaders, replace passive galleries with a controlled-variable workbench:
+- **Invariant subject:** Hold copy and geometry constant across every specimen so reviewers judge craft, contrast, and typography—not differing imagery.
+- **Control rhythm:** Pair grouped sliders (`tabular-nums`, localized decimals like `toLocaleString('nb-NO')` → `0,45`) with a **backdrop/polarity switcher** and above-the-fold **code/prompt export CTA** (`aria-live="polite"` confirmation). Preserve scroll midpoint if preview height shifts.
 
 ## Tradeoffs & Boundaries
 

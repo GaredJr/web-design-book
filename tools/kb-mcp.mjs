@@ -10,8 +10,11 @@ import {
   sliceDocument,
 } from './lib/kb-core.mjs';
 import {
+  forgeBackground,
   forgeBriefBlueprint,
+  forgeCatalog,
   forgeConveyorStage,
+  forgeFooter,
   forgeFoundationBundle,
   forgeIconKit,
   forgeIsometricStage,
@@ -20,6 +23,7 @@ import {
   forgeMosaicSurface,
   forgePalette,
   forgePixelSprite,
+  forgeStyle,
   forgeTypeScale,
   listForges,
 } from './design-forge.mjs';
@@ -27,7 +31,7 @@ import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '7.1.0',
+  version: '7.5.0',
 };
 
 const TOOLS = [
@@ -136,7 +140,7 @@ const TOOLS = [
   {
     name: 'kb_engine',
     description:
-      'List or retrieve parameterized zero-dependency craft engines (canvas-viz-stage, live-dom-workbench, webgl-light-field, kinetic-scroll-stage, tactile-spring-controls) on demand. Match engine to domain.',
+      'List or retrieve parameterized zero-dependency craft engines (choreo-motion, canvas-viz-stage, live-dom-workbench, webgl-light-field, glsl-background-blitter, kinetic-scroll-stage, tactile-spring-controls) on demand. Match engine to domain.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -172,13 +176,13 @@ const TOOLS = [
   {
     name: 'kb_forge',
     description:
-      'Generate zero-dependency design artifacts. Neutral utility forges: blueprint (0-token creative divergence plan), foundation, palette (prefer custom --hue + --scheme + safe --ink-dim), type-scale, layout (includes --dock-clearance), icons (author unique brand marks per project). Optional workshop-style generators (iso-stage, conveyor-stage, sprite, monument, mosaic): max 1 ONLY when a playful isometric/pixel aesthetic genuinely fits the brief.',
+      'Generate zero-dependency design artifacts (15 generators). Neutral utility forges: blueprint (0-token creative divergence plan), foundation, palette (prefer custom --hue + --scheme + safe --ink-dim, or curated --id from 37 palettes), type-scale, layout (includes --dock-clearance), icons (author unique brand marks per project). Creative catalog remixes: catalog (37 palettes, 22 styles, 22 backgrounds, 8 footers, 201 MIT shader effects, 4+1 SVG filters, 45 fonts), background (clean-room recipe + glsl-background-blitter snippet), style (tokens + SVG filter + font pairing + pitfalls), footer (editorial grid + contrast skeleton). Optional workshop-style generators (iso-stage, conveyor-stage, sprite, monument, mosaic): max 1 ONLY when a playful isometric/pixel aesthetic genuinely fits the brief.',
     inputSchema: {
       type: 'object',
       properties: {
         generator: {
           type: 'string',
-          enum: ['list', 'blueprint', 'palette', 'type-scale', 'layout', 'foundation', 'iso-stage', 'conveyor-stage', 'icons', 'sprite', 'monument', 'mosaic'],
+          enum: ['list', 'blueprint', 'palette', 'type-scale', 'layout', 'foundation', 'catalog', 'background', 'style', 'footer', 'iso-stage', 'conveyor-stage', 'icons', 'sprite', 'monument', 'mosaic'],
           description: 'Forge generator to invoke.',
         },
         archetype: {
@@ -196,8 +200,13 @@ const TOOLS = [
         },
         preset: {
           type: 'string',
-          enum: ['obsidian-lime', 'cobalt-print', 'acid-graphite', 'emerald-paper', 'ultraviolet-noir', 'botanical-indigo'],
+          enum: ['gallery-bone', 'chalk-klein', 'graphite-tungsten', 'monochrome-void', 'sage-mineral', 'obsidian-lime', 'cobalt-print', 'acid-graphite', 'emerald-paper', 'ultraviolet-noir', 'botanical-indigo'],
           description: 'Palette preset (for palette/foundation).',
+        },
+        harmony: {
+          type: 'string',
+          enum: ['neutral-signal', 'monochrome', 'split-temperature', 'saturated-block'],
+          description: 'Color harmony mode for custom hue palettes (default neutral-signal, 90/8/2 restraint).',
         },
         hue: {
           type: 'number',
@@ -214,8 +223,8 @@ const TOOLS = [
         },
         density: {
           type: 'string',
-          enum: ['balanced', 'editorial', 'compact'],
-          description: 'Fluid type scale density (for type-scale/foundation).',
+          enum: ['whisper', 'refined', 'balanced', 'editorial', 'compact'],
+          description: 'Fluid type scale density (for type-scale/foundation; whisper/refined keep headings calm).',
         },
         maxWidth: {
           type: 'number',
@@ -293,7 +302,44 @@ const TOOLS = [
         },
         seed: {
           type: 'number',
-          description: 'Deterministic pattern seed (for generator="mosaic").',
+          description: 'Deterministic pattern seed (for generator="mosaic" or "blueprint").',
+        },
+        id: {
+          type: 'string',
+          description: 'Curated catalog id (for palette, background, style, footer).',
+        },
+        query: {
+          type: 'string',
+          description: 'Search query (for catalog, background, style, footer).',
+        },
+        type: {
+          type: 'string',
+          description: 'Catalog collection filter: palettes, styles, backgrounds, footers, effects, svg-filters, or fonts (for generator="catalog").',
+        },
+        kind: {
+          type: 'string',
+          description: 'Alias for type (for generator="catalog").',
+        },
+        category: {
+          type: 'string',
+          description: 'Optional category filter for shader effects or font classifications (for generator="catalog").',
+        },
+        polarity: {
+          type: 'string',
+          enum: ['dark', 'light', 'mid'],
+          description: 'Polarity filter (for catalog, style).',
+        },
+        animated: {
+          type: 'boolean',
+          description: 'Filter or force animated background state (for generator="background").',
+        },
+        pointer: {
+          type: 'boolean',
+          description: 'Filter or force pointer-reactive background state (for generator="background").',
+        },
+        limit: {
+          type: 'number',
+          description: 'Max rows to return (for generator="catalog", default 12).',
         },
       },
       required: ['generator'],
@@ -302,7 +348,7 @@ const TOOLS = [
   {
     name: 'kb_lint',
     description:
-      'Run the zero-token <65ms static anti-slop linter (44 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, demo authenticity, or performance review). Includes v7.1 rules (fake-gps-coordinates, scrollable-region-unfocusable, invalid-dialog-landmark, mobile-grid-clip-trap, warm-espresso-peach-clone, consecutive-split-layout) plus all v7.0 rules.',
+      'Run the zero-token <70ms static anti-slop linter (50 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, feel, UX flow, demo authenticity, or performance review). Includes v7.5 rules (dead-dummy-control, screaming-section-headings, monotonous-card-grid-slop, missing-ux-feedback, formulaic-funnel-cliche, generic-ai-buzzwords) plus all v7.1/v7.0 rules.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -429,10 +475,12 @@ function handleToolCall(params) {
         });
       } else if (gen === 'palette') {
         output = forgePalette({
+          id: args.id || undefined,
           preset: args.preset || 'obsidian-lime',
           hue: typeof args.hue === 'number' ? args.hue : undefined,
           dark: typeof args.dark === 'boolean' ? args.dark : true,
           scheme: args.scheme || 'minimal',
+          harmony: args.harmony || 'neutral-signal',
         });
       } else if (gen === 'type-scale') {
         output = forgeTypeScale({
@@ -451,6 +499,7 @@ function handleToolCall(params) {
           hue: typeof args.hue === 'number' ? args.hue : undefined,
           dark: typeof args.dark === 'boolean' ? args.dark : undefined,
           scheme: args.scheme || 'minimal',
+          harmony: args.harmony || 'neutral-signal',
           pairing: args.pairing || 'neo-grotesque',
           density: args.density || 'balanced',
           maxWidth: typeof args.maxWidth === 'number' ? args.maxWidth : undefined,
@@ -493,10 +542,36 @@ function handleToolCall(params) {
           colorToken: args.colorToken || undefined,
           seed: typeof args.seed === 'number' ? args.seed : undefined,
         });
+      } else if (gen === 'catalog') {
+        output = forgeCatalog({
+          query: args.query || '',
+          type: args.type || args.kind || '',
+          category: args.category || '',
+          polarity: args.polarity || '',
+          limit: typeof args.limit === 'number' ? args.limit : 12,
+        });
+      } else if (gen === 'background') {
+        output = forgeBackground({
+          id: args.id || undefined,
+          animated: typeof args.animated === 'boolean' ? args.animated : undefined,
+          pointer: typeof args.pointer === 'boolean' ? args.pointer : undefined,
+          query: args.query || '',
+        });
+      } else if (gen === 'style') {
+        output = forgeStyle({
+          id: args.id || undefined,
+          polarity: args.polarity || '',
+          query: args.query || '',
+        });
+      } else if (gen === 'footer') {
+        output = forgeFooter({
+          id: args.id || undefined,
+          query: args.query || '',
+        });
       } else {
         return {
           isError: true,
-          content: [{ type: 'text', text: `Unknown generator "${gen}". Use list, blueprint, palette, type-scale, layout, foundation, iso-stage, conveyor-stage, icons, sprite, monument, or mosaic.` }],
+          content: [{ type: 'text', text: `Unknown generator "${gen}". Use list, blueprint, palette, type-scale, layout, foundation, catalog, background, style, footer, iso-stage, conveyor-stage, icons, sprite, monument, or mosaic.` }],
         };
       }
       return {

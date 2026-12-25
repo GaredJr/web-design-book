@@ -6,7 +6,7 @@ layer: motion
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1086
+tokens_est: 1161
 requires: [foundation-perf-a11y]
 related: [motion-easing-springs, motion-micro-details, eng-modern-css-materials]
 status: validated
@@ -29,7 +29,8 @@ last_verified: 2026-12-24
 - **Choreographic Restraint:** Never make a user wait more than `600–850ms` before interactive controls are visible and clickable. Entrance choreography should feel swift and intentional, never like a blocking preloader.
 
 ### Subtle Ambient Life Without Chaos
-- **Anti-Dead-Page Mandate:** Lean JS (`<= 30 KB` gzipped) NEVER means zero motion. Ship at least **2** pure-CSS/WAAPI/lightweight-JS layers: continuous subtle ambient centerpiece life (never a frozen hero SVG) plus scroll-linked choreography or tactile pointer/spring micro-interactions.
+- **Cohesive Feel Engine (`choreo-motion.mjs`):** Mount `mountChoreoMotion()` from `engines/choreo-motion.mjs` for unified page-wide tactility: never-blank `[data-reveal]` observer (`opacity` never trapped at `0`), passive pointer sheen (`--mx`/`--my`), `--page-scroll` / `--band-progress`, and `aria-current="location"` scroll-spy.
+- **Anti-Dead-Page Mandate:** Lean JS (`<= 30 KB` gzipped) NEVER means zero motion. Ship at least **2** pure-CSS/WAAPI/lightweight-JS layers: continuous subtle ambient centerpiece life plus scroll choreography or tactile pointer/spring micro-interactions.
 - **Animate the Data, Not the Chrome:** Static mocked dashboard screenshots look dead. Subtle, low-frequency motion inside a hero product preview (a gently breathing forecast curve, smoothly updating metric ticks, or subtle specular sheen) makes the product feel real while leaving surrounding navigation completely calm.
 - **One Ambient Layer Per Viewport:** Combine at most *one* continuous ambient system (e.g., slow shader drift or subtle chart pulse) with *reactive* scroll/pointer transitions. Two or three unrelated background loops create instant visual noise.
 

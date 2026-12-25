@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1156
+tokens_est: 1224
 requires: []
 related: [foundation-hierarchy-composition, foundation-spacing-grids, anti-pattern-copy-clutter]
 status: validated
@@ -29,8 +29,9 @@ last_verified: 2026-12-23
 - **Default Neo-Grotesque (Product/Tech):** Use neutral neo-grotesque sans (`Inter`, `DM Sans`, `Archivo`) via `kb_forge("type-scale", { pairing: "neo-grotesque" })`. Skip sci-fi/quirky display faces unless brand-justified.
 - **Display vs. Body Separation:** Keep expressive display fonts (`Bricolage Grotesque`, `Syne`, `Fraunces`, `Anton`, `Unbounded`) on headlines only; pair with weight-`400` body sans (`Inter`, `DM Sans`, `Archivo`, `Manrope`).
 - **Typographic World Unity:** Keep SVG callouts and UI labels in the page voice. For footer monuments, use 5×5 extruded pixel blocks (`monument --style pixel`) or `--style architectural` mirroring the display font.
-- **Fluid Scale (`>= 13px` Floor):** Keep body copy `17px–20px` (never `< 16px`) and UI/meta `>= 13px` (`14px+` preferred) via the 7-step `kb_forge("type-scale")` scale.
-- **Single-Family Authority:** One grotesque from poster headings to `14px` UI beats bloated stacks. Refuse `Space Grotesk`/`Inter` + italic `Instrument Serif` clichés.
+- **Fluid Scale (`>= 13px` Floor):** Keep body copy `16px–20px` and UI/meta `>= 13px` via `kb_forge("type-scale")`.
+- **Restrained Scale Voices (`whisper` & `refined`):** Avoid screaming `84–92px` `h1` and `54–60px` `h2` headings on every screen. Use `density: "whisper"` (`h1` ~`34–54px`, `h2` ~`22–31px`, weight `600`) for Quiet Void, luxury, or gallery moods; use `density: "refined"` (`h1` ~`40–64px`, `h2` ~`26–38px`) for calm product sites.
+- **Single-Family Authority:** One grotesque from headings to `14px` UI beats bloated stacks. Refuse `Space Grotesk`/`Inter` + italic `Instrument Serif` clichés.
 
 ### Measure, Leading & Tracking Calibration
 - **Comfortable Measure:** Constrain narrative prose to `45ch–70ch`. Wide 100ch paragraphs feel exhausting and signal unedited AI copy.

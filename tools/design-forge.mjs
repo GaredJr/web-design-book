@@ -10,6 +10,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import {
+  loadCatalog,
+  listPalettes,
+  getPalette,
+  listStyles,
+  getStyle,
+  listBackgrounds,
+  getBackground,
+  listFooters,
+  getFooter,
+  listEffects,
+  getEffect,
+  getEffectCategories,
+  listSvgFilters,
+  listFontPairings,
+  searchCatalog,
+} from './lib/creative-catalog.mjs';
 
 /* ─────────────────────────── Color Math (OKLCH ↔ sRGB ↔ WCAG) ─────────────────────────── */
 
@@ -257,6 +274,76 @@ const PRESETS = {
     rampL: [0.89, 0.73, 0.49, 0.26, 0.20, 0.98],
     rampC: [0.14, 0.19, 0.08, 0.08, 0.06, 0.01],
   },
+  'gallery-bone': {
+    dark: false,
+    hue: 24,
+    bg: '#f7f5f0',
+    surface: '#ffffff',
+    raised: '#eeebe4',
+    ink: '#141413',
+    muted: '#52504c',
+    accent: '#c83e2b',
+    accentInk: '#fffaf8',
+    rule: 'rgba(20, 20, 19, 0.11)',
+    ruleStrong: 'rgba(20, 20, 19, 0.24)',
+    rampHex: ['#c83e2b', '#141413', '#52504c', '#8c7a6b', '#2f4858', '#d9d3c7'],
+  },
+  'chalk-klein': {
+    dark: false,
+    hue: 264,
+    bg: '#f5f6f8',
+    surface: '#ffffff',
+    raised: '#eaeef4',
+    ink: '#111318',
+    muted: '#475061',
+    accent: '#1a47d6',
+    accentInk: '#f8faff',
+    rule: 'rgba(17, 19, 24, 0.11)',
+    ruleStrong: 'rgba(17, 19, 24, 0.24)',
+    rampHex: ['#1a47d6', '#111318', '#475061', '#2c6e91', '#5f6f8f', '#dfe5ef'],
+  },
+  'graphite-tungsten': {
+    dark: true,
+    hue: 74,
+    bg: '#111214',
+    surface: '#181a1e',
+    raised: '#21242a',
+    ink: '#f3f2ee',
+    muted: '#a2a5ad',
+    accent: '#e0a43b',
+    accentInk: '#120e05',
+    rule: 'rgba(243, 242, 238, 0.12)',
+    ruleStrong: 'rgba(243, 242, 238, 0.24)',
+    rampHex: ['#e0a43b', '#f3f2ee', '#a2a5ad', '#6b7280', '#9f6b2e', '#2c313a'],
+  },
+  'monochrome-void': {
+    dark: true,
+    hue: 250,
+    bg: '#09090b',
+    surface: '#121216',
+    raised: '#1b1b21',
+    ink: '#f4f4f5',
+    muted: '#a1a1aa',
+    accent: '#f4f4f5',
+    accentInk: '#09090b',
+    rule: 'rgba(244, 244, 245, 0.12)',
+    ruleStrong: 'rgba(244, 244, 245, 0.26)',
+    rampHex: ['#f4f4f5', '#d4d4d8', '#a1a1aa', '#71717a', '#3f3f46', '#27272a'],
+  },
+  'sage-mineral': {
+    dark: false,
+    hue: 152,
+    bg: '#f2f4f1',
+    surface: '#fbfcfa',
+    raised: '#e5eae3',
+    ink: '#131c17',
+    muted: '#43544a',
+    accent: '#1f5c3e',
+    accentInk: '#f5faf7',
+    rule: 'rgba(19, 28, 23, 0.12)',
+    ruleStrong: 'rgba(19, 28, 23, 0.25)',
+    rampHex: ['#1f5c3e', '#131c17', '#43544a', '#5f7a68', '#334e58', '#d8dfd5'],
+  },
 };
 
 const SURFACE_SCHEMES = {
@@ -287,10 +374,16 @@ const SURFACE_SCHEMES = {
   },
 };
 
-export function forgePalette({ preset = 'obsidian-lime', hue, dark, scheme = 'minimal' } = {}) {
+const HARMONY_MODES = ['neutral-signal', 'monochrome', 'split-temperature', 'saturated-block'];
+
+export function forgePalette({ id, preset = 'obsidian-lime', hue, dark, scheme = 'minimal', harmony = 'neutral-signal' } = {}) {
+  if (id) {
+    return forgeCuratedPalette(String(id).trim(), { scheme, harmony });
+  }
   const base = PRESETS[preset] || PRESETS['obsidian-lime'];
   const effectivePreset = PRESETS[preset] ? preset : 'obsidian-lime';
   const effectiveScheme = SURFACE_SCHEMES[scheme] ? scheme : 'minimal';
+  const effectiveHarmony = HARMONY_MODES.includes(harmony) ? harmony : 'neutral-signal';
   const schemeSpec = SURFACE_SCHEMES[effectiveScheme];
   const isDark = typeof dark === 'boolean' ? dark : base.dark;
   const hasCustomHue = hue !== undefined && hue !== null && Number.isFinite(Number(hue));
@@ -324,43 +417,62 @@ export function forgePalette({ preset = 'obsidian-lime', hue, dark, scheme = 'mi
         })
       : base.rampHues.map((h, i) => oklchToHex(base.rampL[i], base.rampC[i], h));
   } else {
-    const offsets = [0, 36, 78, 134, 186, -34];
+    const isMono = effectiveHarmony === 'monochrome';
+    const isSplit = effectiveHarmony === 'split-temperature';
+    const isBlock = effectiveHarmony === 'saturated-block';
+    const offsets = isSplit ? [0, 160, 195, -24, 140, 22] : [0, 36, 78, 134, 186, -34];
+    const isWarmHue = baseHue <= 68 || baseHue >= 345;
+    const isGoldHue = baseHue >= 35 && baseHue <= 68;
     if (isDark) {
-      const isWarmHue = baseHue <= 68 || baseHue >= 345;
-      const isGoldHue = baseHue >= 35 && baseHue <= 68;
-      // Neutral-tint dark grounds on warm hues so unrelated dark sites don't converge on muddy espresso #0b0605
-      const bgChroma = isWarmHue ? 0.006 : 0.011;
-      bg = oklchToHex(0.13, bgChroma, baseHue).hex;
-      surface = oklchToHex(0.17, bgChroma + 0.002, baseHue).hex;
-      raised = oklchToHex(0.22, bgChroma + 0.004, baseHue).hex;
-      ink = oklchToHex(0.96, 0.008, baseHue).hex;
-      muted = oklchToHex(0.75, 0.012, baseHue).hex;
-      ramp = offsets.map((off, i) => {
-        if (i === 0 && isGoldHue) return oklchToHex(0.77, 0.155, baseHue); // burnished brass/gold, NOT pastel peach
-        if (i === 0 && isWarmHue) return oklchToHex(0.66, 0.195, baseHue); // crisp vermilion/crimson, NOT pastel peach
-        const lMap = [0.80, 0.75, 0.73, 0.68, 0.73, 0.79];
-        const cMap = [0.18, 0.16, 0.15, 0.17, 0.16, 0.12];
-        return oklchToHex(lMap[i], cMap[i], baseHue + off);
-      });
-      accent = ramp[0].hex;
-      accentInk = contrastRatio('#0b0c10', accent) >= 4.5 ? '#0b0c10' : '#f8f9fc';
-      rule = 'rgba(244, 246, 252, 0.14)';
-      ruleStrong = 'rgba(244, 246, 252, 0.27)';
+      const bgChroma = isMono ? 0.003 : isBlock ? (isWarmHue ? 0.008 : 0.013) : 0.005;
+      const groundHue = isSplit ? (baseHue + 200) % 360 : baseHue;
+      bg = oklchToHex(0.125, bgChroma, groundHue).hex;
+      surface = oklchToHex(0.165, bgChroma + 0.001, groundHue).hex;
+      raised = oklchToHex(0.215, bgChroma + 0.002, groundHue).hex;
+      ink = oklchToHex(0.955, isMono ? 0.002 : 0.005, groundHue).hex;
+      muted = oklchToHex(0.745, isMono ? 0.003 : 0.008, groundHue).hex;
+      if (isMono) {
+        const lStops = [0.95, 0.85, 0.72, 0.56, 0.42, 0.30];
+        ramp = lStops.map((L) => oklchToHex(L, 0.003, baseHue));
+        accent = '#f4f4f5';
+        accentInk = '#09090b';
+      } else {
+        ramp = offsets.map((off, i) => {
+          if (i === 0 && isGoldHue) return oklchToHex(0.77, isBlock ? 0.175 : 0.155, baseHue);
+          if (i === 0 && isWarmHue) return oklchToHex(0.66, isBlock ? 0.21 : 0.195, baseHue);
+          const lMap = isBlock ? [0.78, 0.74, 0.72, 0.68, 0.73, 0.79] : [0.76, 0.73, 0.70, 0.66, 0.71, 0.77];
+          const cMap = isBlock ? [0.20, 0.18, 0.17, 0.19, 0.18, 0.14] : [0.16, 0.12, 0.11, 0.13, 0.10, 0.08];
+          return oklchToHex(lMap[i], cMap[i], baseHue + off);
+        });
+        accent = ramp[0].hex;
+        accentInk = contrastRatio('#0b0c10', accent) >= 4.5 ? '#0b0c10' : '#f8f9fc';
+      }
+      rule = 'rgba(244, 246, 252, 0.13)';
+      ruleStrong = 'rgba(244, 246, 252, 0.25)';
     } else {
-      bg = oklchToHex(0.975, 0.008, baseHue).hex;
+      const bgChroma = isMono ? 0.002 : isBlock ? 0.009 : 0.004;
+      const groundHue = isSplit ? (baseHue + 185) % 360 : baseHue;
+      bg = oklchToHex(0.972, bgChroma, groundHue).hex;
       surface = '#ffffff';
-      raised = oklchToHex(0.935, 0.012, baseHue).hex;
-      ink = oklchToHex(0.19, 0.024, baseHue).hex;
-      muted = oklchToHex(0.43, 0.028, baseHue).hex;
-      ramp = offsets.map((off, i) => {
-        const lMap = [0.49, 0.52, 0.50, 0.48, 0.51, 0.36];
-        const cMap = [0.19, 0.16, 0.15, 0.16, 0.17, 0.09];
-        return oklchToHex(lMap[i], cMap[i], baseHue + off);
-      });
-      accent = ramp[0].hex;
-      accentInk = contrastRatio('#ffffff', accent) >= 4.5 ? '#ffffff' : '#0b0c10';
-      rule = 'rgba(13, 18, 28, 0.12)';
-      ruleStrong = 'rgba(13, 18, 28, 0.26)';
+      raised = oklchToHex(0.935, bgChroma + 0.003, groundHue).hex;
+      ink = oklchToHex(0.185, isMono ? 0.004 : 0.012, groundHue).hex;
+      muted = oklchToHex(0.425, isMono ? 0.005 : 0.014, groundHue).hex;
+      if (isMono) {
+        const lStops = [0.18, 0.30, 0.44, 0.58, 0.72, 0.86];
+        ramp = lStops.map((L) => oklchToHex(L, 0.003, baseHue));
+        accent = '#111216';
+        accentInk = '#f8f9fb';
+      } else {
+        ramp = offsets.map((off, i) => {
+          const lMap = isBlock ? [0.47, 0.51, 0.49, 0.47, 0.50, 0.35] : [0.48, 0.50, 0.48, 0.46, 0.49, 0.34];
+          const cMap = isBlock ? [0.20, 0.18, 0.17, 0.18, 0.19, 0.10] : [0.17, 0.13, 0.11, 0.12, 0.12, 0.07];
+          return oklchToHex(lMap[i], cMap[i], baseHue + off);
+        });
+        accent = ramp[0].hex;
+        accentInk = contrastRatio('#ffffff', accent) >= 4.5 ? '#ffffff' : '#0b0c10';
+      }
+      rule = 'rgba(13, 18, 28, 0.11)';
+      ruleStrong = 'rgba(13, 18, 28, 0.24)';
     }
   }
 
@@ -413,12 +525,13 @@ export function forgePalette({ preset = 'obsidian-lime', hue, dark, scheme = 'mi
     .map((stop, i) => `  --ramp-${i + 1}: ${stop.css}; /* ${stop.hex} */\n  --ramp-${i + 1}-hex: ${stop.hex};`)
     .join('\n');
 
-  const css = `/* Generated by tools/design-forge.mjs — preset: ${effectivePreset} (${isDark ? 'dark' : 'light'}, hue: ${Math.round(baseHue)}, scheme: ${effectiveScheme}) */
+  const css = `/* Generated by tools/design-forge.mjs — preset: ${effectivePreset} (${isDark ? 'dark' : 'light'}, hue: ${Math.round(baseHue)}, scheme: ${effectiveScheme}, harmony: ${effectiveHarmony}) */
 :root {
   color-scheme: ${isDark ? 'dark' : 'light'};
 
-  /* Surface scheme: ${effectiveScheme} */
+  /* Surface scheme: ${effectiveScheme} | harmony: ${effectiveHarmony} (90/8/2 restraint) */
   --scheme: ${effectiveScheme};
+  --harmony: ${effectiveHarmony};
   --surface-border: ${schemeSpec.border(isDark)};
   --surface-rim: ${schemeSpec.rim(isDark)};
   --surface-shadow: ${schemeSpec.shadow(isDark)};
@@ -453,6 +566,7 @@ ${rampLines}
   return {
     preset: effectivePreset,
     scheme: effectiveScheme,
+    harmony: effectiveHarmony,
     dark: isDark,
     hue: Math.round(baseHue),
     palette: {
@@ -1853,23 +1967,41 @@ const FONT_PAIRINGS = {
 };
 
 const TYPE_SCALES = {
+  whisper: {
+    meta: 'clamp(0.84375rem, 0.82rem + 0.1vw, 0.90625rem)',
+    ui: 'clamp(0.90625rem, 0.88rem + 0.12vw, 0.96875rem)',
+    body: 'clamp(1.03125rem, 0.99rem + 0.18vw, 1.125rem)',
+    lead: 'clamp(1.125rem, 1.04rem + 0.32vw, 1.3125rem)',
+    h3: 'clamp(1.125rem, 1.02rem + 0.4vw, 1.35rem)',
+    h2: 'clamp(1.375rem, 1.15rem + 0.85vw, 1.95rem)',
+    hero: 'clamp(2.125rem, 1.55rem + 2.1vw, 3.35rem)',
+  },
+  refined: {
+    meta: 'clamp(0.84375rem, 0.82rem + 0.1vw, 0.90625rem)',
+    ui: 'clamp(0.9375rem, 0.9rem + 0.14vw, 1rem)',
+    body: 'clamp(1.03125rem, 0.99rem + 0.2vw, 1.15625rem)',
+    lead: 'clamp(1.15625rem, 1.06rem + 0.38vw, 1.375rem)',
+    h3: 'clamp(1.25rem, 1.1rem + 0.52vw, 1.55rem)',
+    h2: 'clamp(1.625rem, 1.35rem + 1.1vw, 2.35rem)',
+    hero: 'clamp(2.5rem, 1.85rem + 2.6vw, 4rem)',
+  },
   balanced: {
     meta: 'clamp(0.875rem, 0.84rem + 0.12vw, 0.9375rem)',
     ui: 'clamp(0.9375rem, 0.9rem + 0.15vw, 1.03125rem)',
     body: 'clamp(1.0625rem, 1rem + 0.28vw, 1.21875rem)',
     lead: 'clamp(1.1875rem, 1.08rem + 0.45vw, 1.4375rem)',
-    h3: 'clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem)',
-    h2: 'clamp(2.125rem, 1.65rem + 2.1vw, 3.375rem)',
-    hero: 'clamp(3rem, 2.1rem + 4vw, 5.25rem)',
+    h3: 'clamp(1.3125rem, 1.15rem + 0.65vw, 1.7rem)',
+    h2: 'clamp(1.75rem, 1.45rem + 1.35vw, 2.65rem)',
+    hero: 'clamp(2.85rem, 2.05rem + 3.4vw, 4.75rem)',
   },
   editorial: {
     meta: 'clamp(0.875rem, 0.84rem + 0.12vw, 0.9375rem)',
     ui: 'clamp(0.96875rem, 0.93rem + 0.16vw, 1.0625rem)',
     body: 'clamp(1.125rem, 1.05rem + 0.3vw, 1.28125rem)',
     lead: 'clamp(1.25rem, 1.12rem + 0.52vw, 1.5625rem)',
-    h3: 'clamp(1.5rem, 1.28rem + 0.95vw, 2.125rem)',
-    h2: 'clamp(2.25rem, 1.7rem + 2.4vw, 3.75rem)',
-    hero: 'clamp(3.25rem, 2.15rem + 4.6vw, 5.75rem)',
+    h3: 'clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem)',
+    h2: 'clamp(1.95rem, 1.55rem + 1.65vw, 3.05rem)',
+    hero: 'clamp(3.15rem, 2.1rem + 4.2vw, 5.25rem)',
   },
   compact: {
     meta: 'clamp(0.8125rem, 0.79rem + 0.09vw, 0.875rem)',
@@ -1877,7 +2009,7 @@ const TYPE_SCALES = {
     body: 'clamp(0.96875rem, 0.93rem + 0.16vw, 1.0625rem)',
     lead: 'clamp(1.0625rem, 1rem + 0.25vw, 1.21875rem)',
     h3: 'clamp(1.25rem, 1.12rem + 0.55vw, 1.5625rem)',
-    h2: 'clamp(1.625rem, 1.35rem + 1.15vw, 2.25rem)',
+    h2: 'clamp(1.5rem, 1.3rem + 0.9vw, 2.1rem)',
     hero: 'clamp(2.25rem, 1.75rem + 2.2vw, 3.25rem)',
   },
 };
@@ -1915,6 +2047,13 @@ export function forgeTypeScale({ pairing = 'neo-grotesque', density = 'balanced'
   const googleFontsHtml = `<link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="${googleFontsHref}" rel="stylesheet" />`;
+
+  const isQuietVoice = effectiveDensity === 'whisper' || effectiveDensity === 'refined';
+  const h1Weight = effectiveDensity === 'whisper' ? 600 : effectiveDensity === 'refined' ? 700 : 800;
+  const h2Weight = isQuietVoice ? 600 : 700;
+  const h1LineH = effectiveDensity === 'whisper' ? 1.12 : effectiveDensity === 'refined' ? 1.06 : 0.98;
+  const h2LineH = isQuietVoice ? 1.18 : 1.08;
+  const h1Track = effectiveDensity === 'whisper' ? '-0.025em' : effectiveDensity === 'refined' ? '-0.032em' : '-0.04em';
 
   const css = `/* Generated by tools/design-forge.mjs — type-scale: ${effectivePairing} (${effectiveDensity}) */
 :root {
@@ -1958,16 +2097,16 @@ h1, h2 {
 
 h1 {
   font-size: var(--text-hero);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  font-weight: 800;
+  line-height: ${h1LineH};
+  letter-spacing: ${h1Track};
+  font-weight: ${h1Weight};
 }
 
 h2 {
   font-size: var(--text-h2);
-  line-height: 1.05;
-  letter-spacing: -0.032em;
-  font-weight: 700;
+  line-height: ${h2LineH};
+  letter-spacing: -0.026em;
+  font-weight: ${h2Weight};
 }
 
 h3 {
@@ -2149,19 +2288,21 @@ export function forgeFoundationBundle({
   hue,
   dark,
   scheme = 'minimal',
+  harmony = 'neutral-signal',
   pairing = 'neo-grotesque',
   density = 'balanced',
   maxWidth = 1200,
   navHeight = 72,
   rhythm = 'spacious',
 } = {}) {
-  const pal = forgePalette({ preset, hue, dark, scheme });
+  const pal = forgePalette({ preset, hue, dark, scheme, harmony });
   const type = forgeTypeScale({ pairing, density });
   const layout = forgeLayoutRhythm({ maxWidth, navHeight, rhythm });
 
   return {
     preset: pal.preset,
     scheme: pal.scheme,
+    harmony: pal.harmony,
     dark: pal.dark,
     hue: pal.hue,
     pairing: type.pairing,
@@ -2202,11 +2343,30 @@ export function forgeBriefBlueprint({
   const isDevSoftware = /\b(cli|dev|devtool|developer|saas|dashboard|api|infra|compiler|database|build|code|tool|terminal|sdk|kernel|ebpf|cloud|ci|observability)\b/i.test(`${cleanArch} ${cleanDomain}`);
   const isHardware = /\b(hardware|audio|synth|synthesizer|camera|lens|speaker|amp|preamp|dac|turntable|watch|physical|industrial)\b/i.test(`${cleanArch} ${cleanDomain}`);
   const isPlayful = /\b(toy|game|craft|pixel|workshop|indie|zine|playful)\b/i.test(cleanDomain);
+  const isStoreOrTool = /\b(ecommerce|shop|store|catalog|marketplace|dashboard|workspace|saas)\b/i.test(`${cleanArch} ${cleanDomain}`);
+
+  const compositionOptions = isStoreOrTool
+    ? [
+        { name: 'Direct Workspace / Storefront', voice: 'compact', note: 'Skip marketing funnel hero; open straight onto usable catalog/workspace with calm ambient polish.' },
+        { name: 'Living Stage First', voice: 'refined', note: 'Open directly onto the live interactive preview with quiet corner metadata.' },
+        { name: 'Panoramic Horizon', voice: 'refined', note: '70% full-bleed atmospheric showcase above a crisp bottom-hairline title strip.' },
+      ]
+    : [
+        { name: 'Quiet Void', voice: 'whisper', note: 'Single restrained title centered inside a spacious, subtly alive atmospheric backdrop (100svh, zero hero cards or clutter).' },
+        { name: 'Living Stage First', voice: 'refined', note: 'Open directly onto the interactive canvas/workbench with minimal corner typography.' },
+        { name: 'Editorial Magazine Spread', voice: 'refined', note: 'Asymmetric typographic spread with shifting negative-space chapters (3–4 chapters).' },
+        { name: 'Panoramic Horizon', voice: 'refined', note: '70% full-bleed atmospheric visual above a quiet bottom-hairline title strip.' },
+        { name: 'Direct Workspace / Storefront', voice: 'compact', note: 'Skip marketing funnel hero and jump straight into usable utility with subtle ambient life.' },
+        { name: 'Swiss Monograph', voice: 'whisper', note: 'Vertical index rail paired with calm hairline chapters and zero boxed cards.' },
+      ];
+  const compPick = compositionOptions[h % compositionOptions.length];
+  const compositionArchetype = compPick.name;
+  const typeVoice = compPick.voice;
 
   const territories = isPlayful
     ? ['Color-Block Graphic', 'Isometric Craft Workshop', 'Swiss Poster']
     : ['Swiss Poster', 'Editorial Monograph', 'Darkroom Specular', 'Matte Industrial', 'Color-Block Graphic', 'Architectural Ledger'];
-  const territory = territories[h % territories.length];
+  const territory = territories[(h >>> 2) % territories.length];
 
   const navOptions = [
     'Split Masthead (brand left, hairline index right, no pills)',
@@ -2221,55 +2381,72 @@ export function forgeBriefBlueprint({
   if (isDevSoftware) {
     demoMedium = {
       kind: 'Real Interactive DOM Workbench + HiDPI 2D Canvas Simulation',
-      engines: ['live-dom-workbench', 'canvas-viz-stage'],
+      engines: ['live-dom-workbench', 'canvas-viz-stage', 'choreo-motion'],
       guidance: 'Build real clickable/filterable DOM rows, expandable diff hunks, and keyboard nav — or a crisp HiDPI <canvas> timeline/flamegraph. Never fake demos with boxed <svg><rect> flowcharts or bolted-on synth knobs.',
     };
   } else if (isHardware) {
     demoMedium = {
       kind: 'Tactile Physical Controls + Studio Visual / WebGL Light Field',
-      engines: ['tactile-spring-controls', 'webgl-light-field'],
+      engines: ['tactile-spring-controls', 'webgl-light-field', 'choreo-motion'],
       guidance: 'Drive optical lighting, acoustic response, or material state with domain-native physical controls grounded beside realistic imagery.',
     };
   } else {
     demoMedium = {
-      kind: 'Full-Bleed Visual / WebGL Light Field + Kinetic Scroll Stage',
-      engines: ['webgl-light-field', 'kinetic-scroll-stage'],
-      guidance: 'Lead with atmospheric lighting, bespoke photography, or monumental typography with scroll-linked depth transitions.',
+      kind: 'Full-Bleed Visual / WebGL Light Field + Choreo Motion',
+      engines: ['webgl-light-field', 'choreo-motion', 'kinetic-scroll-stage'],
+      guidance: 'Lead with atmospheric lighting, bespoke photography, or restrained quiet typography over a subtly living backdrop.',
     };
   }
 
   const chapterDecks = [
     [
-      'Full-bleed editorial hero with single focal artifact above fold',
-      'Edge-to-edge interactive proof workbench (same polarity or full-bleed dark chapter)',
-      'Hairline full-width benchmark/spec ledger with >= 3:1 data bars',
-      'Asymmetric single-split detail view (only 1 left-heading + right-block band)',
-      'Centered monumental closing statement with inline install/action row',
+      'Quiet Void hero: centered whisper-scale title over living atmospheric backdrop (100svh, zero hero cards)',
+      'Single open editorial plate with interactive proof or gallery strip',
+      'Calm closing index and quiet 1-line colophon',
     ],
     [
-      'Asymmetric poster hero with dominant visual anchor extending to edge',
+      'Living stage hero with minimal corner title and immediate interactive utility',
+      'Hairline specification or comparison ledger (zero stacked widget boxes)',
+      'Interactive showcase chapter with instant aria-live feedback',
+      'Balanced 2-column closing sheet and minimal footer',
+    ],
+    [
+      'Panoramic horizon visual (70% viewport) above quiet bottom-hairline title strip',
       'Sticky scroll-linked narrative stage using WCAG >= 4.5:1 --ink-dim beats',
-      'Horizontal interactive comparison strip or real tabbed DOM inspector',
-      'Poster-scale numeric metric wall (tabular-nums, single-mention rule)',
-      'Full-bleed hairline closing strip with minimal 1-line footer',
+      'Asymmetric single-split detail view (max 1 split band on page)',
+      'Full-width typographic closing strip',
     ],
     [
-      'Split masthead hero paired with live HiDPI <canvas> centerpiece',
+      'Direct workspace / storefront entry with live search, filter, and instant feedback',
+      'Contextual detail drawer/panel ([hidden] safe, Esc dismissal, focus restore)',
+      'Open editorial showcase band for featured work or releases',
+      'Quiet utility footer with real working links',
+    ],
+    [
+      'Editorial magazine spread opening with negative space and single focal gesture',
       'Full-bleed inverted tonal band housing real interactive DOM workbench',
-      'Open editorial proof wall with borderless typography and zero dark widget boxes',
-      'Interactive specimen / scenario matrix with sliding translate3d indicator',
-      'Balanced 2-column closing band (noEmptyHalfRow) and quiet utility footer',
+      'Open borderless proof band with calm whisper/refined headings',
+      'Interactive specimen matrix with sliding translate3d indicator',
+      'Balanced closing statement and quiet colophon',
     ],
   ];
   const chapters = chapterDecks[(h >>> 6) % chapterDecks.length];
 
-  const pairings = ['technical-precision', 'swiss-architectural', 'editorial-grotesque', 'humanist-editorial', 'geometric-studio', 'display-contrast', 'google-sans-clean'];
+  const pairings = ['technical-precision', 'swiss-architectural', 'editorial-grotesque', 'humanist-editorial', 'geometric-studio', 'display-contrast', 'google-sans-clean', 'neo-grotesque'];
   const pairing = pairings[(h >>> 9) % pairings.length];
 
-  // Safe fresh hues excluding beige/terracotta (15-45) and pale-mint cyan dev cliché (180-205)
-  const freshHues = [14, 62, 134, 154, 214, 236, 264, 322];
-  const hue = freshHues[(h >>> 12) % freshHues.length];
-  const polarity = territory === 'Darkroom Specular' ? 'dark' : ((h >>> 15) % 2 === 0 ? 'light' : 'dark');
+  const curatedWorlds = [
+    { preset: 'gallery-bone', harmony: 'neutral-signal', polarity: 'light', hue: 24 },
+    { preset: 'chalk-klein', harmony: 'neutral-signal', polarity: 'light', hue: 264 },
+    { preset: 'graphite-tungsten', harmony: 'neutral-signal', polarity: 'dark', hue: 74 },
+    { preset: 'monochrome-void', harmony: 'monochrome', polarity: 'dark', hue: 250 },
+    { preset: 'sage-mineral', harmony: 'neutral-signal', polarity: 'light', hue: 152 },
+    { preset: 'obsidian-lime', harmony: 'split-temperature', polarity: 'dark', hue: 122 },
+  ];
+  const world = curatedWorlds[(h >>> 12) % curatedWorlds.length];
+  const hue = world.hue;
+  const polarity = territory === 'Darkroom Specular' ? 'dark' : world.polarity;
+  const harmony = world.harmony;
   const closingOptions = [
     'Full-width typographic index with direct links and quiet colophon',
     'Single-line command/action ribbon without 3-tab dark widget boxes',
@@ -2287,12 +2464,28 @@ export function forgeBriefBlueprint({
     'Isometric Craft Workshop': 'hardware',
   };
   const scheme = schemeMap[territory] || 'minimal';
+  const colorWorld = {
+    preset: world.preset,
+    harmony,
+    polarity,
+    scheme,
+    hue,
+    rule: '90% calm ground / 8% tonal surface / 2% disciplined accent',
+  };
+  const motionGrammar = `choreo-motion (never-blank reveals + pointer sheen + scroll-spy) + ${demoMedium.engines.filter((e) => e !== 'choreo-motion').join(' + ')}`;
+  const uxPriority = [
+    'Zero dead controls: every link/button works or is removed (no href="#" placeholders)',
+    'Instant visual + aria-live="polite" feedback on filters, search, tabs, and forms; [hidden] !important safety',
+    'Visible :focus-visible rings, Esc dismissal on overlays, active scroll-spy wayfinding, >= 44px touch targets',
+  ];
 
   const bans = [
     'Stock [logo | 3 links | dark CTA] topbar and 2-letter monogram boxes',
     'Toy inline <svg> <rect>+arrow flowcharts or flat cyan lane bars as product demos',
     'Warm-beige/terracotta (#f4f0e6/#a82d18) uniform, dark-espresso/pastel-peach clones (#0b0605/#ffb199), and Space Grotesk + italic Instrument Serif',
     'Stacking 3+ dark rounded terminal/widget cards on a pale light ground or 1px-bordered white wireframe box monotony',
+    'Massive 80px+ screaming headings on every screen/chapter — calibrate typeVoice (whisper/refined/compact) to mood',
+    'Dead href="#" links, missing :focus-visible / aria-live feedback states, and generic LLM buzzwords (unleash, next-generation, seamless experience)',
     'Fake GPS coordinates (47.00° N) on non-map sites, Step N of M / PLATE I / DISCIPLINE I prefixes, and robotic CTAs ("Transmit Commission Brief")',
     'Period-ended heading habits (>= 4 h1/h2 ending with "."), pulsing LED dots, and cloned 3-tab dark CLI install footers',
     'Dimming inactive scroll beats with low opacity instead of WCAG >= 4.5:1 --ink-dim tokens',
@@ -2307,19 +2500,414 @@ export function forgeBriefBlueprint({
     archetype: cleanArch,
     domain: cleanDomain || 'general',
     seed: Number(seed) || 1,
+    compositionArchetype,
+    compositionNote: compPick.note,
+    typeVoice,
+    colorWorld,
+    motionGrammar,
+    uxPriority,
     territory,
     navArchitecture,
     closingPattern,
     demoMedium,
     heroToCh2Handoff: 'Align hero primary vertical axis directly into Chapter 2 focal edge using a shared tonal band break or hairline rule — zero floating connector dots.',
     chapters,
-    surfacePlan: { polarity, scheme, hue, pairing },
+    surfacePlan: { polarity, scheme, hue, pairing, density: typeVoice, harmony, preset: world.preset },
     bans,
-    summary: `${territory} | ${polarity} (${scheme}, hue ${hue}) | ${pairing} | Demo: ${demoMedium.kind} | Nav: ${navArchitecture.split(' (')[0]} | Close: ${closingPattern.split(' (')[0]}`,
+    summary: `${compositionArchetype} (${typeVoice}) | ${world.preset} (${harmony}, ${polarity}) | ${pairing} | ${chapters.length} chapters | Demo: ${demoMedium.kind} | Nav: ${navArchitecture.split(' (')[0]}`,
   };
 }
 
-/* ─────────────────────────── 9. listForges ─────────────────────────── */
+/* ─────────────── 9. Creative Catalog Remixes (11 → 15) ─────────────── */
+
+function forgeCuratedPalette(id, { scheme = 'minimal', harmony = 'neutral-signal' } = {}) {
+  const entry = getPalette(id);
+  if (!entry) {
+    const sample = listPalettes().slice(0, 6).map((p) => p.id).join(', ');
+    throw new Error(`Unknown palette id "${id}". Try forge catalog --type palettes (e.g. ${sample}).`);
+  }
+  const c = entry.colors || {};
+  const bg = c.bg || '#111216';
+  const surface = c.surface || shadeHex(bg, 0.05);
+  const accent = c.accent || '#3b82f6';
+  const isDark = entry.polarity ? entry.polarity === 'dark' : relativeLuminance(bg) < 0.35;
+  const surfaceDark = relativeLuminance(surface) < 0.35;
+  const raised = c.raised || shadeHex(surface, surfaceDark ? 0.05 : -0.04);
+  let ink = adjustLightnessForContrast(c.text || c.ink || (isDark ? '#f4f4f5' : '#111216'), bg, 4.5, isDark);
+  let muted = adjustLightnessForContrast(c.muted || (isDark ? '#a1a1aa' : '#52525b'), bg, 4.5, isDark);
+  let inkDim = adjustLightnessForContrast(muted, bg, 4.5, isDark);
+  const surfaceInkRaw = c.surfaceInk || c.onSurface || (entry.surfaceInkDecoupled ? (surfaceDark ? '#f4f4f5' : '#111216') : ink);
+  const surfaceInk = adjustLightnessForContrast(surfaceInkRaw, surface, 4.5, surfaceDark);
+  let accentInk = c.onAccent || c.accentInk || (contrastRatio('#0a0b0e', accent) >= contrastRatio('#f8f9fc', accent) ? '#0a0b0e' : '#f8f9fc');
+  accentInk = contrastRatio(accentInk, accent) >= 4.5
+    ? accentInk
+    : (contrastRatio('#0a0b0e', accent) >= contrastRatio('#f8f9fc', accent) ? '#0a0b0e' : '#f8f9fc');
+  const invBg = isDark ? '#f6f7f9' : '#0d1115';
+  const inkDimInv = adjustLightnessForContrast(isDark ? '#4a5565' : '#96a5b5', invBg, 4.5, !isDark);
+  const defaultShares = [42, 24, 14, 10, 10];
+  const swatches = Array.isArray(entry.swatches) && entry.swatches.length
+    ? entry.swatches
+    : [bg, surface, accent, ink, muted].map((hex, i) => ({ hex, share: defaultShares[i] ?? 10, role: ['bg', 'surface', 'accent', 'ink', 'muted'][i] || 'support' }));
+  const shares = swatches.slice(0, 5).map((s) => s.share ?? 10);
+  const swatchRatio = shares.join(' ');
+  const effScheme = SURFACE_SCHEMES[scheme] ? scheme : 'minimal';
+  const effHarmony = HARMONY_MODES.includes(harmony) ? harmony : 'neutral-signal';
+  const schemeSpec = SURFACE_SCHEMES[effScheme];
+  const bgO = hexToOklch(bg);
+  const accentO = hexToOklch(accent);
+  const antiCloneWarnings = [];
+  if (isDark && bgO.H >= 15 && bgO.H <= 50 && bgO.C >= 0.015) {
+    antiCloneWarnings.push('Warm-dark espresso ground detected — keep accent sharp and avoid pastel-peach AI clones.');
+  }
+  if (isDark && accentO.H >= 180 && accentO.H <= 210 && accentO.C >= 0.1) {
+    antiCloneWarnings.push('Neon-cyan on dark ground — consider pairing with restrained typography to avoid dev-tool clichés.');
+  }
+  const pairs = [
+    ['ink / bg', ink, bg],
+    ['muted / bg', muted, bg],
+    ['ink-dim / bg', inkDim, bg],
+    ['surface-ink / surface', surfaceInk, surface],
+    ['ink-dim-inv / inv-bg', inkDimInv, invBg],
+    ['accent-ink / accent', accentInk, accent],
+  ];
+  const contrastChecks = pairs.map(([pair, foreground, background]) => {
+    const ratio = contrastRatio(foreground, background);
+    return { pair, foreground, background, ratio, minRatio: 4.5, pass: ratio >= 4.5 };
+  });
+  const allPass = contrastChecks.every((x) => x.pass);
+  const oklabGrad = `linear-gradient(135deg in oklab, ${bg} 0%, ${surface} 52%, ${accent} 100%)`;
+  const swatchVars = swatches.map((s, i) => `  --swatch-${i + 1}: ${s.hex}; /* ${s.share ?? 10}% ${s.role || ''} */`).join('\n');
+  const css = `/* Curated palette: ${entry.id} (${entry.name || entry.id}) — polarity: ${entry.polarity || (isDark ? 'dark' : 'light')} | ratio: ${swatchRatio} */
+:root {
+  color-scheme: ${isDark ? 'dark' : 'light'};
+  --palette-id: "${entry.id}";
+  --scheme: ${effScheme};
+  --harmony: ${effHarmony};
+  --swatch-ratio: ${swatchRatio};
+  --surface-border: ${schemeSpec.border(isDark)};
+  --surface-rim: ${schemeSpec.rim(isDark)};
+  --surface-shadow: ${schemeSpec.shadow(isDark)};
+
+  --bg: ${bg};
+  --surface: ${surface};
+  --raised: ${raised};
+  --inv-bg: ${invBg};
+  --ink: ${ink};
+  --ink-muted: ${muted};
+  --ink-dim: ${inkDim};
+  --ink-dim-inv: ${inkDimInv};
+  --surface-ink: ${surfaceInk};
+  --accent: ${accent};
+  --accent-ink: ${accentInk};
+  --oklab-gradient: ${oklabGrad};
+
+${swatchVars}
+}
+`;
+  return {
+    source: 'creative-catalog',
+    id: entry.id,
+    name: entry.name,
+    mood: entry.mood,
+    polarity: entry.polarity || (isDark ? 'dark' : 'light'),
+    dark: isDark,
+    hue: Math.round(accentO.H),
+    scheme: effScheme,
+    harmony: effHarmony,
+    oklabGradient: Boolean(entry.oklabGradient),
+    surfaceInkDecoupled: Boolean(entry.surfaceInkDecoupled || surfaceDark !== isDark),
+    swatchRatio,
+    swatches,
+    pairedFonts: entry.pairedFonts || [],
+    useCases: entry.useCases || [],
+    antiCloneWarnings,
+    palette: { bg, surface, raised, ink, muted, inkDim, invBg, inkDimInv, surfaceInk, accent, accentInk },
+    css,
+    contrastChecks,
+    allPass,
+  };
+}
+
+function summarizeRow(kind, item) {
+  if (!item) return null;
+  if (kind === 'palettes') return { id: item.id, name: item.name, polarity: item.polarity, mood: item.mood, colors: [item.colors?.bg, item.colors?.surface, item.colors?.accent].filter(Boolean) };
+  if (kind === 'styles') return { id: item.id, name: item.name, family: item.family, polarity: item.polarity, svgFilter: item.svgFilter || null, grain: Boolean(item.grain) };
+  if (kind === 'backgrounds') return { id: item.id, name: item.name, technique: item.technique, animated: Boolean(item.animated), pointerReactive: Boolean(item.pointerReactive), paletteHex: (item.paletteHex || []).slice(0, 3) };
+  if (kind === 'footers') return { id: item.id, name: item.name, columns: item.columns, polarity: item.polarity, contrastRatio: item.contrastRatio };
+  if (kind === 'effects') return { id: item.id, name: item.name, category: item.category, controls: Array.isArray(item.controls) ? item.controls.length : 0, description: item.description };
+  if (kind === 'svgFilters') return { id: item.id, name: item.name, kind: item.kind, primitives: item.primitives || item.pipeline || [], effect: item.visualEffect || item.effect || item.description };
+  if (kind === 'fontPairings') return { name: item.name, classification: item.classification, role: item.role, weights: item.weights };
+  return item;
+}
+
+export function forgeCatalog({ query = '', type = '', kind = '', category = '', polarity = '', limit = 12 } = {}) {
+  const maxRows = Math.max(1, Math.min(Number(limit) || 12, 100));
+  const rawType = String(type || kind || '').trim().toLowerCase();
+  const typeMap = {
+    palette: 'palettes', palettes: 'palettes',
+    style: 'styles', styles: 'styles',
+    background: 'backgrounds', backgrounds: 'backgrounds', bg: 'backgrounds',
+    footer: 'footers', footers: 'footers',
+    effect: 'effects', effects: 'effects',
+    'svg-filter': 'svgFilters', 'svg-filters': 'svgFilters', svgfilters: 'svgFilters', filter: 'svgFilters', filters: 'svgFilters',
+    font: 'fontPairings', fonts: 'fontPairings', fontpairings: 'fontPairings', 'font-pairings': 'fontPairings',
+  };
+  const normType = typeMap[rawType] || '';
+  const cleanQuery = String(query || '').trim();
+  const cat = loadCatalog();
+
+  if (cleanQuery) {
+    const searchRes = searchCatalog(cleanQuery, { type: normType || undefined, limit: maxRows });
+    const compact = {};
+    for (const [k, rows] of Object.entries(searchRes.matches || {})) {
+      if (Array.isArray(rows) && rows.length > 0) {
+        compact[k] = rows.slice(0, maxRows).map((r) => summarizeRow(k, r));
+      }
+    }
+    return {
+      query: cleanQuery,
+      type: normType || 'all',
+      counts: cat.counts,
+      matches: compact,
+    };
+  }
+
+  if (normType === 'palettes') {
+    const rows = listPalettes({ polarity: polarity || undefined });
+    return { type: normType, total: rows.length, items: rows.slice(0, maxRows).map((r) => summarizeRow(normType, r)) };
+  }
+  if (normType === 'styles') {
+    const rows = listStyles({ polarity: polarity || undefined });
+    return { type: normType, total: rows.length, items: rows.slice(0, maxRows).map((r) => summarizeRow(normType, r)) };
+  }
+  if (normType === 'backgrounds') {
+    const rows = listBackgrounds();
+    return { type: normType, total: rows.length, items: rows.slice(0, maxRows).map((r) => summarizeRow(normType, r)) };
+  }
+  if (normType === 'footers') {
+    const rows = listFooters();
+    return { type: normType, total: rows.length, items: rows.slice(0, maxRows).map((r) => summarizeRow(normType, r)) };
+  }
+  if (normType === 'effects') {
+    const rows = listEffects({ category: category || undefined, limit: maxRows });
+    return { type: normType, category: category || 'all', categories: getEffectCategories(), returned: rows.length, items: rows.map((r) => summarizeRow(normType, r)) };
+  }
+  if (normType === 'svgFilters') {
+    const rows = listSvgFilters();
+    return { type: normType, total: rows.length, items: rows.map((r) => summarizeRow(normType, r)) };
+  }
+  if (normType === 'fontPairings') {
+    const rows = listFontPairings({ category: category || undefined });
+    return { type: normType, total: rows.length, items: rows.slice(0, maxRows).map((r) => summarizeRow(normType, r)) };
+  }
+
+  return {
+    type: 'overview',
+    counts: cat.counts,
+    effectCategories: getEffectCategories(),
+    samples: {
+      palettes: cat.palettes.slice(0, 6).map((p) => p.id),
+      styles: cat.styles.slice(0, 6).map((s) => s.id),
+      backgrounds: cat.backgrounds.slice(0, 6).map((b) => b.id),
+      footers: cat.footers.map((f) => f.id),
+      svgFilters: cat.svgFilters.map((f) => f.id),
+    },
+    tip: 'Filter with --type <palettes|styles|backgrounds|footers|effects|svg-filters|fonts> [--category <c>] [--polarity <dark|light|mid>] [--query <q>] [--limit <n>].',
+  };
+}
+
+function mapBlitterMode(bg) {
+  const tags = (Array.isArray(bg?.technique) ? bg.technique : [bg?.technique || '']).join(' ').toLowerCase();
+  if (/halftone|dither|dot/.test(tags)) return 'halftone';
+  if (/ripple|wave|water|caustic/.test(tags)) return 'ripple';
+  if (/contour|topo|iso|line/.test(tags)) return 'contour';
+  if (/mesh|grain|blob|gradient/.test(tags)) return 'grain-mesh';
+  return 'aurora';
+}
+
+export function forgeBackground({ id, animated, pointer, query = '' } = {}) {
+  const entry = id
+    ? getBackground(id)
+    : listBackgrounds({
+        animated: typeof animated === 'boolean' ? animated : undefined,
+        pointer: typeof pointer === 'boolean' ? pointer : undefined,
+        query: query || undefined,
+      })[0];
+  if (id && !entry) {
+    const sample = listBackgrounds().slice(0, 6).map((b) => b.id).join(', ');
+    throw new Error(`Unknown background id "${id}". Try forge catalog --type backgrounds (e.g. ${sample}).`);
+  }
+  if (!entry) {
+    return { matches: [], total: 0, tip: 'No backgrounds matched those filters. Try forge catalog --type backgrounds.' };
+  }
+  const hexes = Array.isArray(entry.paletteHex) && entry.paletteHex.length >= 2
+    ? entry.paletteHex
+    : ['#0f172a', '#1e293b', '#38bdf8'];
+  const c1 = hexes[0];
+  const c2 = hexes[1] || hexes[0];
+  const c3 = hexes[2] || hexes[1] || '#94a3b8';
+  const mode = mapBlitterMode(entry);
+  const useAnim = typeof animated === 'boolean' ? animated : Boolean(entry.animated);
+  const usePtr = typeof pointer === 'boolean' ? pointer : Boolean(entry.pointerReactive);
+  const css = `/* Procedural background fallback: ${entry.id} (${entry.name || entry.id}) */
+.bg-${entry.id} {
+  position: relative;
+  background: linear-gradient(145deg in oklab, ${c1} 0%, ${c2} 55%, ${c3} 100%);
+}
+.bg-${entry.id} > canvas[data-bg-blit] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}`;
+  const html = `<canvas data-bg-blit data-mode="${mode}" data-c1="${c1}" data-c2="${c2}" data-c3="${c3}" data-animated="${useAnim}" data-pointer="${usePtr}" aria-hidden="true"></canvas>`;
+  const js = `import { mountGlslBlitter } from './engines/glsl-background-blitter.mjs';\nconst blitter = mountGlslBlitter('canvas[data-bg-blit]', { dprCap: 1.5, minFrameMs: 32, pointerLerp: 0.12 });`;
+  const candidates = id ? undefined : listBackgrounds({
+    animated: typeof animated === 'boolean' ? animated : undefined,
+    pointer: typeof pointer === 'boolean' ? pointer : undefined,
+    query: query || undefined,
+  }).slice(0, 8).map((b) => ({ id: b.id, name: b.name, technique: b.technique }));
+  return {
+    id: entry.id,
+    name: entry.name,
+    engine: 'glsl-background-blitter',
+    blitterMode: mode,
+    technique: entry.technique,
+    animated: useAnim,
+    pointerReactive: usePtr,
+    uniforms: entry.uniforms || [],
+    paletteHex: hexes,
+    mood: entry.mood,
+    useCases: entry.useCases || [],
+    cleanRoomRecipe: entry.cleanRoomRecipe,
+    css,
+    html,
+    js,
+    ...(candidates && candidates.length > 1 ? { matchingOptions: candidates } : {}),
+  };
+}
+
+export function forgeStyle({ id, polarity = '', query = '' } = {}) {
+  const entry = id
+    ? getStyle(id)
+    : listStyles({ polarity: polarity || undefined, query: query || undefined })[0];
+  if (id && !entry) {
+    const sample = listStyles().slice(0, 6).map((s) => s.id).join(', ');
+    throw new Error(`Unknown style id "${id}". Try forge catalog --type styles (e.g. ${sample}).`);
+  }
+  if (!entry) {
+    return { matches: [], total: 0, tip: 'No styles matched those filters. Try forge catalog --type styles.' };
+  }
+  const allFilters = listSvgFilters();
+  const filterId = entry.svgFilter || null;
+  const svgFilter = filterId ? allFilters.find((f) => f.id === filterId) || null : null;
+  const grainFilter = entry.grain ? allFilters.find((f) => /grain|korn/i.test(f.id)) || null : null;
+  const pairedFonts = listFontPairings().filter((f) => Array.isArray(f.pairedStyleIds) && f.pairedStyleIds.includes(entry.id));
+  const tokens = entry.tokens || {};
+  const cssProps = [];
+  if (entry.primaryGround) cssProps.push(`  --style-ground: ${entry.primaryGround};`);
+  if (entry.primaryInk) cssProps.push(`  --style-ink: ${entry.primaryInk};`);
+  if (Array.isArray(tokens.radii) && tokens.radii[0]) cssProps.push(`  --style-radius: ${tokens.radii[0]};`);
+  if (Array.isArray(tokens.shadows) && tokens.shadows[0]) cssProps.push(`  --style-shadow: ${tokens.shadows[0]};`);
+  if (Array.isArray(tokens.backdropFilters) && tokens.backdropFilters[0]) cssProps.push(`  --style-backdrop-filter: ${tokens.backdropFilters[0]};`);
+  if (Array.isArray(tokens.filters) && tokens.filters[0]) cssProps.push(`  --style-filter: ${tokens.filters[0]};`);
+  if (Array.isArray(tokens.transitions) && tokens.transitions[0]) cssProps.push(`  --style-transition: ${tokens.transitions[0]};`);
+  for (const [k, v] of Object.entries(tokens)) {
+    if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+      cssProps.push(`  --style-${k.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}: ${v};`);
+    }
+  }
+  const css = `/* Distilled style tokens: ${entry.id} (${entry.name || entry.id}) — polarity: ${entry.polarity || 'mid'} */
+[data-style="${entry.id}"] {
+${cssProps.join('\n') || '  /* Add brief-specific surface tokens here */'}
+}`;
+  const candidates = id ? undefined : listStyles({ polarity: polarity || undefined, query: query || undefined })
+    .slice(0, 8)
+    .map((s) => ({ id: s.id, name: s.name, polarity: s.polarity }));
+  return {
+    id: entry.id,
+    name: entry.name,
+    family: entry.family,
+    polarity: entry.polarity,
+    tokens,
+    grain: Boolean(entry.grain),
+    svgFilter,
+    grainFilter,
+    pairedFonts,
+    useCases: entry.useCases || [],
+    pitfalls: entry.pitfalls,
+    slopRisk: entry.slopRisk,
+    css,
+    ...(candidates && candidates.length > 1 ? { matchingOptions: candidates } : {}),
+  };
+}
+
+export function forgeFooter({ id, query = '' } = {}) {
+  const entry = id
+    ? getFooter(id)
+    : listFooters({ query: query || undefined })[0];
+  if (id && !entry) {
+    const sample = listFooters().map((f) => f.id).join(', ');
+    throw new Error(`Unknown footer id "${id}". Available: ${sample}.`);
+  }
+  if (!entry) {
+    return { matches: [], total: 0, tip: 'No footers matched that query. Try forge catalog --type footers.' };
+  }
+  const cols = Number(entry.columns) || 3;
+  const rawScrim = entry.scrimColors;
+  const defaultGround = entry.polarity === 'light' ? '#f8fafc' : '#0f172a';
+  const defaultText = entry.polarity === 'light' ? '#0f172a' : '#f8fafc';
+  const ground = Array.isArray(rawScrim)
+    ? (rawScrim[0] || defaultGround)
+    : (rawScrim?.ground || defaultGround);
+  const isDark = relativeLuminance(ground) < 0.35;
+  const rawText = Array.isArray(rawScrim)
+    ? (rawScrim[1] || (isDark ? '#f8fafc' : '#0f172a'))
+    : (rawScrim?.text || defaultText);
+  const fg = adjustLightnessForContrast(rawText, ground, 4.5, isDark);
+  const fgMuted = adjustLightnessForContrast(isDark ? '#cbd5e1' : '#334155', ground, 4.5, isDark);
+  const scrimColors = { ground, text: fg };
+  const computedContrast = contrastRatio(fg, ground);
+  const css = `/* Editorial footer blueprint: ${entry.id} (${entry.name || entry.id}) — ${cols} columns, ${entry.polarity || (isDark ? 'dark' : 'light')} */
+.site-footer-${entry.id} {
+  padding: clamp(3rem, 6vw, 5.5rem) clamp(1.25rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+  background: ${ground};
+  color: ${fg};
+  border-top: 1px solid ${isDark ? 'rgba(248, 250, 252, 0.14)' : 'rgba(15, 23, 42, 0.12)'};
+}
+.site-footer-${entry.id}__grid {
+  display: grid;
+  grid-template-columns: repeat(${cols}, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+.site-footer-${entry.id}__meta {
+  color: ${fgMuted};
+  font-size: 0.9375rem;
+}
+@media (max-width: 720px) {
+  .site-footer-${entry.id}__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}`;
+  const candidates = id ? undefined : listFooters({ query: query || undefined }).map((f) => ({ id: f.id, name: f.name, columns: f.columns }));
+  return {
+    id: entry.id,
+    name: entry.name,
+    columns: cols,
+    polarity: entry.polarity || (isDark ? 'dark' : 'light'),
+    scrimColors,
+    contrastRatio: entry.contrastRatio ?? computedContrast,
+    verifiedContrast: computedContrast,
+    focalPattern: entry.focalPattern,
+    typographyRole: entry.typographyRole,
+    useCases: entry.useCases || [],
+    css,
+    ...(candidates && candidates.length > 1 ? { matchingOptions: candidates } : {}),
+  };
+}
+
+/* ─────────────────────────── 10. listForges ─────────────────────────── */
 
 export function listForges() {
   return [
@@ -2328,21 +2916,21 @@ export function listForges() {
       command: 'blueprint',
       category: 'utility',
       flags: ['--archetype <a>', '--domain <d>', '--seed <n>', '--json'],
-      description: 'Generates a zero-token divergent creative blueprint (territory, non-cloned nav, domain-matched real demo medium, 5 unique chapters, fresh hue/scheme, and brief-specific bans).',
+      description: 'Generates a zero-token divergent creative blueprint (compositionArchetype, typeVoice, colorWorld, motionGrammar, uxPriority, 3–5 varied chapters, fresh preset/harmony, and bans).',
     },
     {
       name: 'palette',
       command: 'palette',
       category: 'utility',
-      flags: ['--preset <obsidian-lime|cobalt-print|acid-graphite|emerald-paper|ultraviolet-noir|botanical-indigo>', '--hue <0-360>', '--scheme <minimal|editorial|darkroom|hardware|swiss>', '--light', '--dark', '--out <file>', '--json'],
-      description: 'Generates a 6-stop OKLCH thematic ramp, surface scheme tokens, WCAG >= 4.5:1 dimmed inks (--ink-dim, --ink-dim-inv), and verification. Prefer --hue for fresh palettes.',
+      flags: ['--id <curated-id>', '--preset <gallery-bone|chalk-klein|graphite-tungsten|monochrome-void|sage-mineral|obsidian-lime|cobalt-print|acid-graphite|emerald-paper|ultraviolet-noir|botanical-indigo>', '--hue <0-360>', '--harmony <neutral-signal|monochrome|split-temperature|saturated-block>', '--scheme <minimal|editorial|darkroom|hardware|swiss>', '--light', '--dark', '--out <file>', '--json'],
+      description: 'Generates a 90/8/2 neutral-dominant OKLCH palette (or loads one of 37 curated catalog palettes via --id with 42/24/14/10/10 swatch ratios & --surface-ink decoupling), 6-stop ramp, surface scheme tokens, and WCAG >= 4.5:1 contrast checks.',
     },
     {
       name: 'type-scale',
       command: 'type-scale',
       category: 'utility',
-      flags: ['--pairing <neo-grotesque|google-sans-clean|technical-precision|swiss-architectural|editorial-grotesque|humanist-editorial|geometric-studio|display-contrast>', '--density <balanced|editorial|compact>', '--out <file>', '--json'],
-      description: 'Generates a clean Google Fonts pairing (default neo-grotesque Inter, weight 400 body) plus a 7-step fluid readability scale.',
+      flags: ['--pairing <neo-grotesque|google-sans-clean|technical-precision|swiss-architectural|editorial-grotesque|humanist-editorial|geometric-studio|display-contrast>', '--density <whisper|refined|balanced|editorial|compact>', '--out <file>', '--json'],
+      description: 'Generates a clean Google Fonts pairing plus a 7-step fluid readability scale (incl. whisper & refined quiet voices).',
     },
     {
       name: 'layout',
@@ -2400,6 +2988,34 @@ export function listForges() {
       flags: ['--color <#hex|var(--token)>', '--seed <n>', '--out <file>', '--json'],
       description: '[OPT-IN WORKSHOP STYLE — max 1 per brief, never default] Generates deterministic CSS color-mix() mosaic backdrop (padding-inline: 0) and #fffdf8 paper card CSS.',
     },
+    {
+      name: 'catalog',
+      command: 'catalog',
+      category: 'catalog-remix',
+      flags: ['--query <q>', '--type <palettes|styles|backgrounds|footers|effects|svg-filters|fonts>', '--category <c>', '--polarity <dark|light|mid>', '--limit <n>', '--json'],
+      description: 'Compact searchable discovery across 37 palettes, 22 styles, 22 procedural backgrounds, 8 footers, 201 MIT shader effects, 4+1 SVG filters, and 45 font classifications.',
+    },
+    {
+      name: 'background',
+      command: 'background',
+      category: 'catalog-remix',
+      flags: ['--id <id>', '--animated', '--pointer', '--query <q>', '--out <file>', '--json'],
+      description: 'Outputs a clean-room procedural background recipe, oklab CSS fallback, and glsl-background-blitter canvas snippet.',
+    },
+    {
+      name: 'style',
+      command: 'style',
+      category: 'catalog-remix',
+      flags: ['--id <id>', '--polarity <dark|light|mid>', '--query <q>', '--out <file>', '--json'],
+      description: 'Outputs distilled surface style tokens, matching SVG filter recipe, font pairing, pitfalls, and slop risk.',
+    },
+    {
+      name: 'footer',
+      command: 'footer',
+      category: 'catalog-remix',
+      flags: ['--id <id>', '--query <q>', '--out <file>', '--json'],
+      description: 'Outputs an editorial footer composition blueprint with scrim colors, column grid CSS, and contrast notes.',
+    },
   ];
 }
 
@@ -2443,7 +3059,7 @@ function runCli() {
   const { flags } = parseCliArgs(rest);
 
   if (!sub || sub === '--help' || sub === '-h') {
-    console.log(`Usage: node tools/design-forge.mjs <blueprint|palette|type-scale|layout|foundation|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]`);
+    console.log(`Usage: node tools/design-forge.mjs <blueprint|palette|type-scale|layout|foundation|catalog|background|style|footer|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]`);
     for (const f of listForges()) {
       console.log(`  ${f.command.padEnd(15)} ${f.description}`);
     }
@@ -2466,10 +3082,12 @@ function runCli() {
   } else if (sub === 'palette') {
     const dark = flags.light ? false : flags.dark ? true : undefined;
     result = forgePalette({
+      id: typeof flags.id === 'string' ? flags.id : undefined,
       preset: flags.preset || 'obsidian-lime',
       hue: flags.hue !== undefined ? Number(flags.hue) : undefined,
       dark,
       scheme: typeof flags.scheme === 'string' ? flags.scheme : 'minimal',
+      harmony: typeof flags.harmony === 'string' ? flags.harmony : 'neutral-signal',
     });
     primaryOutput = result.css;
   } else if (sub === 'type-scale') {
@@ -2492,6 +3110,7 @@ function runCli() {
       hue: flags.hue !== undefined ? Number(flags.hue) : undefined,
       dark,
       scheme: typeof flags.scheme === 'string' ? flags.scheme : 'minimal',
+      harmony: typeof flags.harmony === 'string' ? flags.harmony : 'neutral-signal',
       pairing: flags.pairing || 'neo-grotesque',
       density: flags.density || 'balanced',
       maxWidth: flags['max-width'] !== undefined ? Number(flags['max-width']) : undefined,
@@ -2549,8 +3168,38 @@ function runCli() {
       seed: flags.seed !== undefined ? Number(flags.seed) : 7,
     });
     primaryOutput = result.css;
+  } else if (sub === 'catalog') {
+    result = forgeCatalog({
+      query: typeof flags.query === 'string' ? flags.query : '',
+      type: typeof flags.type === 'string' ? flags.type : (typeof flags.kind === 'string' ? flags.kind : ''),
+      category: typeof flags.category === 'string' ? flags.category : '',
+      polarity: typeof flags.polarity === 'string' ? flags.polarity : '',
+      limit: flags.limit !== undefined ? Number(flags.limit) : 12,
+    });
+    primaryOutput = JSON.stringify(result, null, 2);
+  } else if (sub === 'background') {
+    result = forgeBackground({
+      id: typeof flags.id === 'string' ? flags.id : undefined,
+      animated: flags.animated === true ? true : flags.animated === 'false' ? false : flags.animated === 'true' ? true : undefined,
+      pointer: flags.pointer === true ? true : flags.pointer === 'false' ? false : flags.pointer === 'true' ? true : undefined,
+      query: typeof flags.query === 'string' ? flags.query : '',
+    });
+    primaryOutput = result.css ? `${result.css}\n\n/* HTML */\n${result.html}\n\n/* JS */\n${result.js}` : JSON.stringify(result, null, 2);
+  } else if (sub === 'style') {
+    result = forgeStyle({
+      id: typeof flags.id === 'string' ? flags.id : undefined,
+      polarity: typeof flags.polarity === 'string' ? flags.polarity : '',
+      query: typeof flags.query === 'string' ? flags.query : '',
+    });
+    primaryOutput = result.css || JSON.stringify(result, null, 2);
+  } else if (sub === 'footer') {
+    result = forgeFooter({
+      id: typeof flags.id === 'string' ? flags.id : undefined,
+      query: typeof flags.query === 'string' ? flags.query : '',
+    });
+    primaryOutput = result.css || JSON.stringify(result, null, 2);
   } else {
-    console.error(`Unknown subcommand: ${sub}. Use blueprint, palette, type-scale, layout, foundation, iso-stage, conveyor-stage, icons, sprite, monument, mosaic, or list.`);
+    console.error(`Unknown subcommand: ${sub}. Use blueprint, palette, type-scale, layout, foundation, catalog, background, style, footer, iso-stage, conveyor-stage, icons, sprite, monument, mosaic, or list.`);
     process.exit(1);
   }
 

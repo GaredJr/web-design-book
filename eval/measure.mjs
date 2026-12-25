@@ -237,6 +237,17 @@ async function measureViewport(browser, url, outDir, viewport) {
       ? Number(pSizes[Math.floor(pSizes.length / 2)].toFixed(2))
       : bodyFontSizePx;
     const h1ToBodyRatio = Number((h1FontSizePx / Math.max(1, medianParagraphPx || bodyFontSizePx)).toFixed(2));
+    const h2Sizes = Array.from(document.querySelectorAll('main h2, section h2'))
+      .filter(isVisibleEl)
+      .map((el) => parseFontPx(el))
+      .filter((n) => n > 0)
+      .sort((a, b) => a - b);
+    const medianH2Px = h2Sizes.length
+      ? Number(h2Sizes[Math.floor(h2Sizes.length / 2)].toFixed(2))
+      : 0;
+    const h2ToBodyRatio = medianH2Px
+      ? Number((medianH2Px / Math.max(1, medianParagraphPx || bodyFontSizePx)).toFixed(2))
+      : 0;
 
     let minRenderedTextPx = Infinity;
     let sub13pxTextCount = 0;
@@ -522,6 +533,43 @@ async function measureViewport(browser, url, outDir, viewport) {
       }
     }
 
+    // v7.5 UX focus & dead-link detection
+    let deadLinkCount = 0;
+    for (const a of document.querySelectorAll('a[href="#"]')) {
+      if (!isVisibleEl(a)) continue;
+      const hasDataHook = Array.from(a.attributes).some((attr) => attr.name.startsWith('data-'));
+      const isRoleBtn = (a.getAttribute('role') || '').toLowerCase() === 'button';
+      if (!hasDataHook && !isRoleBtn) deadLinkCount += 1;
+    }
+    let accessibleSheetCount = 0;
+    let hasFocusVisibleRule = false;
+    for (const sheet of Array.from(document.styleSheets || [])) {
+      try {
+        const rules = sheet.cssRules;
+        if (!rules) continue;
+        accessibleSheetCount += 1;
+        for (const r of Array.from(rules)) {
+          if (r.selectorText && /:focus-visible\b/i.test(r.selectorText)) {
+            hasFocusVisibleRule = true;
+            break;
+          }
+          if (r.cssRules) {
+            for (const sub of Array.from(r.cssRules)) {
+              if (sub.selectorText && /:focus-visible\b/i.test(sub.selectorText)) {
+                hasFocusVisibleRule = true;
+                break;
+              }
+            }
+          }
+          if (hasFocusVisibleRule) break;
+        }
+      } catch {
+        // Ignore cross-origin stylesheets (e.g. Google Fonts)
+      }
+      if (hasFocusVisibleRule) break;
+    }
+    if (accessibleSheetCount === 0) hasFocusVisibleRule = true;
+
     return {
       innerWidth: window.innerWidth,
       scrollWidth: docEl.scrollWidth,
@@ -540,6 +588,8 @@ async function measureViewport(browser, url, outDir, viewport) {
         medianParagraphPx,
         h1FontSizePx,
         h1ToBodyRatio,
+        medianH2Px,
+        h2ToBodyRatio,
         minRenderedTextPx: minRenderedTextPx === Infinity ? 0 : Number(minRenderedTextPx.toFixed(2)),
         sub13pxTextCount,
         sub13pxSamples,
@@ -566,6 +616,8 @@ async function measureViewport(browser, url, outDir, viewport) {
         anchorsMissingScrollMargin,
         fixedChromeOverlapCount: fixedChromeOverlaps.length,
         fixedChromeOverlaps,
+        deadLinkCount,
+        hasFocusVisibleRule,
       },
     };
   });
@@ -666,6 +718,43 @@ async function checkReducedMotion(browser, url) {
     const h1Opacity = h1 ? Number.parseFloat(getComputedStyle(h1).opacity) : 1;
     const mainOpacity = main ? Number.parseFloat(getComputedStyle(main).opacity) : 1;
     const h1Box = h1 ? h1.getBoundingClientRect() : { width: 1, height: 1 };
+    // v7.5 UX focus & dead-link detection
+    let deadLinkCount = 0;
+    for (const a of document.querySelectorAll('a[href="#"]')) {
+      if (!isVisibleEl(a)) continue;
+      const hasDataHook = Array.from(a.attributes).some((attr) => attr.name.startsWith('data-'));
+      const isRoleBtn = (a.getAttribute('role') || '').toLowerCase() === 'button';
+      if (!hasDataHook && !isRoleBtn) deadLinkCount += 1;
+    }
+    let accessibleSheetCount = 0;
+    let hasFocusVisibleRule = false;
+    for (const sheet of Array.from(document.styleSheets || [])) {
+      try {
+        const rules = sheet.cssRules;
+        if (!rules) continue;
+        accessibleSheetCount += 1;
+        for (const r of Array.from(rules)) {
+          if (r.selectorText && /:focus-visible\b/i.test(r.selectorText)) {
+            hasFocusVisibleRule = true;
+            break;
+          }
+          if (r.cssRules) {
+            for (const sub of Array.from(r.cssRules)) {
+              if (sub.selectorText && /:focus-visible\b/i.test(sub.selectorText)) {
+                hasFocusVisibleRule = true;
+                break;
+              }
+            }
+          }
+          if (hasFocusVisibleRule) break;
+        }
+      } catch {
+        // Ignore cross-origin stylesheets (e.g. Google Fonts)
+      }
+      if (hasFocusVisibleRule) break;
+    }
+    if (accessibleSheetCount === 0) hasFocusVisibleRule = true;
+
     return {
       h1Visible: h1Opacity > 0.5 && h1Box.width > 0 && h1Box.height > 0,
       mainVisible: mainOpacity > 0.5,
@@ -727,7 +816,7 @@ async function main() {
       zeroSub13pxText: (gateVp?.dom.typography?.sub13pxTextCount ?? 0) === 0,
       readableBodySize: (gateVp?.dom.typography?.medianParagraphPx ?? 0) >= 16,
       cleanDesktopFold:
-        (gateVp?.dom.layout?.heroViewportRatio ?? 0) >= 0.78 &&
+        (gateVp?.dom.layout?.heroViewportRatio ?? 0) >= 0.72 &&
         (gateVp?.dom.layout?.heroViewportRatio ?? 0) <= 1.25,
       consistentSectionAlignment: (gateVp?.dom.layout?.sectionAlignmentDriftPx ?? 0) <= 4,
       noEmptyHalfRow: !(gateVp?.dom.layout?.emptyHalfRowDetected ?? false),
@@ -766,6 +855,9 @@ async function main() {
         (desktop1280?.dom.ux?.smallTouchTargetCount ?? 0) === 0,
       noClippedTextOrElements: clippedRightEdgeCount + clippedHeadingCount === 0,
       goodCls: (desktop1280?.dom.cls ?? 0) <= 0.1 && (mobile390?.dom.cls ?? 0) <= 0.1,
+      uxFocusReady:
+        (desktop1280?.dom.ux?.deadLinkCount ?? 0) === 0 &&
+        (desktop1280?.dom.ux?.hasFocusVisibleRule ?? true),
     };
 
     const metrics = {

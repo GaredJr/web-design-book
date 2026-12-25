@@ -6,7 +6,7 @@ layer: art-direction
 applies_to: [marketing, portfolio, ecommerce, experimental, webgl]
 stack: []
 budget_tier: standard
-tokens_est: 1008
+tokens_est: 1104
 requires: [art-direction-axes-brief]
 related: [foundation-hierarchy-composition, anti-pattern-copy-clutter, anti-pattern-clean-ai, ref-frame-breaking-editorial, ref-caveman-world-building]
 status: validated
@@ -32,8 +32,11 @@ last_verified: 2026-12-24
 ### Physical & Conceptual Metaphors Over Generic Styling
 Ground the site in a domain-authentic physical frame instead of default card styling: architectural hairlines & callouts, directional light washes with fine film grain, diegetic viewports, or sculptural fluid surfaces.
 
+### 6 Creative Composition Archetypes (Break the 5-Band Funnel)
+Rotate via `kb_forge("blueprint")` instead of defaulting to a 5-band funnel: **Quiet Void** (centered `whisper` title over living backdrop, `3` plates), **Living Stage First** (interactive canvas + corner type), **Editorial Magazine Spread** (asymmetric negative space, `3–4` bands), **Panoramic Horizon** (70% visual + hairline title strip), **Direct Workspace / Storefront** (utility first), or **Swiss Monograph** (vertical index rail, zero boxed cards).
+
 ### Domain-Native Visual Territories, Navs & Unique Marks
-Never assemble unrelated projects from the same template. Pick ONE visual territory—**Swiss Poster**, **Darkroom / WebGL**, **Tactile Hardware**, **Editorial Monograph**, **Color-Block**, or **Isometric/Pixel Workshop**—invent a **unique bespoke brand mark**, rotate font pairings, and pick a territory-matched nav (Split Masthead, Corner-Pinned Chrome, Vertical Index Rail, Bottom Dock, or Icon Toolbar — never stock `[logo | 3 links | dark CTA]`). Never repeat `left-heading + right-block` across chapters.
+Never assemble unrelated projects from the same template. Pick 1 territory (**Swiss Poster**, **Darkroom / WebGL**, **Tactile Hardware**, **Editorial Monograph**, **Color-Block**, or **Workshop**), invent a unique mark, rotate fonts, and pick a territory-matched nav (never stock `[logo | 3 links | dark CTA]`). Never repeat `left-heading + right-block` across chapters.
 
 ### Escaping Sameness & Generic AI-Demo Skeletons
 - **Ban Boring Sliders & Dark-Widget Stacking:** Refuse `<input type="range">` + 3-tab sliders, stacked dark rounded cards on pale grounds, cyan-on-obsidian dev defaults, and `"X. Zero Y."` staccato slogans. Transform the whole viewport/stage via hairline tables, full-bleed polarity chapters, or direct manipulation.
