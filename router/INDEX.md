@@ -90,6 +90,6 @@ Total indexed documents: **50**
 |---|---|---|---:|---|
 | `workflow-contributing` | [Authoring, Maintenance & Anti-Entropy Standards](../workflows/contributing.md) | `micro` | 658 | `validated` |
 | `workflow-design-process` | [4-Step Design Judgment Loop & Art-Direction Axes](../workflows/design-process.md) | `standard` | 1024 | `validated` |
-| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 1590 | `validated` |
+| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 1595 | `validated` |
 | `workflow-maintenance-ops` | [Steady-State Maintenance, Trend Decay & Native Refresh Ops](../workflows/maintenance-ops.md) | `micro` | 621 | `validated` |
 | `workflow-reference-analysis` | [Reference Dissection & Knowledge Promotion Protocol](../workflows/reference-analysis.md) | `standard` | 705 | `validated` |

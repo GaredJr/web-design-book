@@ -6,11 +6,11 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1590
+tokens_est: 1595
 requires: [workflow-design-process]
 related: []
 status: validated
-last_verified: 2026-12-24
+last_verified: 2026-12-25
 ---
 
 > **Decision Header**
@@ -53,7 +53,7 @@ Answer each individually from rendered pixels (never lump into "looks clean"):
 ### Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)
 - [ ] **Art-Director Awe Gate (Above-the-Fold & Full-Page):** Hide the text mentally on `desktop-1440-fold`—does the centerpiece command silhouette, lighting, and focal magnetism? Zoom out on `desktop-1440-full`—is there clear musical pacing (silent rest vs. monumental peaks) rather than stacked widget boxes or warm-beige/terracotta Gen-4 editorial uniform?
 - [ ] **Radical Revision Mandate:** If the result reads like a polite docs datasheet or stacked HTML cards, redesign its spatial metaphor or switch to whole-canvas transformation before delivery.
-- [ ] **Automated Browser, Font & v7.9 Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, `missingDeclaredFonts: []`, and all **18 `v7QualityGates`** green (incl. `uxFocusReady`, `cleanLaptopFold`, `noFixedChromeOverlap`, `noInvisibleVisuals`, `zeroSmallTouchTargets`, `noClippedTextOrElements`, `goodCls`). Run `kb_lint` (50 rules, hygiene-only) as the floor before browser QA.
+- [ ] **Automated Browser, Font & Planck · Photon (Hadron v8.0.0) Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, `missingDeclaredFonts: []`, and all **18 `v7QualityGates`** green (incl. `uxFocusReady`, `cleanLaptopFold`, `noFixedChromeOverlap`, `noInvisibleVisuals`, `zeroSmallTouchTargets`, `noClippedTextOrElements`, `goodCls`). Run **Electron** (`kb_lint`, 50 rules, hygiene-only) as the floor before **Photon** browser QA.
 - [ ] **Performance & Accessibility:** Smooth ~60fps pacing, Lighthouse mobile target `>= 90` (rerun after layout or bundle refactors), visible focus rings, `inert`/`hidden` on closed drawers, accessible ARIA labels, and `>= 4.5:1` contrast even on muted copy.
 - [ ] **Honest Verification Ledger (Mandatory Handoff):** Separate **Verified** claims (exact tool, viewports, measure/Lighthouse scores) from **Unverified** claims. If browser testing, scroll transitions, rendered label placement, or a post-refactor Lighthouse mobile rerun was skipped or delegated to the user, explicitly list every unverified visual, interaction, and performance item; never imply visual or performance sign-off from build + lint alone.
 

@@ -1,8 +1,8 @@
 {
   "name": "web-design-book",
-  "version": "7.9.0",
+  "version": "8.0.0",
   "private": true,
-  "description": "Modular frontend design intelligence system for AI agents and Obsidian curation.",
+  "description": "Planck (Release Hadron) — Modular frontend design intelligence system for AI agents and Obsidian curation.",
   "type": "module",
   "engines": {
     "node": ">=18.0.0"

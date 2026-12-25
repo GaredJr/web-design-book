@@ -2033,7 +2033,7 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1590,
+      "tokens_est": 1595,
       "principles_tokens_est": 1113,
       "compact_tokens_est": 238,
       "requires": [
@@ -2041,7 +2041,7 @@
       ],
       "related": [],
       "status": "validated",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-25",
       "summary": {
         "use_when": "Reviewing any generated or existing website, component, or prototype before delivery.",
         "skip_when": "Still in Phase A conceptual briefing with no rendered output to inspect.",

@@ -1,6 +1,38 @@
-# Advanced Frontend Design Knowledge Base
+# Planck — Release Hadron (v8.0.0)
+
+*Formerly `web-design-book` / **Frontend Design Knowledge Base** — repo path (`web-design-book`), CLI commands, and the `frontend-design-kb` MCP server & skill ID are preserved unchanged for 100% backwards compatibility.*
 
 A modular, offline-first design intelligence system for **Google Antigravity**, **OpenAI Codex**, and **Obsidian**. Engineered to teach genuine art direction, real-medium interactive proof, calm typographic restraint, curated 90/8/2 color worlds, fluid motion choreography, deep UX flow, and anti-slop judgment across **50 validated Markdown modules** (`0` external runtime dependencies), backed by **telegraphic compact routing** (`router/compact-cache.json`), **15-generator deterministic asset, blueprint & creative-catalog forging** ([design-forge.mjs](tools/design-forge.mjs)), a **license-safe creative element library** (`37` WCAG-verified palettes, `22` styles, `22` procedural backgrounds, `8` editorial footers, `201` MIT WebGPU shader effects, `4+1` SVG filter recipes, `45` font classifications), **50-rule zero-token static anti-slop linting** ([lint-slop.mjs](tools/lint-slop.mjs)), **7 domain-matched generative craft engines**, **18 automated browser `v7QualityGates`**, and **multimodal local moodboard routing**.
+
+---
+
+## 5-Subsystem Particle Architecture
+
+Planck organizes its entire workflow into five permanent particle subsystems forming one deterministic pipeline:
+
+```text
+Quark -> Neutron -> Proton -> Electron -> Photon
+```
+
+| Subsystem | Role | Repository Surface & Capabilities |
+|---|---|---|
+| **Quark** | Foundation & Creative Catalog | `kb/` (**50** validated modules), `tools/data/proverom/` (`398.5 KB`: `37` WCAG palettes w/ `42/24/14/10/10` ratios & `--surface-ink`, `22` styles, `22` procedural backgrounds, `8` editorial footers, `4+1` SVG filters, `45` font classifications, `201` MIT WebGPU shader effects), and `primitives/`. Indivisible design ingredients. |
+| **Neutron** | Token Cutter & Compact Router | `router/` (`task-router.md`, `catalog.json`, `compact-cache.json`), [kb-core.mjs](tools/lib/kb-core.mjs), `kb_route`, `kb_read`. Neutral nuclear glue delivering O(1) retrieval (**65–99%** context savings, zero stack/reference bleed). |
+| **Proton** | Designer, Forge & Craft Engines | [design-forge.mjs](tools/design-forge.mjs) (**15** generators + `blueprint` with `catalogHints`) and [engines/](engines/README.md) (**7** engines `<= 140` lines each, incl. `choreo-motion` and `glsl-background-blitter`). Defines each project's unique visual identity and living feel. |
+| **Electron** | Deslopper / Static Linter | [lint-slop.mjs](tools/lint-slop.mjs) and `kb_lint` (**50** zero-token static rules + `5` workshop detectors in `<70ms`). Fast outer-shell boundary check rejecting AI slop, dead controls, contrast traps, and clones before render. |
+| **Photon** | Analyzer & Visual QA | [measure.mjs](eval/measure.mjs) (**18** `v7QualityGates`, Playwright + `axe-core`), `kb_visual_refs`, `kb_checklist({ phase: "review" })`, and [design-review.md](workflows/design-review.md) (`8` review questions + Honest Verification Ledger). Real rendered light & browser truth. |
+
+---
+
+## Release Milestones (Scale of Matter)
+
+| Milestone | Status / Focus | Scope |
+|---|---|---|
+| **Hadron** | **Current Release — `v8.0.0` (Planck · Hadron)** | Binds raw **Quarks** (50-doc foundation + creative catalog + `v7.5`/`v7.9` craft spine) into one cohesive, real system. |
+| **Nucleus** | Next — **Neutron** focus | Adaptive token cutting, tighter compact routing, minimal context mass. |
+| **Atom** | Planned — **Proton** focus | Deeper generative forging, richer blueprint-to-catalog synthesis, upgraded craft engines. |
+| **Molecule** | Planned — **Electron** focus | AST/CSS-aware multi-file deslopping and cross-page system coherence. |
+| **Crystal** | Planned — **Photon** focus | Automated visual critique, motion telemetry, self-healing multi-viewport QA. |
 
 ---
 
@@ -63,7 +95,7 @@ Isolated A/B evaluations compared identical briefs built **without the KB (Basel
    - `07-references/`: Distilled teardowns (Linear, Stripe, Teenage Engineering, Locomotive, Obys, Active Theory & Resn, [caveman-world-building-craft.md](kb/07-references/caveman-world-building-craft.md), plus local visual clusters).
    - `workflows/`: Design process, adversarial visual QA ([design-review.md](workflows/design-review.md)), reference dissection, contribution rules, and steady-state maintenance ([maintenance-ops.md](workflows/maintenance-ops.md)).
 4. **Layer 3 — Tooling, Generative Craft Engines & Quarantined Sandbox (`tools/`, `engines/`, `lab/`, `eval/`, `primitives/`)**:
-   - `tools/`: Zero-dependency CLI ([kb-cli.mjs](tools/kb-cli.mjs)), cross-repo stdio MCP server **v7.9.0** ([kb-mcp.mjs](tools/kb-mcp.mjs): **8 tools** — `kb_route`, `kb_read`, `kb_search`, `kb_checklist`, `kb_engine`, `kb_visual_refs`, `kb_forge`, `kb_lint`), deterministic 15-generator asset, blueprint & creative-catalog forge ([design-forge.mjs](tools/design-forge.mjs)) backed by `tools/data/proverom/` (`398.5 KB`, MIT + clean-room distilled specs), zero-token 50-rule static anti-slop linter ([lint-slop.mjs](tools/lint-slop.mjs)), Windows/macOS global installer ([setup.mjs](tools/setup.mjs)), and automated suite ([test.mjs](tools/test.mjs)).
+   - `tools/`: Zero-dependency CLI ([kb-cli.mjs](tools/kb-cli.mjs)), cross-repo stdio MCP server **Hadron (`v8.0.0`)** ([kb-mcp.mjs](tools/kb-mcp.mjs): **8 tools** — **Neutron** `kb_route`/`kb_read`/`kb_search`, **Proton** `kb_forge`/`kb_engine`, **Electron** `kb_lint`, **Photon** `kb_visual_refs`/`kb_checklist`), deterministic 15-generator asset, blueprint & creative-catalog forge ([design-forge.mjs](tools/design-forge.mjs)) backed by **Quark** catalog `tools/data/proverom/` (`398.5 KB`, MIT + clean-room distilled specs), zero-token 50-rule static anti-slop linter ([lint-slop.mjs](tools/lint-slop.mjs)), Windows/macOS global installer ([setup.mjs](tools/setup.mjs)), and automated suite ([test.mjs](tools/test.mjs)).
    - `engines/`: 7 parameterized generative engines (`<= 140` lines each, loaded on demand via `kb_engine`): [choreo-motion.mjs](engines/choreo-motion.mjs), [canvas-viz-stage.mjs](engines/canvas-viz-stage.mjs), [live-dom-workbench.mjs](engines/live-dom-workbench.mjs), [webgl-light-field.mjs](engines/webgl-light-field.mjs), [glsl-background-blitter.mjs](engines/glsl-background-blitter.mjs), [kinetic-scroll-stage.mjs](engines/kinetic-scroll-stage.mjs), and [tactile-spring-controls.mjs](engines/tactile-spring-controls.mjs) ([engines/README.md](engines/README.md)).
    - `lab/`: 3 empirical CSS Scroll-Driven, WebGL DPR, and View Transitions studies (`~241 FPS` / `4.3 ms` p95).
    - `eval/`: 6 benchmark briefs, scoring rubric, Playwright + `axe-core` runner (`measure.mjs`), Option B batch runner (`run-batch.mjs`), and A/B reports.
@@ -138,6 +170,12 @@ node tools/setup.mjs --apply
 ---
 
 ## Version Log
+
+### `v8.0.0` — Hadron (2026-12-25)
+- **Introduced Planck — Release Hadron (`v8.0.0`):** Unifies the `v7.5`/`v7.9` craft spine, 50-doc foundation, creative element catalog, 15 forge generators, 7 craft engines, 50 static lint rules (+ 5 workshop detectors), 18 browser `v7QualityGates`, and 8 MCP tools under the **5-subsystem particle architecture**: **Quark -> Neutron -> Proton -> Electron -> Photon**.
+- **Established the Scale of Matter milestone roadmap:** **Hadron** (current unified foundation) -> **Nucleus** (Neutron / adaptive token cutting) -> **Atom** (Proton / deeper forging & craft engines) -> **Molecule** (Electron / AST/CSS-aware multi-file deslopping) -> **Crystal** (Photon / automated visual critique & self-healing QA).
+- **100% backwards compatible:** Repository path (`web-design-book`), CLI commands (`tools/kb-cli.mjs`, `tools/design-forge.mjs`, `tools/lint-slop.mjs`, `eval/measure.mjs`), MCP tool names, and skill ID (`frontend-design-kb`) remain unchanged.
+- Rebranded documentation across `README.md`, `AGENTS.md`, `SKILL.md`, [engines/README.md](engines/README.md), and [workflows/design-review.md](workflows/design-review.md) (`last_verified: 2026-12-25`).
 
 ### `v7.9.0` (2026-12-25) — Creative Element Catalog, GLSL Background Blitter & Unified v7.5 Release
 - **Unified `v7.5` art-direction upgrades + creative asset library** into one clean release (**50 validated docs**, **15 forge generators**, **7 craft engines**, **50 static lint rules**, **18 browser quality gates**, **8 MCP tools**).
