@@ -1,4 +1,4 @@
-# Generative Craft Engines (v7.5)
+# Generative Craft Engines (v7.9)
 
 Zero-dependency, aesthetic-neutral interactive and rendering engines loaded **on demand** via `kb_engine` (`<= 140` lines each) so flagship sites ship real-medium interactive proof, cohesive page-wide feel, GPU lighting, kinetic scroll choreography, and domain-fit tactile controls without wasting context tokens or reinventing boilerplate.
 
@@ -16,4 +16,4 @@ Quarantined from `router/catalog.json` and `.obsidian/app.json`. Copy or import 
 
 ## Companion Procedural Forge (`tools/design-forge.mjs`)
 
-For zero-WebGL, zero-dependency artifacts — including the v7.5 **`blueprint`** creative-divergence generator (`compositionArchetype`, `typeVoice`, `colorWorld`, `motionGrammar`, `uxPriority`), **curated neutral-dominant OKLCH palettes** with `--harmony` + surface `scheme` + WCAG `>= 4.5:1` dimmed ink tokens (`--ink-dim`, `--ink-dim-inv`), **`layout`** rhythm with `--dock-clearance`, fluid **`type-scale`** (incl. `whisper` & `refined` quiet voices), and inline **`icons`** (plus opt-in workshop generators capped at max 1) — invoke [design-forge.mjs](../tools/design-forge.mjs) directly or via the `kb_forge` MCP tool.
+For zero-WebGL, zero-dependency artifacts — including the v7.9 **`blueprint`** creative-divergence generator (`compositionArchetype`, `typeVoice`, `colorWorld`, `motionGrammar`, `uxPriority`, plus `catalogHints`), the **creative element catalog** (`catalog`, `background`, `style`, `footer`, plus `palette --id` covering 37 palettes, 22 styles, 22 background recipes, 8 footers, 201 MIT shader effects, 4+1 SVG filters & 45 font classifications), **curated neutral-dominant OKLCH palettes** with `--harmony` + surface `scheme` + WCAG `>= 4.5:1` dimmed ink tokens (`--ink-dim`, `--ink-dim-inv`), **`layout`** rhythm with `--dock-clearance`, fluid **`type-scale`** (incl. `whisper` & `refined` quiet voices), and inline **`icons`** (plus opt-in workshop generators capped at max 1) — invoke [design-forge.mjs](../tools/design-forge.mjs) directly or via the `kb_forge` MCP tool.

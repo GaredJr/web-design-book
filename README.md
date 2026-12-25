@@ -1,6 +1,6 @@
 # Advanced Frontend Design Knowledge Base
 
-A modular, offline-first design intelligence system for **Google Antigravity**, **OpenAI Codex**, and **Obsidian**. Engineered to teach genuine art direction, real-medium interactive proof, calm typographic restraint, curated 90/8/2 color worlds, fluid motion choreography, deep UX flow, and anti-slop judgment across **47 validated Markdown modules** (`0` external runtime dependencies), backed by **telegraphic compact routing** (`router/compact-cache.json`), **11-generator deterministic asset & blueprint forging** ([design-forge.mjs](tools/design-forge.mjs)), **50-rule zero-token static anti-slop linting** ([lint-slop.mjs](tools/lint-slop.mjs)), **6 domain-matched generative craft engines**, **18 automated browser `v7QualityGates`**, and **multimodal local moodboard routing**.
+A modular, offline-first design intelligence system for **Google Antigravity**, **OpenAI Codex**, and **Obsidian**. Engineered to teach genuine art direction, real-medium interactive proof, calm typographic restraint, curated 90/8/2 color worlds, fluid motion choreography, deep UX flow, and anti-slop judgment across **50 validated Markdown modules** (`0` external runtime dependencies), backed by **telegraphic compact routing** (`router/compact-cache.json`), **15-generator deterministic asset, blueprint & creative-catalog forging** ([design-forge.mjs](tools/design-forge.mjs)), a **license-safe creative element library** (`37` WCAG-verified palettes, `22` styles, `22` procedural backgrounds, `8` editorial footers, `201` MIT WebGPU shader effects, `4+1` SVG filter recipes, `45` font classifications), **50-rule zero-token static anti-slop linting** ([lint-slop.mjs](tools/lint-slop.mjs)), **7 domain-matched generative craft engines**, **18 automated browser `v7QualityGates`**, and **multimodal local moodboard routing**.
 
 ---
 
@@ -52,7 +52,7 @@ Isolated A/B evaluations compared identical briefs built **without the KB (Basel
 ## 4-Layer Architecture
 
 1. **Layer 0 — Entry Points ([AGENTS.md](AGENTS.md), [SKILL.md](SKILL.md))**: Minimal 2-hop retrieval protocol, context-budget tiers, and the 4-step design judgment loop ([design-process.md](workflows/design-process.md)).
-2. **Layer 1 — Deterministic Router (`router/`)**: [task-router.md](router/task-router.md) for Markdown navigation, plus auto-generated [catalog.json](router/catalog.json), [INDEX.md](router/INDEX.md), and [compact-cache.json](router/compact-cache.json) (**45 validated documents**, pre-compiled telegraphic slices excluded from `doc_count`).
+2. **Layer 1 — Deterministic Router (`router/`)**: [task-router.md](router/task-router.md) for Markdown navigation, plus auto-generated [catalog.json](router/catalog.json), [INDEX.md](router/INDEX.md), and [compact-cache.json](router/compact-cache.json) (**50 validated documents**, pre-compiled telegraphic slices excluded from `doc_count`).
 3. **Layer 2 — Modular Corpus (`kb/`, `workflows/`)**:
    - `01-foundations/`: Hierarchy, typography, color/materiality, spacing/grids, 60fps performance & WCAG accessibility.
    - `02-art-direction/`: 6 calibratable art-direction axes, originality, visual medium gate, anti-demo architecture.
@@ -63,8 +63,8 @@ Isolated A/B evaluations compared identical briefs built **without the KB (Basel
    - `07-references/`: Distilled teardowns (Linear, Stripe, Teenage Engineering, Locomotive, Obys, Active Theory & Resn, [caveman-world-building-craft.md](kb/07-references/caveman-world-building-craft.md), plus local visual clusters).
    - `workflows/`: Design process, adversarial visual QA ([design-review.md](workflows/design-review.md)), reference dissection, contribution rules, and steady-state maintenance ([maintenance-ops.md](workflows/maintenance-ops.md)).
 4. **Layer 3 — Tooling, Generative Craft Engines & Quarantined Sandbox (`tools/`, `engines/`, `lab/`, `eval/`, `primitives/`)**:
-   - `tools/`: Zero-dependency CLI ([kb-cli.mjs](tools/kb-cli.mjs)), cross-repo stdio MCP server **v7.5.0** ([kb-mcp.mjs](tools/kb-mcp.mjs): **8 tools** — `kb_route`, `kb_read`, `kb_search`, `kb_checklist`, `kb_engine`, `kb_visual_refs`, `kb_forge`, `kb_lint`), deterministic 11-generator asset & blueprint forge ([design-forge.mjs](tools/design-forge.mjs)), zero-token 50-rule static anti-slop linter ([lint-slop.mjs](tools/lint-slop.mjs)), Windows/macOS global installer ([setup.mjs](tools/setup.mjs)), and automated suite ([test.mjs](tools/test.mjs)).
-   - `engines/`: 6 parameterized generative engines (`<= 140` lines each, loaded on demand via `kb_engine`): [choreo-motion.mjs](engines/choreo-motion.mjs), [canvas-viz-stage.mjs](engines/canvas-viz-stage.mjs), [live-dom-workbench.mjs](engines/live-dom-workbench.mjs), [webgl-light-field.mjs](engines/webgl-light-field.mjs), [kinetic-scroll-stage.mjs](engines/kinetic-scroll-stage.mjs), and [tactile-spring-controls.mjs](engines/tactile-spring-controls.mjs) ([engines/README.md](engines/README.md)).
+   - `tools/`: Zero-dependency CLI ([kb-cli.mjs](tools/kb-cli.mjs)), cross-repo stdio MCP server **v7.9.0** ([kb-mcp.mjs](tools/kb-mcp.mjs): **8 tools** — `kb_route`, `kb_read`, `kb_search`, `kb_checklist`, `kb_engine`, `kb_visual_refs`, `kb_forge`, `kb_lint`), deterministic 15-generator asset, blueprint & creative-catalog forge ([design-forge.mjs](tools/design-forge.mjs)) backed by `tools/data/proverom/` (`398.5 KB`, MIT + clean-room distilled specs), zero-token 50-rule static anti-slop linter ([lint-slop.mjs](tools/lint-slop.mjs)), Windows/macOS global installer ([setup.mjs](tools/setup.mjs)), and automated suite ([test.mjs](tools/test.mjs)).
+   - `engines/`: 7 parameterized generative engines (`<= 140` lines each, loaded on demand via `kb_engine`): [choreo-motion.mjs](engines/choreo-motion.mjs), [canvas-viz-stage.mjs](engines/canvas-viz-stage.mjs), [live-dom-workbench.mjs](engines/live-dom-workbench.mjs), [webgl-light-field.mjs](engines/webgl-light-field.mjs), [glsl-background-blitter.mjs](engines/glsl-background-blitter.mjs), [kinetic-scroll-stage.mjs](engines/kinetic-scroll-stage.mjs), and [tactile-spring-controls.mjs](engines/tactile-spring-controls.mjs) ([engines/README.md](engines/README.md)).
    - `lab/`: 3 empirical CSS Scroll-Driven, WebGL DPR, and View Transitions studies (`~241 FPS` / `4.3 ms` p95).
    - `eval/`: 6 benchmark briefs, scoring rubric, Playwright + `axe-core` runner (`measure.mjs`), Option B batch runner (`run-batch.mjs`), and A/B reports.
    - `primitives/`: Opt-in, aesthetic-neutral [craft-base.css](primitives/craft-base.css) + [motion-runtime.mjs](primitives/motion-runtime.mjs) (`<= 250` lines combined, zero runtime dependencies, excluded from `catalog.json`).
@@ -90,7 +90,14 @@ node tools/kb-cli.mjs read anti-pattern-clean-ai --mode compact
 node tools/kb-cli.mjs route --task "build hardware launch page" --archetype ecommerce --stage brief --compact --json
 node tools/kb-cli.mjs route --task "build hardware launch page" --archetype ecommerce --stack native,css --stage build --compact --json
 
-# Generate zero-dependency design artifacts (10 generators: foundation, palette, type-scale, layout, iso-stage, conveyor-stage, icons, sprite, monument, mosaic)
+# Generate zero-dependency design artifacts & explore the creative catalog (15 generators)
+node tools/kb-cli.mjs forge blueprint --archetype marketing --domain "editorial audio" --json
+node tools/kb-cli.mjs forge catalog --query glass
+node tools/kb-cli.mjs forge catalog --type effects --category Blurs --limit 5
+node tools/kb-cli.mjs forge palette --id farge-lido
+node tools/kb-cli.mjs forge background --id bak-filt
+node tools/kb-cli.mjs forge style --id stil-claymorphism
+node tools/kb-cli.mjs forge footer --id fot-lavering
 node tools/design-forge.mjs foundation --preset obsidian-lime --pairing neo-grotesque --density balanced --out foundation.css
 node tools/design-forge.mjs palette --preset obsidian-lime --out tokens.css
 node tools/design-forge.mjs type-scale --pairing google-sans-clean --density editorial --json
@@ -131,6 +138,15 @@ node tools/setup.mjs --apply
 ---
 
 ## Version Log
+
+### `v7.9.0` (2026-12-25) — Creative Element Catalog, GLSL Background Blitter & Unified v7.5 Release
+- **Unified `v7.5` art-direction upgrades + creative asset library** into one clean release (**50 validated docs**, **15 forge generators**, **7 craft engines**, **50 static lint rules**, **18 browser quality gates**, **8 MCP tools**).
+- **License-safe creative element catalog** (`tools/data/proverom/`, `398.5 KB` total) loaded from foreign working directories via [creative-catalog.mjs](tools/lib/creative-catalog.mjs): **`37` WCAG-verified palettes** (`42/24/14/10/10` swatch ratios, `in oklab` gradients, `--surface-ink` polarity-flip decoupling), **`22` style recipes** (structured tokens, pitfalls & slop risk), **`22` procedural background specs**, **`8` editorial footer compositions**, **`4+1` SVG filter recipes** (`f-leire`, `f-krom`, `f-riss`, `f-pensel` + film grain), **`45` font classifications**, and **`201` MIT-licensed WebGPU shader effects** (`@shader-effects-inc/shaders` / `typegpu`, `1,881` controls across `10` categories). Zero raw `.frag`, `.woff2`, images, or bundled `effekter.js` committed; MIT vs clean-room attribution tracked in [LICENSE-ATTRIBUTION.md](tools/data/proverom/LICENSE-ATTRIBUTION.md).
+- **7th zero-dependency craft engine:** Added [glsl-background-blitter.mjs](engines/glsl-background-blitter.mjs) (`133` lines, `<= 140` cap) — clean-room single offscreen WebGL2 → 2D multi-canvas blitter (`aurora`, `contour`, `ripple`, `grain-mesh`, `halftone`), DPR `<= 1.5`, `>30ms` throttle, pointer lerp `0.12`, offscreen sleep, and `t = 8.0` reduced-motion freeze.
+- **Expanded [design-forge.mjs](tools/design-forge.mjs) from `11` to `15` generators + blueprint integration:** Added `catalog`, `background`, `style`, and `footer`, extended `palette` with `--id` (`--surface-ink` decoupling & WCAG checks), and enriched `forgeBriefBlueprint` with polarity-matched `catalogHints` (`paletteId`, `backgroundId`, `styleId`, `footerId`) so every blueprint pairs v7.5 art direction with concrete remixable specimens.
+- **Added 3 validated KB guides (`47 → 50` docs):** [color-and-surface-territories.md](kb/02-art-direction/color-and-surface-territories.md), [css-background-and-texture-systems.md](kb/05-engineering/native/css-background-and-texture-systems.md), and element-focused [proverom-tlbonnerud.md](kb/07-references/proverom-tlbonnerud.md), plus additive updates to [tailwind-craft-tokens.md](kb/05-engineering/stack/tailwind-craft-tokens.md) and [real-medium-interactive-demos.md](kb/03-motion-interaction/real-medium-interactive-demos.md).
+- **Fixed `forgeFooter` color shape bug:** Mapped `scrimColors: { ground, text }` properly so all `8` footers emit WCAG `>= 4.5:1` contrast (e.g. `fot-lavering` `#FEF5E3`/`#14318F` at `10.39:1`).
+- Synced `package.json`, `kb-mcp.mjs`, `AGENTS.md`, `SKILL.md`, `setup.mjs`, `engines/README.md`, `workflows/design-review.md`, and [test.mjs](tools/test.mjs) to **`v7.9.0`**.
 
 ### `v7.5.0` (2026-12-25) — Curated Color Worlds, Quiet Type Voices, Non-Formulaic Compositions, Choreo Motion, UX Flow & 50-Rule Lint
 - **Broke the 5-band marketing funnel formula:** Upgraded `forgeBriefBlueprint` in [design-forge.mjs](tools/design-forge.mjs) with **6 `compositionArchetype`s** (incl. **Quiet Void** centered title over living atmospheric backdrop, Living Stage First, Editorial Magazine Spread, Panoramic Horizon, Direct Workspace / Storefront, Swiss Monograph), `typeVoice`, `colorWorld`, `motionGrammar`, `uxPriority`, and **`3–5` varied chapters**.

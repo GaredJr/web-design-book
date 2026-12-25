@@ -2496,6 +2496,27 @@ export function forgeBriefBlueprint({
     bans.push('Pale-mint + obsidian + neon-cyan default dev-tool palette');
   }
 
+  const palPool = listPalettes({ polarity });
+  const bgPool = listBackgrounds({ animated: territory === 'Darkroom Specular' || compositionArchetype === 'Quiet Void' });
+  const stylePool = listStyles({ polarity });
+  const footerPool = listFooters();
+  const catPal = palPool.length ? palPool[(h >>> 14) % palPool.length] : null;
+  const catBg = bgPool.length ? bgPool[(h >>> 15) % bgPool.length] : null;
+  const catStyle = stylePool.length ? stylePool[(h >>> 16) % stylePool.length] : null;
+  const catFooter = footerPool.length ? footerPool[(h >>> 18) % footerPool.length] : null;
+  const catalogHints = {
+    paletteId: catPal?.id || null,
+    backgroundId: catBg?.id || null,
+    styleId: catStyle?.id || null,
+    footerId: catFooter?.id || null,
+    lookup: [
+      catPal ? `forge palette --id ${catPal.id}` : null,
+      catBg ? `forge background --id ${catBg.id}` : null,
+      catStyle ? `forge style --id ${catStyle.id}` : null,
+      catFooter ? `forge footer --id ${catFooter.id}` : null,
+    ].filter(Boolean),
+  };
+
   return {
     archetype: cleanArch,
     domain: cleanDomain || 'general',
@@ -2504,6 +2525,7 @@ export function forgeBriefBlueprint({
     compositionNote: compPick.note,
     typeVoice,
     colorWorld,
+    catalogHints,
     motionGrammar,
     uxPriority,
     territory,

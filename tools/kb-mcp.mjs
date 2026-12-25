@@ -31,7 +31,7 @@ import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '7.5.0',
+  version: '7.9.0',
 };
 
 const TOOLS = [
