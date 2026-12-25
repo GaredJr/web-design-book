@@ -68,7 +68,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '8.0.0');
+    assert.equal(init.result.serverInfo.version, '1.0.0');
 
     notify('notifications/initialized');
 
@@ -1293,7 +1293,7 @@ body { background: #09090b; color: #f4f4f5; }
   assert.ok(bp79.catalogHints?.paletteId && bp79.catalogHints?.backgroundId && bp79.catalogHints?.styleId && bp79.catalogHints?.footerId, 'Expected blueprint catalogHints IDs');
   assert.ok(Array.isArray(bp79.catalogHints.lookup) && bp79.catalogHints.lookup.length === 4);
 
-  console.log('20. Testing Planck Hadron (v8.0.0) subsystem naming across README.md, AGENTS.md, and SKILL.md...');
+  console.log('20. Testing Planck 1.0 Hadron subsystem naming across README.md, AGENTS.md, and SKILL.md...');
   for (const docName of ['README.md', 'AGENTS.md', 'SKILL.md']) {
     const docText = fs.readFileSync(path.join(REPO_ROOT, docName), 'utf8');
     for (const term of ['Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
@@ -1301,7 +1301,7 @@ body { background: #09090b; color: #f4f4f5; }
     }
   }
 
-  console.log('All Planck Hadron (v8.0.0) checks passed.');
+  console.log('All Planck 1.0 Hadron checks passed.');
 }
 
 runTests().catch((err) => {

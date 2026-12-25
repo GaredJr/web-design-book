@@ -1,4 +1,4 @@
-# Planck — Release Hadron (v8.0.0)
+# Planck 1.0 Hadron
 
 *Formerly `web-design-book` / **Frontend Design Knowledge Base** — repo path (`web-design-book`), CLI commands, and the `frontend-design-kb` MCP server & skill ID are preserved unchanged for 100% backwards compatibility.*
 
@@ -28,11 +28,11 @@ Quark -> Neutron -> Proton -> Electron -> Photon
 
 | Milestone | Status / Focus | Scope |
 |---|---|---|
-| **Hadron** | **Current Release — `v8.0.0` (Planck · Hadron)** | Binds raw **Quarks** (50-doc foundation + creative catalog + `v7.5`/`v7.9` craft spine) into one cohesive, real system. |
-| **Nucleus** | Next — **Neutron** focus | Adaptive token cutting, tighter compact routing, minimal context mass. |
-| **Atom** | Planned — **Proton** focus | Deeper generative forging, richer blueprint-to-catalog synthesis, upgraded craft engines. |
-| **Molecule** | Planned — **Electron** focus | AST/CSS-aware multi-file deslopping and cross-page system coherence. |
-| **Crystal** | Planned — **Photon** focus | Automated visual critique, motion telemetry, self-healing multi-viewport QA. |
+| **1.0 Hadron** | **Current Release — `1.0.0` (Planck 1.0 Hadron)** | Binds raw **Quarks** (50-doc foundation + creative catalog + `v7.5`/`v7.9` craft spine) into one cohesive, real system. |
+| **2.0 Nucleus** | Next — **Neutron** focus | Adaptive token cutting, tighter compact routing, minimal context mass. |
+| **3.0 Atom** | Planned — **Proton** focus | Deeper generative forging, richer blueprint-to-catalog synthesis, upgraded craft engines. |
+| **4.0 Molecule** | Planned — **Electron** focus | AST/CSS-aware multi-file deslopping and cross-page system coherence. |
+| **5.0 Crystal** | Planned — **Photon** focus | Automated visual critique, motion telemetry, self-healing multi-viewport QA. |
 
 ---
 
@@ -95,7 +95,7 @@ Isolated A/B evaluations compared identical briefs built **without the KB (Basel
    - `07-references/`: Distilled teardowns (Linear, Stripe, Teenage Engineering, Locomotive, Obys, Active Theory & Resn, [caveman-world-building-craft.md](kb/07-references/caveman-world-building-craft.md), plus local visual clusters).
    - `workflows/`: Design process, adversarial visual QA ([design-review.md](workflows/design-review.md)), reference dissection, contribution rules, and steady-state maintenance ([maintenance-ops.md](workflows/maintenance-ops.md)).
 4. **Layer 3 — Tooling, Generative Craft Engines & Quarantined Sandbox (`tools/`, `engines/`, `lab/`, `eval/`, `primitives/`)**:
-   - `tools/`: Zero-dependency CLI ([kb-cli.mjs](tools/kb-cli.mjs)), cross-repo stdio MCP server **Hadron (`v8.0.0`)** ([kb-mcp.mjs](tools/kb-mcp.mjs): **8 tools** — **Neutron** `kb_route`/`kb_read`/`kb_search`, **Proton** `kb_forge`/`kb_engine`, **Electron** `kb_lint`, **Photon** `kb_visual_refs`/`kb_checklist`), deterministic 15-generator asset, blueprint & creative-catalog forge ([design-forge.mjs](tools/design-forge.mjs)) backed by **Quark** catalog `tools/data/proverom/` (`398.5 KB`, MIT + clean-room distilled specs), zero-token 50-rule static anti-slop linter ([lint-slop.mjs](tools/lint-slop.mjs)), Windows/macOS global installer ([setup.mjs](tools/setup.mjs)), and automated suite ([test.mjs](tools/test.mjs)).
+   - `tools/`: Zero-dependency CLI ([kb-cli.mjs](tools/kb-cli.mjs)), cross-repo stdio MCP server **Planck 1.0 Hadron (`1.0.0`)** ([kb-mcp.mjs](tools/kb-mcp.mjs): **8 tools** — **Neutron** `kb_route`/`kb_read`/`kb_search`, **Proton** `kb_forge`/`kb_engine`, **Electron** `kb_lint`, **Photon** `kb_visual_refs`/`kb_checklist`), deterministic 15-generator asset, blueprint & creative-catalog forge ([design-forge.mjs](tools/design-forge.mjs)) backed by **Quark** catalog `tools/data/proverom/` (`398.5 KB`, MIT + clean-room distilled specs), zero-token 50-rule static anti-slop linter ([lint-slop.mjs](tools/lint-slop.mjs)), Windows/macOS global installer ([setup.mjs](tools/setup.mjs)), and automated suite ([test.mjs](tools/test.mjs)).
    - `engines/`: 7 parameterized generative engines (`<= 140` lines each, loaded on demand via `kb_engine`): [choreo-motion.mjs](engines/choreo-motion.mjs), [canvas-viz-stage.mjs](engines/canvas-viz-stage.mjs), [live-dom-workbench.mjs](engines/live-dom-workbench.mjs), [webgl-light-field.mjs](engines/webgl-light-field.mjs), [glsl-background-blitter.mjs](engines/glsl-background-blitter.mjs), [kinetic-scroll-stage.mjs](engines/kinetic-scroll-stage.mjs), and [tactile-spring-controls.mjs](engines/tactile-spring-controls.mjs) ([engines/README.md](engines/README.md)).
    - `lab/`: 3 empirical CSS Scroll-Driven, WebGL DPR, and View Transitions studies (`~241 FPS` / `4.3 ms` p95).
    - `eval/`: 6 benchmark briefs, scoring rubric, Playwright + `axe-core` runner (`measure.mjs`), Option B batch runner (`run-batch.mjs`), and A/B reports.
@@ -171,9 +171,9 @@ node tools/setup.mjs --apply
 
 ## Version Log
 
-### `v8.0.0` — Hadron (2026-12-25)
-- **Introduced Planck — Release Hadron (`v8.0.0`):** Unifies the `v7.5`/`v7.9` craft spine, 50-doc foundation, creative element catalog, 15 forge generators, 7 craft engines, 50 static lint rules (+ 5 workshop detectors), 18 browser `v7QualityGates`, and 8 MCP tools under the **5-subsystem particle architecture**: **Quark -> Neutron -> Proton -> Electron -> Photon**.
-- **Established the Scale of Matter milestone roadmap:** **Hadron** (current unified foundation) -> **Nucleus** (Neutron / adaptive token cutting) -> **Atom** (Proton / deeper forging & craft engines) -> **Molecule** (Electron / AST/CSS-aware multi-file deslopping) -> **Crystal** (Photon / automated visual critique & self-healing QA).
+### Planck 1.0 Hadron (2026-12-25)
+- **Introduced Planck 1.0 Hadron (`1.0.0`):** Unifies the `v7.5`/`v7.9` craft spine, 50-doc foundation, creative element catalog, 15 forge generators, 7 craft engines, 50 static lint rules (+ 5 workshop detectors), 18 browser `v7QualityGates`, and 8 MCP tools under the **5-subsystem particle architecture**: **Quark -> Neutron -> Proton -> Electron -> Photon**.
+- **Established the Scale of Matter milestone roadmap:** **1.0 Hadron** (current unified foundation) -> **2.0 Nucleus** (Neutron / adaptive token cutting) -> **3.0 Atom** (Proton / deeper forging & craft engines) -> **4.0 Molecule** (Electron / AST/CSS-aware multi-file deslopping) -> **5.0 Crystal** (Photon / automated visual critique & self-healing QA).
 - **100% backwards compatible:** Repository path (`web-design-book`), CLI commands (`tools/kb-cli.mjs`, `tools/design-forge.mjs`, `tools/lint-slop.mjs`, `eval/measure.mjs`), MCP tool names, and skill ID (`frontend-design-kb`) remain unchanged.
 - Rebranded documentation across `README.md`, `AGENTS.md`, `SKILL.md`, [engines/README.md](engines/README.md), and [workflows/design-review.md](workflows/design-review.md) (`last_verified: 2026-12-25`).
 

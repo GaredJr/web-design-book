@@ -21,7 +21,7 @@ description: >-
   Modular frontend design intelligence system for building exceptional, non-generic websites and web apps—covering art direction, visual hierarchy, typography, fluid motion choreography, native-first + modern stack engineering, WebGL craft, and AI-slop avoidance. Activate on any UI, landing page, portfolio, dashboard, e-commerce, or interactive web design/review task.
 ---
 
-# Planck — Release Hadron (v8.0.0 · Global Pointer)
+# Planck 1.0 Hadron (Global Pointer)
 
 Central KB repository on this machine (formerly \`web-design-book\`; \`frontend-design-kb\` MCP & skill name preserved for compatibility): \`${repoRootPosix}\`
 
