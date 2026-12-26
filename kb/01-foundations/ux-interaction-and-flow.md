@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: [native, css, js]
 budget_tier: standard
-tokens_est: 1401
+tokens_est: 1409
 requires: []
 related:
   - foundation-hierarchy-composition
@@ -48,7 +48,8 @@ last_verified: 2026-12-26
 - **Full Catalog Visibility:** Render all fetched items immediately when `<= 40` items; skip artificial `Load more` gates.
 - **Explicit Copy & Sort Labels:** Use unambiguous destructive labels (`"Remove"` in cart, never bare `×`) and distinct sort options (`Highest Rated` vs `Most Reviewed`).
 - **Inline SVG Favicon:** Ship `<link rel="icon" href="data:image/svg+xml,...">` to eliminate `/favicon.ico` console 404s.
-- **6-Point Engineering Stability Floor:** (1) Reserved skeleton geometry (`CLS <= 0.05`); (2) `>= 44×44px` touch targets; (3) keyboard/`Esc` + focus restore; (4) `prefers-reduced-motion: reduce`; (5) outage recovery with retry; (6) zero console errors/404s.
+- **6-Point Floor:** Reserved skeleton (`CLS<=0.05`), `>=44×44px` touch, keyboard/`Esc`, `prefers-reduced-motion`, Retry outage state, zero console 404s.
+- **Semantic Encoding:** Bold savings badge + $ saved, score tile/bar, struck regular price, quiet inline date (no identical `<dl>` rows).
 
 ### Cognitive Breathing Room & Restraint
 - **Dual-Visitor Hero:** Give evaluators proof and returning users setup; drop repeated version eyebrows.

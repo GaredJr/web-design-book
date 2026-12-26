@@ -7,6 +7,7 @@
  * Node >= 18, zero external dependencies.
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -2345,14 +2346,205 @@ function hashSeed(input) {
   return h >>> 0;
 }
 
-export function forgeBriefBlueprint({
+function makeSeededRng(seedNum) {
+  let state = (seedNum >>> 0) || 1;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleWithRng(items, rng) {
+  const arr = items.slice();
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const STUDIO_FONT_POOL = [
+  { id: 'f-inst-inter', display: 'Instrument Sans', body: 'Inter', style: 'neo-grotesque', fit: 'commerce/saas' },
+  { id: 'f-jakarta-inter', display: 'Plus Jakarta Sans', body: 'Inter', style: 'neo-grotesque', fit: 'market/saas' },
+  { id: 'f-outfit-dm', display: 'Outfit', body: 'DM Sans', style: 'neo-grotesque', fit: 'retail/app' },
+  { id: 'f-sora-inter', display: 'Sora', body: 'Inter', style: 'neo-grotesque', fit: 'tech/gaming' },
+  { id: 'f-manrope-inter', display: 'Manrope', body: 'Inter', style: 'neo-grotesque', fit: 'commerce/dash' },
+  { id: 'f-archivo-work', display: 'Archivo', body: 'Work Sans', style: 'neo-grotesque', fit: 'catalog/ind' },
+  { id: 'f-barlow-jakarta', display: 'Barlow Condensed', body: 'Plus Jakarta Sans', style: 'condensed', fit: 'gaming/deals' },
+  { id: 'f-oswald-inter', display: 'Oswald', body: 'Inter', style: 'condensed', fit: 'gaming/events' },
+  { id: 'f-chakra-plex', display: 'Chakra Petch', body: 'IBM Plex Sans', style: 'condensed', fit: 'pc-game/hw' },
+  { id: 'f-bricolage-inter', display: 'Bricolage Grotesque', body: 'Inter', style: 'geometric', fit: 'indie/studio' },
+  { id: 'f-syne-jakarta', display: 'Syne', body: 'Plus Jakarta Sans', style: 'geometric', fit: 'culture/exp' },
+  { id: 'f-space-plex', display: 'Space Grotesk', body: 'IBM Plex Sans', style: 'geometric', fit: 'dev/ai/util' },
+  { id: 'f-newsreader-jakarta', display: 'Newsreader', body: 'Plus Jakarta Sans', style: 'editorial-serif', fit: 'editorial only' },
+  { id: 'f-fraunces-dm', display: 'Fraunces', body: 'DM Sans', style: 'editorial-serif', fit: 'editorial only' },
+  { id: 'f-lora-work', display: 'Lora', body: 'Work Sans', style: 'editorial-serif', fit: 'editorial only' },
+  { id: 'f-plex-jb', display: 'IBM Plex Sans', body: 'JetBrains Mono', style: 'technical', fit: 'dev/docs/data' },
+];
+
+export const STUDIO_SELECTION_PROTOCOL =
+  'If user specified colors/fonts/layout, honor them verbatim. Otherwise evaluate all 20 palettes, 16 font pairings, and 6 layout recipes for domain fit (restrained neutral ground for colorful cover art; grotesque/condensed for gaming/commerce, serifs only for editorial/luxury), pick 1 coherent combination, and never repeat hero items in a bloated 2-up band below the spotlight.';
+
+export const SEMANTIC_DATA_DIFFERENTIATION =
+  'Never render distinct metadata (Metacritic, Release Date, Regular Price, You Save) in identical flat rows: emphasize savings prominently (bold badge + dollar amount saved), render critic/user ratings as color-coded score tiles or mini bars, keep regular price struck/recessed, and style release dates as quiet muted inline metadata.';
+
+export function forgeCandidateStudio({
   archetype = 'marketing',
   domain = '',
-  seed = 1,
+  seed,
 } = {}) {
   const cleanArch = String(archetype || 'marketing').trim().toLowerCase();
   const cleanDomain = String(domain || '').trim();
-  const h = hashSeed(`${cleanArch}|${cleanDomain.toLowerCase()}|${seed}`);
+  const hasExplicitSeed = typeof seed === 'number' && Number.isFinite(seed);
+  const seedUsed = hasExplicitSeed ? Math.floor(seed) : crypto.randomInt(1, 1_000_000_000);
+  const rng = makeSeededRng(hashSeed(`${cleanArch}|${cleanDomain.toLowerCase()}|${seedUsed}`));
+
+  const isStorefront = /\b(ecommerce|shop|store|catalog|marketplace)\b/i.test(`${cleanArch} ${cleanDomain}`);
+  const isStoreOrTool = /\b(ecommerce|shop|store|catalog|marketplace|dashboard|workspace|saas)\b/i.test(`${cleanArch} ${cleanDomain}`);
+
+  // 10 curated catalog palettes (polarity-balanced, filtering multi-color catalog clashes on storefronts)
+  const rawCat = listPalettes().filter((p) => {
+    if (!p?.colors?.bg || !p?.colors?.text || !p?.colors?.accent) return false;
+    if (isStorefront && /multi-color product catalogs/i.test(String(p.avoidNote || ''))) return false;
+    return true;
+  });
+  const catLight = shuffleWithRng(rawCat.filter((p) => p.polarity === 'light'), rng);
+  const catDark = shuffleWithRng(rawCat.filter((p) => p.polarity !== 'light'), rng);
+  const catPicked = [];
+  for (let i = 0; i < 5; i += 1) {
+    if (catLight[i]) catPicked.push(catLight[i]);
+    if (catDark[i]) catPicked.push(catDark[i]);
+  }
+  const catFallback = shuffleWithRng(rawCat.filter((p) => !catPicked.includes(p)), rng);
+  while (catPicked.length < 10 && catFallback.length) catPicked.push(catFallback.shift());
+  const curatedEntries = catPicked.slice(0, 10).map((p) => ({
+    id: p.id,
+    pol: p.polarity === 'light' ? 'light' : 'dark',
+    hex: [p.colors.bg, p.colors.surface || p.colors.bg, p.colors.text, p.colors.muted || p.colors.text, p.colors.accent, p.colors.onAccent || '#FFFFFF'],
+    mood: String(p.mood || '').split(',')[0].trim().slice(0, 26) || 'curated',
+  }));
+
+  // 10 fresh procedural OKLCH palettes avoiding dark+lime, cyan-obsidian, and beige/terracotta clichés
+  const safeHues = [];
+  for (let attempt = 0; attempt < 60 && safeHues.length < 10; attempt += 1) {
+    const isDark = safeHues.length % 2 === 1;
+    const hue = Math.floor(rng() * 360);
+    if (isDark && hue >= 95 && hue <= 135) continue; // avoid dark+lime Steam clone
+    if (isDark && hue >= 170 && hue <= 205) continue; // avoid cyan-obsidian dev cliché
+    if (!isDark && hue >= 25 && hue <= 48) continue; // avoid Gen-4 beige/terracotta range
+    if (safeHues.some((e) => Math.abs(e.hue - hue) < 16 && e.isDark === isDark)) continue;
+    safeHues.push({ hue, isDark });
+  }
+  const harmonies = ['neutral-signal', 'monochrome', 'split-temperature'];
+  const schemes = isStoreOrTool ? ['minimal', 'swiss', 'hardware'] : ['editorial', 'minimal', 'darkroom', 'swiss'];
+  const procEntries = safeHues.slice(0, 10).map((spec, idx) => {
+    const harmony = harmonies[Math.floor(rng() * harmonies.length)];
+    const scheme = schemes[Math.floor(rng() * schemes.length)];
+    const pal = forgePalette({ hue: spec.hue, dark: spec.isDark, harmony, scheme });
+    const c = pal.palette;
+    return {
+      id: `oklch-${spec.isDark ? 'd' : 'l'}${spec.hue}-${idx + 1}`,
+      pol: spec.isDark ? 'dark' : 'light',
+      hex: [c.bg, c.surface, c.ink, c.muted, c.accent, c.accentInk],
+      mood: `${harmony} h${spec.hue}`,
+    };
+  });
+  const palettes = shuffleWithRng([...curatedEntries, ...procEntries], rng).slice(0, 20);
+
+  // 16 domain-tagged font pairings, shuffled
+  const fonts = shuffleWithRng(STUDIO_FONT_POOL, rng).map((f) => ({ ...f }));
+
+  // 6 procedurally composed orthogonal layout recipes (zero 01-05 numbering, zero duplicate hero bands, zero starbursts)
+  const storeHeroes = [
+    'Split 55/45 unboxed (matte left + art right)',
+    'Asym plate + unnumbered picks rail',
+    'Compact promo strip + catalog fold',
+    'Sticky 240px rail + wide lead card',
+    'Dual-col featured pair (2 items)',
+    'Masthead + direct filterable grid',
+  ];
+  const storeNavs = [
+    'Hairline masthead + search + Cart/Save',
+    'Two-tier bar (actions top, chips below)',
+    'Sticky left rail (sheet on mobile)',
+    'Minimal topbar + command search',
+  ];
+  const storeRhythms = [
+    '4-col grid (no hero dupes)',
+    '3-col cards + list toggle',
+    'Deal shelf + 4-col catalog',
+    'Dense spec rows + card toggle',
+    'Duo spotlight + 4-col grid',
+  ];
+  const storeMobiles = [
+    'Snap spotlight + 2-col cards',
+    'Chip bar + compact horizontal rows',
+    'Filter drawer + 2-col grid',
+  ];
+
+  const genHeroes = [
+    'Quiet Void (100svh whisper title)',
+    'Centered Backdrop (mark+title+CTAs)',
+    'Asym Editorial Spread',
+    'Panoramic Horizon (65svh + strip)',
+    'Swiss Index Rail',
+    'Live Workbench Stage',
+  ];
+  const genNavs = [
+    'Split hairline masthead',
+    'Corner plain typographic links',
+    'Left index rail (top strip mob)',
+    'Icon toolbar on hairline',
+  ];
+  const genRhythms = [
+    'Alt tonal bands + spec ledger',
+    '2-col asym + full-bleed proof',
+    'Hairline rows + interactive stage',
+    'Borderless plates + colophon',
+  ];
+  const genMobiles = [
+    '50svh hero + snap proof strip',
+    'Top jump strip + summary ledger',
+    'Visual-first + collapsible rows',
+  ];
+
+  const heroPool = shuffleWithRng(isStoreOrTool ? storeHeroes : genHeroes, rng);
+  const navPool = shuffleWithRng(isStoreOrTool ? storeNavs : genNavs, rng);
+  const rhythmPool = shuffleWithRng(isStoreOrTool ? storeRhythms : genRhythms, rng);
+  const mobPool = shuffleWithRng(isStoreOrTool ? storeMobiles : genMobiles, rng);
+  const layouts = heroPool.slice(0, 6).map((hero, i) => ({
+    id: `layout-${i + 1}`,
+    hero,
+    nav: navPool[i % navPool.length],
+    rhythm: rhythmPool[i % rhythmPool.length],
+    mobile: mobPool[i % mobPool.length],
+  }));
+
+  return {
+    archetype: cleanArch,
+    domain: cleanDomain || 'general',
+    seedUsed,
+    palettes,
+    fonts,
+    layouts,
+    selectionProtocol: STUDIO_SELECTION_PROTOCOL,
+    semanticDataDifferentiation: SEMANTIC_DATA_DIFFERENTIATION,
+  };
+}
+
+export function forgeBriefBlueprint({
+  archetype = 'marketing',
+  domain = '',
+  seed,
+} = {}) {
+  const cleanArch = String(archetype || 'marketing').trim().toLowerCase();
+  const cleanDomain = String(domain || '').trim();
+  const effectiveSeed = typeof seed === 'number' && Number.isFinite(seed)
+    ? Math.floor(seed)
+    : crypto.randomInt(1, 1_000_000_000);
+  const h = hashSeed(`${cleanArch}|${cleanDomain.toLowerCase()}|${effectiveSeed}`);
 
   const isDevSoftware = /\b(cli|dev|devtool|developer|saas|dashboard|api|infra|compiler|database|build|code|tool|terminal|sdk|kernel|ebpf|cloud|ci|observability)\b/i.test(`${cleanArch} ${cleanDomain}`);
   const isHardware = /\b(hardware|audio|synth|synthesizer|camera|lens|speaker|amp|preamp|dac|turntable|watch|physical|industrial)\b/i.test(`${cleanArch} ${cleanDomain}`);
@@ -2475,8 +2667,8 @@ export function forgeBriefBlueprint({
           id: 'daylight-editorial-catalog',
           name: 'Daylight Editorial Catalog',
           structure: 'Hairline masthead, asymmetric feature plate + ranked deal rail with 1-click Buy/Save (no dark rounded banner box), sticky hairline filter bar, 2-up deal duo + 3-col open catalog with direct Add-to-cart.',
-          wireframeSkeleton: 'Top hairline masthead (brand + inline search + wishlist/cart) | Hero grid-template-columns: minmax(0,1.55fr) minmax(300px,1fr) (oversized feature plate left + stacked ranked deal rail right with 1-click Buy/Save, ZERO rounded dark banner box) | Sticky hairline filter bar | 2-up featured deal duo + 3-col open catalog (direct Add-to-cart on every card, all fetched items visible)',
-          brandTypography: "'Fraunces' (editorial display) + 'Plus Jakarta Sans' (UI/body) + tabular-nums",
+          wireframeSkeleton: 'Top hairline masthead (brand + inline search + wishlist/cart) | Hero grid-template-columns: minmax(0,1.55fr) minmax(300px,1fr) (oversized feature plate left + unnumbered ranked deal rail right with 1-click Buy/Save, ZERO rounded dark banner box or 01-05 badges) | Sticky hairline filter bar | Direct 3/4-col catalog excluding already-featured hero lead (direct Add-to-cart + Wishlist, all remaining items visible)',
+          brandTypography: "'Barlow Condensed' or 'Plus Jakarta Sans' (domain-matched display) + 'Inter' (UI/body) + tabular-nums",
           mobileComposition: 'Collapse ranked rail to horizontal snap strip or tab toggle; use 2-col compact cards or tight horizontal rows on <640px so primary comparison stays fast without excessive vertical scroll.',
           polarity: 'light',
           rationale: 'Maximizes title/price scannability and breaks dark Steam-clone monotony immediately above the fold.',
@@ -2677,7 +2869,7 @@ export function forgeBriefBlueprint({
   return {
     archetype: cleanArch,
     domain: cleanDomain || 'general',
-    seed: Number(seed) || 1,
+    seed: effectiveSeed,
     compositionArchetype,
     compositionNote: compPick.note,
     compositionDirections,
@@ -3101,6 +3293,13 @@ export function forgeFooter({ id, query = '' } = {}) {
 export function listForges() {
   return [
     {
+      name: 'studio',
+      command: 'studio',
+      category: 'utility',
+      flags: ['--archetype <a>', '--domain <d>', '--seed <n>', '--json'],
+      description: 'Generates a randomized Procedural Candidate Studio: 20 WCAG-verified palettes (10 curated + 10 OKLCH), 16 domain-tagged font pairings, and 6 procedural layout recipes for art-director reasoning.',
+    },
+    {
       name: 'blueprint',
       command: 'blueprint',
       category: 'utility',
@@ -3248,7 +3447,7 @@ function runCli() {
   const { flags } = parseCliArgs(rest);
 
   if (!sub || sub === '--help' || sub === '-h') {
-    console.log(`Usage: node tools/design-forge.mjs <blueprint|palette|type-scale|layout|foundation|catalog|background|style|footer|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]`);
+    console.log(`Usage: node tools/design-forge.mjs <studio|blueprint|palette|type-scale|layout|foundation|catalog|background|style|footer|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]`);
     for (const f of listForges()) {
       console.log(`  ${f.command.padEnd(15)} ${f.description}`);
     }
@@ -3261,11 +3460,18 @@ function runCli() {
   if (sub === 'list') {
     result = listForges();
     primaryOutput = result.map((f) => `${f.name}: ${f.flags.join(' ')}\n  ${f.description}`).join('\n');
+  } else if (sub === 'studio') {
+    result = forgeCandidateStudio({
+      archetype: typeof flags.archetype === 'string' ? flags.archetype : 'marketing',
+      domain: typeof flags.domain === 'string' ? flags.domain : '',
+      seed: flags.seed !== undefined ? Number(flags.seed) : undefined,
+    });
+    primaryOutput = JSON.stringify(result, null, 2);
   } else if (sub === 'blueprint') {
     result = forgeBriefBlueprint({
       archetype: typeof flags.archetype === 'string' ? flags.archetype : 'marketing',
       domain: typeof flags.domain === 'string' ? flags.domain : '',
-      seed: flags.seed !== undefined ? Number(flags.seed) : 1,
+      seed: flags.seed !== undefined ? Number(flags.seed) : undefined,
     });
     primaryOutput = JSON.stringify(result, null, 2);
   } else if (sub === 'palette') {

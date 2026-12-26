@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1430
+tokens_est: 1539
 requires: []
 related: [foundation-typography, foundation-spacing-grids, art-direction-originality]
 status: validated
@@ -48,6 +48,10 @@ Break stacked box grids using one of four idioms:
 - **Visual Economy:** Flag disproportionate space, needless scrolling, low-value repetition, hidden key actions, or oversized elements.
 - **Independent Mobile:** Re-architect `< 640px` ordering, prominence, and density — turn desktop sidebars/rails into snap strips, summaries, tabs, or drawers instead of blind 1-col stacking.
 - **Anti-Overfit:** Never force compact grids, serifs, splits, or low height where they fight the brief.
+
+### Visual Semantic Differentiation & Anti-Ornament
+- **Semantic Metadata:** Never dump Metacritic, date, regular price, and savings into identical flat rows. Highlight savings (bold badge + $ saved), show score tiles/bars, strike regular price, keep dates quiet.
+- **Anti-Ornament:** Zero `01–05` card/rail badges, zero starbursts (`✳✦✧`) or radial SVGs by headings, zero stretched heading rules, no hero duplicates below spotlight.
 
 ### Optical Alignment Over Mathematical Stubbornness
 - Geometric centering often looks off-balance with heavy display type, curved glyphs, or play-triangle icons. Nudge icons optically (e.g., shifting a play triangle `+1–2px` right inside a circle) and align text baselines to visual edges rather than invisible padding boxes.

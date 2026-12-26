@@ -3,7 +3,7 @@
  * lint-slop.mjs — Zero-dependency, <50ms, 0-LLM-token visual/copy slop linter.
  * Scans HTML, CSS, JS, and MJS files inside a build directory for common
  * anti-patterns, missing web fonts, accessibility defects, and AI uniforms.
- * 60 static rules + 5 workshop detectors = 65 checks.
+ * 63 static rules + 5 workshop detectors = 68 checks.
  *
  * Node >= 18, zero external dependencies.
  */
@@ -673,6 +673,18 @@ export function lintBuildDir(dirPath) {
       if (isDarkBgDecl && hasRadiusDecl) {
         const clsMatches = selector.match(/\.[a-z0-9_-]+/gi) || [];
         for (const c of clsMatches) darkWidgetCardClasses.add(c.slice(1).toLowerCase());
+      }
+
+      // v2.0 Rule 62 (CSS): stretched horizontal divider line next to section heading
+      if (/(?:heading|title|section-head|spotlight)[^,{]*(?:rule|line|divider|::after)/i.test(selector) && /\bflex\s*:\s*1\b/i.test(decls) && /\bheight\s*:\s*[12]px\b/i.test(decls)) {
+        add(
+          'starburst-or-heading-rule-slop',
+          'warning',
+          file,
+          lineNumberAt(raw, absBlockIdx),
+          `Decorative stretched divider line next to heading ("${selector}"); remove filler rules beside headings and use whitespace or typography alone.`,
+          snippetAt(raw, absBlockIdx),
+        );
       }
 
       // v7.0 floating-dock-collision check + v1.1 unconstrained-floating-dock (Rule 51)
@@ -1696,6 +1708,67 @@ export function lintBuildDir(dirPath) {
         }
       }
 
+      // 61. v2.0 decorative-index-numbering (>=3 zero-padded 01-09 badges in HTML cards/rails)
+      const ordinalRe = /<(?:span|div|b|strong|em|p|small)\b[^>]*>\s*0[1-9]\s*<\/(?:span|div|b|strong|em|p|small)>/gi;
+      const ordMatches = htmlNoScripts.match(ordinalRe) || [];
+      if (ordMatches.length >= 3) {
+        const firstOrd = htmlNoScripts.search(ordinalRe);
+        add(
+          'decorative-index-numbering',
+          'warning',
+          file,
+          lineNumberAt(raw, Math.max(0, firstOrd)),
+          `Detected ${ordMatches.length} zero-padded ordinal badges (01–09); drop decorative index numbering on cards/rails and let hierarchy or imagery lead.`,
+          snippetAt(raw, Math.max(0, firstOrd)),
+        );
+      }
+
+      // 62. v2.0 starburst-or-heading-rule-slop (Claude-like starburst/sparkle or >=6-spoke SVG near h1-h3)
+      const headingChunkRe = /<(h[1-3])\b[^>]*>([\s\S]*?)<\/\1>/gi;
+      let hm62;
+      while ((hm62 = headingChunkRe.exec(htmlNoScripts)) !== null) {
+        const pre = htmlNoScripts.slice(Math.max(0, hm62.index - 220), hm62.index);
+        const hAll = `${pre}${hm62[2]}`;
+        const starHit = /[✳✹✦✧✺✴✸❈❊]/.exec(hAll);
+        const svgMatch = /<svg\b[^>]*>([\s\S]*?)<\/svg>/gi.exec(hm62[2]) || /<svg\b[^>]*>([\s\S]*?)<\/svg>\s*$/i.exec(pre);
+        const spokes = svgMatch ? ((svgMatch[1].match(/<(?:line|path)\b/gi) || []).length) : 0;
+        if (starHit || spokes >= 6) {
+          add(
+            'starburst-or-heading-rule-slop',
+            'warning',
+            file,
+            lineNumberAt(raw, hm62.index),
+            starHit
+              ? `Decorative starburst glyph ("${starHit[0]}") adjacent to <${hm62[1]}>; remove generic AI ornament.`
+              : `Radial ${spokes}-spoke starburst <svg> adjacent to <${hm62[1]}>; remove decorative sunburst ornament beside headings.`,
+            snippetAt(raw, hm62.index),
+          );
+        }
+      }
+
+      // 63. v2.0 uniform-metadata-spec-wall (flat <dl> mixing metacritic + release + price/save with no semantic classes)
+      const dlRe = /<dl\b[^>]*>([\s\S]*?)<\/dl>/gi;
+      let dm63;
+      while ((dm63 = dlRe.exec(htmlNoScripts)) !== null) {
+        const inner = dm63[1];
+        const dtCount = (inner.match(/<dt\b/gi) || []).length;
+        const lower = inner.toLowerCase();
+        const hasMeta = /\bmetacritic\b/.test(lower);
+        const hasRelease = /\brelease\b/.test(lower);
+        const hasPriceSave = /\b(?:regular|normal|save|savings)\b/.test(lower);
+        const hasSemanticDd = /<dd\b[^>]*class\s*=\s*["'][^"']*(?:save|saving|score|rating|badge|tile|price|strike|date|muted)/i.test(inner);
+        if (dtCount >= 4 && hasMeta && hasRelease && hasPriceSave && !hasSemanticDd) {
+          add(
+            'uniform-metadata-spec-wall',
+            'warning',
+            file,
+            lineNumberAt(raw, dm63.index),
+            'Flat <dl> renders Metacritic, Release Date, and Regular Price/Savings uniformly; differentiate savings badges, score tiles, struck prices, and quiet dates visually.',
+            snippetAt(raw, dm63.index),
+          );
+        }
+      }
+
       // 33. v7.5 accumulators for corpus-wide checks
       const h2Matches = htmlNoTemplates.match(/<h2\b/gi);
       if (h2Matches) totalH2Count += h2Matches.length;
@@ -1750,6 +1823,52 @@ export function lintBuildDir(dirPath) {
       }
       // v1.6 Rule 58: spotlight-aria-label-mismatch in JS template literals & setAttribute
       scanJsSpotlightAria(raw, raw, file, 0, add);
+      // v2.0 Rule 61 (JS): zero-padded list/card index numbering via padStart(2, '0') or `0${... + 1}` (skip clock/slide counters)
+      const jsOrdRe = /(?:String\([^)]*(?:index|idx|i)\s*\+\s*1[^)]*\)\.padStart\(\s*2\s*,\s*['"]0['"]\s*\)|`0\$\{[^}]*(?:index|idx|i)\s*\+\s*1[^}]*\}`)/gi;
+      let jom;
+      while ((jom = jsOrdRe.exec(raw)) !== null) {
+        const ctx = raw.slice(Math.max(0, jom.index - 60), Math.min(raw.length, jom.index + 120));
+        if (/\/\s*0?\d|\b(?:hour|min|sec|clock|timer|time|date|month|day|slideCount|total)\b/i.test(ctx)) continue;
+        add(
+          'decorative-index-numbering',
+          'warning',
+          file,
+          lineNumberAt(raw, jom.index),
+          'Zero-padded list/card ordinal ("01–09") detected in JS template; drop decorative index prefixes on cards and rails.',
+          snippetAt(raw, jom.index),
+        );
+      }
+      // v2.0 Rule 62 (JS): starburst glyph inside heading string
+      if (/<h[1-3][^>]*>[^<]*[✳✹✦✧✺✴✸❈❊]/i.test(raw)) {
+        const idx62 = raw.search(/<h[1-3][^>]*>[^<]*[✳✹✦✧✺✴✸❈❊]/i);
+        add(
+          'starburst-or-heading-rule-slop',
+          'warning',
+          file,
+          lineNumberAt(raw, idx62),
+          'Decorative starburst glyph inside heading string; remove generic AI ornament.',
+          snippetAt(raw, idx62),
+        );
+      }
+      // v2.0 Rule 63 (JS): flat <dl> mixing Metacritic + Release + Regular/Save without semantic classes
+      const jsDlRe = /<dl\b[^>]*>([\s\S]*?)<\/dl>/gi;
+      let jdm;
+      while ((jdm = jsDlRe.exec(raw)) !== null) {
+        const inner = jdm[1];
+        const dtCount = (inner.match(/<dt\b/gi) || []).length;
+        const lower = inner.toLowerCase();
+        const hasSemanticDd = /<dd\b[^>]*class\s*=\s*["'][^"']*(?:save|saving|score|rating|badge|tile|price|strike|date|muted)/i.test(inner);
+        if (dtCount >= 4 && /\bmetacritic\b/.test(lower) && /\brelease\b/.test(lower) && /\b(?:regular|normal|save|savings)\b/.test(lower) && !hasSemanticDd) {
+          add(
+            'uniform-metadata-spec-wall',
+            'warning',
+            file,
+            lineNumberAt(raw, jdm.index),
+            'Flat <dl> renders Metacritic, Release Date, and Regular Price/Savings uniformly; differentiate savings badges, score tiles, struck prices, and quiet dates visually.',
+            snippetAt(raw, jdm.index),
+          );
+        }
+      }
       if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|mountChoreoMotion|mountCanvasStage|mountDomWorkbench|createSpring/i.test(raw)) {
         hasLivingMotion = true;
       }

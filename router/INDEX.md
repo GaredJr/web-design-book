@@ -49,11 +49,11 @@ Total indexed documents: **50**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `foundation-color-materiality` | [Color Systems, Surfaces & Tactile Materiality](../kb/01-foundations/color-surfaces-materiality.md) | `standard` | 1418 | `validated` |
-| `foundation-hierarchy-composition` | [Visual Hierarchy & Frame-Breaking Composition](../kb/01-foundations/visual-hierarchy-composition.md) | `standard` | 1430 | `validated` |
+| `foundation-hierarchy-composition` | [Visual Hierarchy & Frame-Breaking Composition](../kb/01-foundations/visual-hierarchy-composition.md) | `standard` | 1539 | `validated` |
 | `foundation-perf-a11y` | [60fps Performance & Inclusive Accessibility](../kb/01-foundations/performance-accessibility.md) | `standard` | 1556 | `validated` |
 | `foundation-spacing-grids` | [Spacing, Grids & Active Whitespace](../kb/01-foundations/spacing-grids-whitespace.md) | `standard` | 1274 | `validated` |
 | `foundation-typography` | [Typography Systems & Scale Contrast](../kb/01-foundations/typography-systems.md) | `standard` | 1224 | `validated` |
-| `foundation-ux-flow` | [UX Interaction, Affordances & Calm Flow](../kb/01-foundations/ux-interaction-and-flow.md) | `standard` | 1401 | `validated` |
+| `foundation-ux-flow` | [UX Interaction, Affordances & Calm Flow](../kb/01-foundations/ux-interaction-and-flow.md) | `standard` | 1409 | `validated` |
 
 ## motion-interaction
 

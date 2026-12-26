@@ -178,8 +178,8 @@
         "js"
       ],
       "budget_tier": "standard",
-      "tokens_est": 1401,
-      "principles_tokens_est": 1018,
+      "tokens_est": 1409,
+      "principles_tokens_est": 1026,
       "compact_tokens_est": 221,
       "requires": [],
       "related": [
@@ -220,8 +220,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1430,
-      "principles_tokens_est": 1101,
+      "tokens_est": 1539,
+      "principles_tokens_est": 1210,
       "compact_tokens_est": 219,
       "requires": [],
       "related": [
@@ -245,6 +245,7 @@
         "Escaping the Horizontal Rectangle Stack",
         "Anti-Generic Compositions",
         "Task-Aware Density & Independent Mobile Composition",
+        "Visual Semantic Differentiation & Anti-Ornament",
         "Optical Alignment Over Mathematical Stubbornness",
         "Implementation Patterns",
         "Tradeoffs & Boundaries",

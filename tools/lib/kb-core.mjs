@@ -66,6 +66,12 @@ export const ADVERSARIAL_CRITIQUE = [
 export const ANTI_OVERFIT_GUARD =
   'Calibrate density, whitespace, and typography to user intent; never lock into one house style.';
 
+export const STUDIO_SELECTION_RULE =
+  'Honor user style if given; else pick best fit from 20 palettes, 16 fonts, 6 layouts (neutral ground for colorful covers; grotesque/condensed for gaming/commerce; serifs for editorial only). No hero dupes below spotlight.';
+
+export const SEMANTIC_DATA_RULE =
+  'Differentiate metadata: bold savings badge + $ saved, score tile/bar for ratings, struck regular price, quiet inline date.';
+
 export const ENGINEERING_FLOOR = [
   'Reserve explicit skeleton/aspect-ratio geometry before async paint (CLS <= 0.05).',
   'Keep all interactive touch targets >= 44x44px on mobile (<= 480px).',
@@ -1404,8 +1410,8 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
       'HTML/ARIA hygiene: sequential headings (h1 -> h2 -> h3), tabindex="0" on overflow-x: auto code strips (scrollable-region-focusable), <div role="dialog"> or <dialog> (never <aside role="dialog">), <div role="tabpanel">, zero aria-label on generic div/span, match button aria-labels verbatim.',
     ],
     review: [
-      'Run kb_lint (60 static rules, <70ms, compact JSON default, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow (incl. 320px), verified 0 axe-core violations across 1280px/390px/320px and open dialogs/drawers, width>=44px && height>=44px mobile touch targets, missingDeclaredFonts: [], and all 18 v7QualityGates true (incl. uxFocusReady, noClippedTextOrElements, goodCls, cleanLaptopFold, noFixedChromeOverlap, noInvisibleVisuals, zeroSmallTouchTargets).',
-      'Answer 8 separate visual review questions from rendered desktop/tablet/mobile/320px pixels: (1) Composition (non-formulaic, Centered Backdrop / Quiet Void variety, break box monotony), (2) Hierarchy (calm typeVoice, not screaming every screen), (3) Alignment (zero clipping/chopped headings, 320px dock fit), (4) Section Connection, (5) Living Motion (native prefers-reduced-motion, no navbar Pause motion slop), (6) Anti-Clone Check (zero neon aqua/cyan dev-cliché), (7) Real-Medium Proof Check (clean 2-up paired renders & single-source metric math), (8) Feel, Restraint & UX Flow (presentation over documentation, zero dead controls, instant feedback, edge-cached badges, clipboard fallback).',
+      'Run kb_lint (63 static rules, <70ms, compact JSON default, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow (incl. 320px), verified 0 axe-core violations across 1280px/390px/320px and open dialogs/drawers, width>=44px && height>=44px mobile touch targets, missingDeclaredFonts: [], and all 18 v7QualityGates true (incl. uxFocusReady, noClippedTextOrElements, goodCls, cleanLaptopFold, noFixedChromeOverlap, noInvisibleVisuals, zeroSmallTouchTargets).',
+      'Answer 8 separate visual review questions from rendered desktop/tablet/mobile/320px pixels: (1) Composition (non-formulaic, zero 01-05 card numbering, zero starburst/divider heading ornaments), (2) Hierarchy (calm typeVoice, distinct semantic encoding for savings vs scores vs regular prices vs dates), (3) Alignment (zero clipping/chopped headings, 320px dock fit), (4) Section Connection, (5) Living Motion (native prefers-reduced-motion, no navbar Pause motion slop), (6) Anti-Clone Check (zero neon aqua/cyan dev-cliché), (7) Real-Medium Proof Check (clean 2-up paired renders & single-source metric math), (8) Feel, Restraint & UX Flow (presentation over documentation, zero dead controls, instant feedback, edge-cached badges, clipboard fallback).',
       `Design-Director Critique Questions (answer on actual pixels): ${DESIGN_DIRECTOR_QUESTIONS.map((q, i) => `(${i + 1}) ${q}`).join(' ')}`,
       `Visual Economy Review: ${VISUAL_ECONOMY_CHECKS.map((q, i) => `(${i + 1}) ${q}`).join(' ')}`,
       `Final Adversarial Critique (preserve identity, fix meaningful defects only): ${ADVERSARIAL_CRITIQUE.map((q, i) => `(${i + 1}) ${q}`).join(' ')}`,

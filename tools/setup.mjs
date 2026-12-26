@@ -21,21 +21,20 @@ description: >-
   Modular frontend design intelligence system for building exceptional, non-generic websites and web apps—covering art direction, visual hierarchy, typography, fluid motion choreography, native-first + modern stack engineering, WebGL craft, and AI-slop avoidance. Activate on any UI, landing page, portfolio, dashboard, e-commerce, or interactive web design/review task.
 ---
 
-# Planck 1.7 Hadron (Global Pointer)
+# Planck 2.0 Nucleus (Global Pointer)
 
 Central KB repository on this machine (formerly \`web-design-book\`; \`frontend-design-kb\` MCP & skill name preserved for compatibility): \`${repoRootPosix}\`
 
-## Hadron Pipeline (Quark -> Neutron -> Proton -> Electron -> Photon)
+## Nucleus Pipeline (Quark -> Neutron -> Proton -> Electron -> Photon)
 
-1. **Quark + Neutron + Proton (4-Mode Adaptive 1-Shot Bundle):** Call \`kb_route({ task, archetype, domain, mode, bundle: true })\` **once** (**1 turn instead of 5**):
-   - \`lite\` (\`<=4.5k\` chars): blueprint, \`densityProfile\`, palette, 2 compact docs, 6-pt \`engineeringFloor\`, zero engine dump.
-   - \`standard\` (\`<=7.8k\` chars, default): 1-shot bundle + \`densityProfile\`, \`mobileComposition\`, inline \`motionRecipe\`, \`visualEconomy\`, \`finalCritique\`, \`antiOverfit\`, \`retrievalChars\`/\`retrievalTokensEst\`, zero unbundled engine chase (\`recommended_engines: []\`).
-   - \`deep\` (\`<=15k\` chars): prioritized docs + full primary engine + \`kb_visual_refs\` pointer.
-   - \`audit\` (\`<=4.5k\` chars): review slices + **5 Design-Director Critique Questions** + \`visualEconomy\` + \`finalCritique\`.
-   Skip \`kb_visual_refs\` unless \`mode: "deep"\` or explicitly asked.
-2. **Proton (Task-Aware Density, Mobile Independence & Anti-Overfit):** Follow \`blueprint.densityProfile\` (explore/compare/read/create/complete), \`blueprint.mobileComposition\` (re-architect \`<640px\` independently — never blind 1-col stack), \`blueprint.wireframeSkeleton\`, \`brandTypography\`, and \`categoryDefaultToBreak\`. Never overfit to one house style. Commercial UX: **1-click Add to cart + Wishlist/Save on catalog cards**, **full catalog visible (\`<=40\` items)**, explicit \`Remove\`/sort labels, inline **SVG favicon**, and 6-pt engineering floor. Turn discipline: **\`<=3\` files**, batched writes, zero redundant API probes, **\`<=12\` turns target**.
-3. **Electron (Zero-Token Static Lint — Compact Default):** Call \`kb_lint({ dir })\` (\`60\` static rules + \`5\` workshop detectors = \`65\` checks, \`<70ms\`, \`0\` tokens; compact JSON default). Includes Rules 58–60 (\`spotlight-aria-label-mismatch\`, \`missing-favicon-link\`, \`header-action-aria-mismatch\`). **Clean lint is hygiene only — never proof of strong design.**
-4. **Photon (Visual Economy, Final Adversarial Critique & Multi-Viewport QA):** Run \`node "${repoRootPosix}/eval/measure.mjs" --dir <build> --out <qa>\` (**18 \`v7QualityGates\`**, verified \`axe-core\` across \`1280px\`/\`390px\`/\`320px\` + open-dialog \`axe\`, \`>=44x44px\` mobile touch checks). Run the **Visual Economy Review** + **5-point Final Adversarial Critique** (preserve identity, fix meaningful defects only) and list every **Unverified** claim. Use \`node "${repoRootPosix}/eval/bench-blind.mjs"\` for neutral blind A/B evals + retrieval-overhead/USD tracking.
+1. **Quark + Neutron + Proton (Randomized Procedural Candidate Studio, 1-Shot):** Call \`kb_route({ task, archetype, domain, mode, bundle: true })\` **once** (**1 turn, omit \`seed\` for fresh entropy**):
+   - \`lite\` (\`<=4.5k\` chars): 6 palettes, 6 fonts, 3 layouts, 1 compact doc, \`densityProfile\`, 6-pt \`engineeringFloor\`.
+   - \`standard\` (\`<=9.5k\` chars, default): **20 randomized WCAG palettes** (10 curated + 10 OKLCH), **16 domain-tagged font pairings**, **6 procedural layout recipes**, \`selectionProtocol\`, \`semanticDataDifferentiation\`, inline \`motionRecipe\`, \`visualEconomy\`, \`finalCritique\`, \`retrievalChars\`/\`retrievalTokensEst\`, zero unbundled engine chase (\`recommended_engines: []\`).
+   - \`deep\` (\`<=15.5k\` chars): full studio + primary engine + \`kb_visual_refs\` pointer.
+   - \`audit\` (\`<=4.5k\` chars): review slices + **5 Design-Director questions** + \`visualEconomy\` + \`finalCritique\` + \`semanticDataDifferentiation\`.
+2. **Proton (Art-Director Selection & Anti-Ornament):** Honor user-specified style verbatim; otherwise evaluate the 20 palettes, 16 fonts, and 6 layouts for domain fit (neutral ground for colorful cover art; grotesque/condensed for gaming/commerce, serifs ONLY for editorial/luxury). Follow \`densityProfile\`, independent \`mobileComposition\`, and \`semanticDataDifferentiation\` (bold savings badge + \$ saved, score tiles/bars, struck regular price, quiet inline date — never flat identical \`<dl>\` rows). Zero \`01–05\` card numbering, zero starburst/Claude glyphs or stretched heading divider lines, zero hero duplicates below spotlight. Commercial UX: **1-click Add to cart + Wishlist/Save on cards**, **full catalog (\`<=40\`)**, inline **SVG favicon**, **\`<=3\` files**, **\`<=12\` turns target**.
+3. **Electron (Zero-Token Static Lint — Compact Default):** Call \`kb_lint({ dir })\` (\`63\` static rules + \`5\` workshop detectors = \`68\` checks, \`<70ms\`, \`0\` tokens). Includes Rules 58–63 (\`spotlight-aria-label-mismatch\`, \`missing-favicon-link\`, \`header-action-aria-mismatch\`, \`decorative-index-numbering\`, \`starburst-or-heading-rule-slop\`, \`uniform-metadata-spec-wall\`). **Clean lint is hygiene only.**
+4. **Photon (Visual Economy, Adversarial Critique & QA):** Run \`node "${repoRootPosix}/eval/measure.mjs" --dir <build> --out <qa>\` (**18 \`v7QualityGates\`**, verified \`axe-core\` across \`1280px\`/\`390px\`/\`320px\` + open-dialog \`axe\`, \`>=44x44px\` mobile targets). Run **Visual Economy** + **5-point Final Adversarial Critique**, list **Unverified** claims. Use \`node "${repoRootPosix}/eval/bench-blind.mjs"\` for blind A/B evals + retrieval-overhead/USD tracking.
 
 **Fallback (No MCP):** Run \`node "${repoRootPosix}/tools/kb-cli.mjs" route --task "<task>" --compact\` or read \`${repoRootPosix}/AGENTS.md\` and \`${repoRootPosix}/router/task-router.md\`.
 

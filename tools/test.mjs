@@ -68,7 +68,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '1.7.0');
+    assert.equal(init.result.serverInfo.version, '2.0.0');
 
     notify('notifications/initialized');
 
@@ -576,7 +576,7 @@ async function runTests() {
   assert.ok(compactReadOut.includes('#f4f0e6'));
 
   const forgeList = JSON.parse(runCli(['forge', 'list', '--json']));
-  assert.ok(Array.isArray(forgeList.forges) && forgeList.forges.length === 15, `Expected 15 forge generators, got ${forgeList.forges?.length}`);
+  assert.ok(Array.isArray(forgeList.forges) && forgeList.forges.length === 16, `Expected 16 forge generators, got ${forgeList.forges?.length}`);
   const forgePalCli = JSON.parse(runCli(['forge', 'palette', '--preset', 'cobalt-print', '--json']));
   assert.equal(forgePalCli.allPass, true);
   const forgeBotanical = JSON.parse(runCli(['forge', 'palette', '--preset', 'botanical-indigo', '--json']));
@@ -792,8 +792,8 @@ async function runTests() {
 
   const setupSrc = fs.readFileSync(path.join(REPO_ROOT, 'tools', 'setup.mjs'), 'utf8');
   assert.ok(
-    setupSrc.includes('Planck') && setupSrc.includes('Hadron') && setupSrc.includes('bundle: true') && setupSrc.includes('Unverified'),
-    'Expected setup.mjs pointer to include Planck, Hadron, bundle: true, and Unverified',
+    setupSrc.includes('Planck') && setupSrc.includes('Nucleus') && setupSrc.includes('bundle: true') && setupSrc.includes('Unverified'),
+    'Expected setup.mjs pointer to include Planck, Nucleus, bundle: true, and Unverified',
   );
 
   console.log('All v6.4 checks passed.');
@@ -860,7 +860,7 @@ async function runTests() {
   const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
   assert.ok(buildBlob.includes('--dock-clearance') && buildBlob.includes('scrollable-region-focusable'));
   const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
-  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('60 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('63 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
 
   console.log('All v6.5 checks passed.');
 
@@ -1293,15 +1293,15 @@ body { background: #09090b; color: #f4f4f5; }
   assert.ok(bp79.catalogHints?.paletteId && bp79.catalogHints?.backgroundId && bp79.catalogHints?.styleId && bp79.catalogHints?.footerId, 'Expected blueprint catalogHints IDs');
   assert.ok(Array.isArray(bp79.catalogHints.lookup) && bp79.catalogHints.lookup.length === 4);
 
-  console.log('20. Testing Planck 1.7 Hadron subsystem naming, version sync, choreo-motion dock auto-tuck & v1.1 lint rules...');
+  console.log('20. Testing Planck 2.0 Nucleus subsystem naming, version sync, choreo-motion dock auto-tuck & v1.1 lint rules...');
   for (const docName of ['README.md', 'AGENTS.md', 'SKILL.md']) {
     const docText = fs.readFileSync(path.join(REPO_ROOT, docName), 'utf8');
-    for (const term of ['1.7 Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
+    for (const term of ['2.0 Nucleus', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
       assert.ok(docText.includes(term), `Expected ${docName} to mention "${term}"`);
     }
   }
   const pkgJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkgJson.version, '1.7.0');
+  assert.equal(pkgJson.version, '2.0.0');
 
   const cmSrc = fs.readFileSync(path.join(REPO_ROOT, 'engines', 'choreo-motion.mjs'), 'utf8');
   const cmLines = cmSrc.trimEnd().split(/\r?\n/).length;
@@ -1392,14 +1392,13 @@ body { background: #09090b; color: #f4f4f5; }
     assert.ok(!stdBundleRes.result.isError);
     const stdBundle = JSON.parse(stdBundleRes.result.content[0].text);
     assert.ok(Array.isArray(stdBundle.bundledDocs) && stdBundle.bundledDocs.length > 0);
-    assert.ok(Array.isArray(stdBundle.blueprint?.compositionDirections) && stdBundle.blueprint.compositionDirections.length === 3);
     assert.ok(stdBundle.blueprint?.selectedDirection?.id);
     assert.notEqual(stdBundle.blueprint?.colorWorld?.preset, 'obsidian-lime', 'obsidian-lime must be retired from blueprint defaults');
     assert.ok(stdBundle.palette?.css && stdBundle.palette?.preset);
     assert.equal(stdBundle.recommended_engines.length, 0, 'standard bundle must have zero unbundled engine chase (recommended_engines.length === 0)');
     assert.equal(stdBundle.engine, undefined, 'standard bundle must use inline motionRecipe instead of full engine dump');
     assert.ok(stdBundle.motionRecipe, 'standard bundle must include inline motionRecipe');
-    assert.ok(stdBundleRes.result.content[0].text.length <= 7800, `standard bundle too large: ${stdBundleRes.result.content[0].text.length} chars`);
+    assert.ok(stdBundleRes.result.content[0].text.length <= 9500, `standard bundle too large: ${stdBundleRes.result.content[0].text.length} chars`);
 
     const saasDeepRes = await mcpCall(5, 'tools/call', {
       name: 'kb_route',
@@ -1408,6 +1407,7 @@ body { background: #09090b; color: #f4f4f5; }
     assert.ok(!saasDeepRes.result.isError);
     const saasDeep = JSON.parse(saasDeepRes.result.content[0].text);
     assert.equal(saasDeep.engine?.name, 'live-dom-workbench', 'deep saas CLI bundle should pick live-dom-workbench');
+    assert.ok(Array.isArray(saasDeep.blueprint?.compositionDirections) && saasDeep.blueprint.compositionDirections.length === 3);
 
     const liteBundleRes = await mcpCall(3, 'tools/call', {
       name: 'kb_route',
@@ -1470,7 +1470,7 @@ body { background: #09090b; color: #f4f4f5; }
 
     // 23c. Deep SaaS CLI bundle size cap & engine
     const deepText = saasDeepRes.result.content[0].text;
-    assert.ok(deepText.length <= 15000, `deep bundle too large: ${deepText.length} chars`);
+    assert.ok(deepText.length <= 15500, `deep bundle too large: ${deepText.length} chars`);
     assert.equal(saasDeep.engine?.name, 'live-dom-workbench');
 
     // 23d. Rules 58 (spotlight-aria-label-mismatch) and 59 (missing-favicon-link)
@@ -1497,7 +1497,7 @@ body { background: #09090b; color: #f4f4f5; }
     assert.ok(stdBundle.blueprint?.mobileComposition);
     assert.equal(stdBundle.visualEconomy?.length, 5);
     assert.equal(stdBundle.finalCritique?.length, 5);
-    assert.ok(stdBundle.antiOverfit);
+    assert.ok(saasDeep.antiOverfit);
     assert.equal(stdBundle.engineeringFloor?.length, 6);
     assert.equal(auditBundle.visualEconomy?.length, 5);
     assert.equal(auditBundle.finalCritique?.length, 5);
@@ -1507,7 +1507,7 @@ body { background: #09090b; color: #f4f4f5; }
       arguments: { task: 'workflow workspace app', archetype: 'saas', domain: 'productivity app', mode: 'standard', bundle: true },
     });
     assert.ok(!saasStdRes.result.isError);
-    assert.ok(saasStdRes.result.content[0].text.length <= 7800, `saas standard bundle too large: ${saasStdRes.result.content[0].text.length} chars`);
+    assert.ok(saasStdRes.result.content[0].text.length <= 9500, `saas standard bundle too large: ${saasStdRes.result.content[0].text.length} chars`);
     const saasStd = JSON.parse(saasStdRes.result.content[0].text);
     assert.ok(saasStd.blueprint?.densityProfile?.priority?.toLowerCase().includes('interaction'));
 
@@ -1531,6 +1531,69 @@ body { background: #09090b; color: #f4f4f5; }
     } finally {
       fs.rmSync(v17DirtyDir, { recursive: true, force: true });
     }
+    console.log('25. Testing Planck 2.0 Nucleus Procedural Candidate Studio randomization, determinism & Rules 61-63...');
+    const studioRun1 = JSON.parse((await mcpCall(11, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'studio', archetype: 'ecommerce', domain: 'PC game store' },
+    })).result.content[0].text);
+    const studioRun2 = JSON.parse((await mcpCall(12, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'studio', archetype: 'ecommerce', domain: 'PC game store' },
+    })).result.content[0].text);
+    assert.equal(studioRun1.palettes.length, 20);
+    assert.equal(studioRun1.fonts.length, 16);
+    assert.equal(studioRun1.layouts.length, 6);
+    assert.notEqual(studioRun1.seedUsed, studioRun2.seedUsed, 'Unseeded studio calls must randomize seedUsed');
+
+    const studioDet1 = JSON.parse((await mcpCall(13, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'studio', archetype: 'ecommerce', domain: 'PC game store', seed: 42 },
+    })).result.content[0].text);
+    const studioDet2 = JSON.parse((await mcpCall(14, 'tools/call', {
+      name: 'kb_forge',
+      arguments: { generator: 'studio', archetype: 'ecommerce', domain: 'PC game store', seed: 42 },
+    })).result.content[0].text);
+    assert.deepEqual(studioDet1.palettes, studioDet2.palettes, 'Seeded studio calls must be deterministic');
+    assert.deepEqual(studioDet1.fonts, studioDet2.fonts);
+    assert.deepEqual(studioDet1.layouts, studioDet2.layouts);
+
+    // Check embedded studio inside standard bundle
+    assert.equal(stdBundle.studio?.palettes?.length, 20);
+    assert.equal(stdBundle.studio?.fonts?.length, 16);
+    assert.equal(stdBundle.studio?.layouts?.length, 6);
+    assert.ok(stdBundle.studio?.selectionProtocol);
+    assert.ok(stdBundle.studio?.semanticDataDifferentiation);
+    assert.equal(stdBundle.recommended_engines.length, 0);
+
+    // Rules 61, 62, 63 dirty & clean fixtures
+    const v20Dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v20-'));
+    try {
+      fs.writeFileSync(
+        path.join(v20Dir, 'index.html'),
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg/%3E"><link rel="stylesheet" href="./s.css"></head><body><h2><span>✳</span> Spotlight</h2><div><span>01</span><span>02</span><span>03</span></div><dl><div><dt>Metacritic</dt><dd>97</dd></div><div><dt>Release Date</dt><dd>2021</dd></div><div><dt>Regular Price</dt><dd>$39.99</dd></div><div><dt>You Save</dt><dd>$36.00</dd></div></dl></body></html>',
+        'utf8'
+      );
+      fs.writeFileSync(path.join(v20Dir, 's.css'), '.section-head-line { flex: 1; height: 1px; }\n', 'utf8');
+      const v20Dirty = JSON.parse((await mcpCall(15, 'tools/call', { name: 'kb_lint', arguments: { dir: v20Dir } })).result.content[0].text);
+      const v20Rules = new Set(v20Dirty.issues.map((i) => i.rule));
+      assert.ok(v20Rules.has('decorative-index-numbering'), `Expected decorative-index-numbering, got: ${Array.from(v20Rules).join(', ')}`);
+      assert.ok(v20Rules.has('starburst-or-heading-rule-slop'), `Expected starburst-or-heading-rule-slop, got: ${Array.from(v20Rules).join(', ')}`);
+      assert.ok(v20Rules.has('uniform-metadata-spec-wall'), `Expected uniform-metadata-spec-wall, got: ${Array.from(v20Rules).join(', ')}`);
+
+      fs.writeFileSync(
+        path.join(v20Dir, 'index.html'),
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg/%3E"></head><body><h2>Top Deals</h2><dl><div><dt>Metacritic</dt><dd class="score-tile">97</dd></div><div><dt>Release Date</dt><dd class="date-muted">2021</dd></div><div><dt>Regular Price</dt><dd class="price-strike">$39.99</dd></div><div><dt>You Save</dt><dd class="savings-badge">$36.00</dd></div></dl></body></html>',
+        'utf8'
+      );
+      fs.writeFileSync(path.join(v20Dir, 's.css'), 'body { margin: 0; }\n', 'utf8');
+      const v20Clean = JSON.parse((await mcpCall(16, 'tools/call', { name: 'kb_lint', arguments: { dir: v20Dir } })).result.content[0].text);
+      const v20CleanRules = new Set(v20Clean.issues.map((i) => i.rule));
+      assert.ok(!v20CleanRules.has('decorative-index-numbering'));
+      assert.ok(!v20CleanRules.has('starburst-or-heading-rule-slop'));
+      assert.ok(!v20CleanRules.has('uniform-metadata-spec-wall'));
+    } finally {
+      fs.rmSync(v20Dir, { recursive: true, force: true });
+    }
   } finally {
     mcpChild.kill();
   }
@@ -1538,7 +1601,7 @@ body { background: #09090b; color: #f4f4f5; }
   const benchHelp = execFileSync(process.execPath, [path.join(REPO_ROOT, 'eval', 'bench-blind.mjs'), '--help'], { encoding: 'utf8' });
   assert.ok(benchHelp.includes('bench-blind.mjs') && benchHelp.includes('tokens'));
 
-  console.log('All Planck 1.7 Hadron checks passed.');
+  console.log('All Planck 2.0 Nucleus checks passed.');
 }
 
 runTests().catch((err) => {
