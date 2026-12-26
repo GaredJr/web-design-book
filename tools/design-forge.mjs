@@ -2452,6 +2452,23 @@ export function forgeBriefBlueprint({
     ],
   ];
   const isStorefront = /\b(ecommerce|shop|store|catalog|marketplace)\b/i.test(`${cleanArch} ${cleanDomain}`);
+  const isDocs = /\b(doc|docs|documentation|guide|reference|wiki|manual|kb)\b/i.test(`${cleanArch} ${cleanDomain}`);
+  const isDashboard = /\b(dashboard|analytics|telemetry|observability|monitor|admin|metrics|console)\b/i.test(`${cleanArch} ${cleanDomain}`);
+  const isPortfolio = /\b(portfolio|studio|agency|showcase|gallery|photographer|architect|designer)\b/i.test(`${cleanArch} ${cleanDomain}`);
+  const isMarketing = /\b(marketing|landing|launch|brand|campaign|editorial|story)\b/i.test(`${cleanArch} ${cleanDomain}`);
+
+  const densityProfile = isDashboard
+    ? { intent: 'monitoring / analyzing', priority: 'Information visibility', guidance: 'High scannable data density, tight header/filter chrome, crisp tabular alignment.' }
+    : isStorefront
+      ? { intent: 'comparing / purchasing', priority: 'Comparison efficiency', guidance: 'Scannable pricing/discount/rating signals, balanced artwork-to-metadata ratio, direct cart + save actions without scroll bloat.' }
+      : isDocs
+        ? { intent: 'reading / navigating', priority: 'Reading & navigation', guidance: 'Comfortable 60-72ch measure, clear TOC/wayfinding, zero decorative clutter.' }
+        : isPortfolio
+          ? { intent: 'discovering / judging craft', priority: 'Artwork prominence', guidance: 'Unobstructed media plates, quiet captions, generous framing.' }
+          : isMarketing && !isDevSoftware
+            ? { intent: 'exploring / storytelling', priority: 'Visual impact & storytelling', guidance: 'Generous whitespace, expressive focal hero, concise narrative pacing.' }
+            : { intent: 'creating / completing tasks', priority: 'Interaction efficiency', guidance: 'Immediate functional canvas, low-latency controls, restrained framing.' };
+
   const compositionDirections = isStoreOrTool
     ? [
         {
@@ -2460,6 +2477,7 @@ export function forgeBriefBlueprint({
           structure: 'Hairline masthead, asymmetric feature plate + ranked deal rail with 1-click Buy/Save (no dark rounded banner box), sticky hairline filter bar, 2-up deal duo + 3-col open catalog with direct Add-to-cart.',
           wireframeSkeleton: 'Top hairline masthead (brand + inline search + wishlist/cart) | Hero grid-template-columns: minmax(0,1.55fr) minmax(300px,1fr) (oversized feature plate left + stacked ranked deal rail right with 1-click Buy/Save, ZERO rounded dark banner box) | Sticky hairline filter bar | 2-up featured deal duo + 3-col open catalog (direct Add-to-cart on every card, all fetched items visible)',
           brandTypography: "'Fraunces' (editorial display) + 'Plus Jakarta Sans' (UI/body) + tabular-nums",
+          mobileComposition: 'Collapse ranked rail to horizontal snap strip or tab toggle; use 2-col compact cards or tight horizontal rows on <640px so primary comparison stays fast without excessive vertical scroll.',
           polarity: 'light',
           rationale: 'Maximizes title/price scannability and breaks dark Steam-clone monotony immediately above the fold.',
         },
@@ -2469,6 +2487,7 @@ export function forgeBriefBlueprint({
           structure: 'Sticky 240px left filter/sort/collection rail beside an open editorial stage with asymmetric 2-up lead spotlight, scannable 3-col cards, direct Add-to-cart, and dense ledger view toggle (top filter sheet on <900px).',
           wireframeSkeleton: 'Desktop grid-template-columns: 240px minmax(0,1fr) (sticky left filter/sort/collection rail + right open editorial stage: asymmetric 2-up lead spotlight + scannable 3-col cards with direct Add-to-cart & dense ledger view toggle; collapses to top filter sheet on <900px)',
           brandTypography: "'Syne' or 'Bricolage Grotesque' (display) + 'Inter' (UI/body) + tabular-nums",
+          mobileComposition: 'Convert left filter rail to compact sticky chip bar + drawer; pair compact horizontal deal rows with quick Buy/Save so mobile comparison stays tight.',
           polarity: 'light',
           rationale: 'Keeps persistent discovery controls adjacent to open merchandising for fast comparison without modal friction.',
         },
@@ -2478,6 +2497,7 @@ export function forgeBriefBlueprint({
           structure: 'Unboxed 55/45 matte warm darkroom hero (left monumental serif title + price + direct actions; right frameless edge-to-edge cover plate, zero overlay scrim text) above alternating 2-up strip and hairline deal rows.',
           wireframeSkeleton: 'Split 55/45 unboxed hero (left monumental serif title + price + direct actions on matte warm darkroom ground; right frameless edge-to-edge cover plate — NO overlay text over dark scrim box) | Alternating 2-up spotlight strip + open hairline deal rows with direct Add-to-cart',
           brandTypography: "'Newsreader' (display) + 'Plus Jakarta Sans' (UI/body) + tabular-nums",
+          mobileComposition: 'Keep lead artwork crisp at 16:9 above concise price/action row; turn secondary spotlight strip into horizontal snap rail above scannable deal rows.',
           polarity: 'dark',
           rationale: 'Showcases hero artwork cinematically on a matte darkroom ground without Steam charcoal (#101114) overlay banners or lime/orange neon.',
         },
@@ -2489,6 +2509,7 @@ export function forgeBriefBlueprint({
           structure: '100svh centered whisper-scale title over subtly alive atmospheric backdrop, open single-plate proof, quiet hairline index.',
           wireframeSkeleton: '100svh centered stage (max-width: 68ch, single focal title + quiet CTA inside atmospheric backdrop) | Single open editorial plate (grid-template-columns: minmax(0,1fr)) | Hairline colophon footer',
           brandTypography: "'Newsreader' (display) + 'Inter' (UI/body) + tabular-nums",
+          mobileComposition: 'Keep calm vertical breathing room on 390px with centered hero <=82svh so primary CTA stays visible above the fold; collapse secondary index into a single hairline list.',
           polarity: 'dark',
           rationale: 'Creates unmistakable restraint and stillness versus loud card-heavy SaaS templates.',
         },
@@ -2498,6 +2519,7 @@ export function forgeBriefBlueprint({
           structure: 'Asymmetric typographic spread paired with full-bleed inverted tonal band and shifting negative-space chapters.',
           wireframeSkeleton: 'Split masthead | Asymmetric spread grid-template-columns: minmax(0,1.4fr) minmax(260px,1fr) | Full-bleed inverted proof band | Hairline 2-col closing sheet',
           brandTypography: "'Fraunces' (editorial display) + 'Plus Jakarta Sans' (UI/body) + tabular-nums",
+          mobileComposition: 'Reorder headline + primary visual cleanly above supporting copy; convert secondary specs into a compact summary strip instead of blind stacked blocks.',
           polarity: 'light',
           rationale: 'Builds editorial tension and memorable reading rhythm without stacked boxes.',
         },
@@ -2507,6 +2529,7 @@ export function forgeBriefBlueprint({
           structure: '70% full-bleed horizon visual above hairline title strip, vertical index rail, borderless specification ledger.',
           wireframeSkeleton: '70svh full-bleed horizon visual + bottom hairline title strip | Desktop grid-template-columns: 180px minmax(0,1fr) (vertical index rail + borderless spec ledger) | Full-width typographic close',
           brandTypography: "'Syne' or 'Bricolage Grotesque' (display) + 'Inter' (UI/body) + tabular-nums",
+          mobileComposition: 'Turn desktop vertical index rail into a compact top horizontal jump strip and scale horizon frame to 48svh so title + action show on first paint.',
           polarity: 'light',
           rationale: 'Grounds product craft immediately in a full-frame image with architectural order.',
         },
@@ -2638,7 +2661,7 @@ export function forgeBriefBlueprint({
       : 'REFUSE stock [logo | 3 links | dark CTA] navbars, generic 3-card feature grids, and vague hero buzzwords.';
   const commercialUx = isStorefront
     ? [
-        '1-click Add to cart directly on every catalog card (>=44x44px mobile)',
+        'Direct 1-click Add to cart + Wishlist/Save on catalog cards (>=44x44px mobile)',
         'Render full fetched catalog immediately when <=40 items (no artificial Load-more gate)',
         'Explicit Remove text in cart + clear sort labels (Highest Rated vs Most Reviewed)',
         'Inline <link rel="icon"> SVG favicon (0 console 404s) + reserved skeleton geometry (CLS <= 0.05)',
@@ -2649,6 +2672,7 @@ export function forgeBriefBlueprint({
         'Inline <link rel="icon"> SVG favicon (0 console 404s)',
         'Reserved layout geometry for media/async embeds (CLS <= 0.05) + >=44x44px mobile targets',
       ];
+  const antiOverfit = 'Adapt density, typography, and grid structure to user intent; never force one house style (compact grids, editorial serifs, or minimal height) where it conflicts with the brief.';
 
   return {
     archetype: cleanArch,
@@ -2658,10 +2682,13 @@ export function forgeBriefBlueprint({
     compositionNote: compPick.note,
     compositionDirections,
     selectedDirection,
+    densityProfile,
+    mobileComposition: selectedDirection.mobileComposition,
     wireframeSkeleton: selectedDirection.wireframeSkeleton,
     brandTypography: selectedDirection.brandTypography,
     categoryDefaultToBreak,
     commercialUx,
+    antiOverfit,
     directionInstruction: 'Evaluate all 3 compositionDirections against product goals, content density, and usability before coding. Differentiate by structure and rhythm, never just color/radius swaps.',
     typeVoice,
     colorWorld,

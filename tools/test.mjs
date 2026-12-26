@@ -68,7 +68,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '1.6.0');
+    assert.equal(init.result.serverInfo.version, '1.7.0');
 
     notify('notifications/initialized');
 
@@ -860,7 +860,7 @@ async function runTests() {
   const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
   assert.ok(buildBlob.includes('--dock-clearance') && buildBlob.includes('scrollable-region-focusable'));
   const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
-  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('59 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('60 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
 
   console.log('All v6.5 checks passed.');
 
@@ -1293,15 +1293,15 @@ body { background: #09090b; color: #f4f4f5; }
   assert.ok(bp79.catalogHints?.paletteId && bp79.catalogHints?.backgroundId && bp79.catalogHints?.styleId && bp79.catalogHints?.footerId, 'Expected blueprint catalogHints IDs');
   assert.ok(Array.isArray(bp79.catalogHints.lookup) && bp79.catalogHints.lookup.length === 4);
 
-  console.log('20. Testing Planck 1.6 Hadron subsystem naming, version sync, choreo-motion dock auto-tuck & v1.1 lint rules...');
+  console.log('20. Testing Planck 1.7 Hadron subsystem naming, version sync, choreo-motion dock auto-tuck & v1.1 lint rules...');
   for (const docName of ['README.md', 'AGENTS.md', 'SKILL.md']) {
     const docText = fs.readFileSync(path.join(REPO_ROOT, docName), 'utf8');
-    for (const term of ['1.6 Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
+    for (const term of ['1.7 Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
       assert.ok(docText.includes(term), `Expected ${docName} to mention "${term}"`);
     }
   }
   const pkgJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkgJson.version, '1.6.0');
+  assert.equal(pkgJson.version, '1.7.0');
 
   const cmSrc = fs.readFileSync(path.join(REPO_ROOT, 'engines', 'choreo-motion.mjs'), 'utf8');
   const cmLines = cmSrc.trimEnd().split(/\r?\n/).length;
@@ -1395,11 +1395,11 @@ body { background: #09090b; color: #f4f4f5; }
     assert.ok(Array.isArray(stdBundle.blueprint?.compositionDirections) && stdBundle.blueprint.compositionDirections.length === 3);
     assert.ok(stdBundle.blueprint?.selectedDirection?.id);
     assert.notEqual(stdBundle.blueprint?.colorWorld?.preset, 'obsidian-lime', 'obsidian-lime must be retired from blueprint defaults');
-    assert.ok(stdBundle.palette?.css && stdBundle.palette?.palette?.bg);
+    assert.ok(stdBundle.palette?.css && stdBundle.palette?.preset);
     assert.equal(stdBundle.recommended_engines.length, 0, 'standard bundle must have zero unbundled engine chase (recommended_engines.length === 0)');
     assert.equal(stdBundle.engine, undefined, 'standard bundle must use inline motionRecipe instead of full engine dump');
     assert.ok(stdBundle.motionRecipe, 'standard bundle must include inline motionRecipe');
-    assert.ok(stdBundleRes.result.content[0].text.length <= 8500, `standard bundle too large: ${stdBundleRes.result.content[0].text.length} chars`);
+    assert.ok(stdBundleRes.result.content[0].text.length <= 7800, `standard bundle too large: ${stdBundleRes.result.content[0].text.length} chars`);
 
     const saasDeepRes = await mcpCall(5, 'tools/call', {
       name: 'kb_route',
@@ -1490,6 +1490,47 @@ body { background: #09090b; color: #f4f4f5; }
     } finally {
       fs.rmSync(v16DirtyDir, { recursive: true, force: true });
     }
+    console.log('24. Testing Planck 1.7 Hadron densityProfile, mobileComposition, visualEconomy, finalCritique, telemetry & Rule 60...');
+    assert.ok(typeof stdBundle.retrievalChars === 'number' && stdBundle.retrievalChars > 0);
+    assert.ok(typeof stdBundle.retrievalTokensEst === 'number' && stdBundle.retrievalTokensEst > 0);
+    assert.ok(stdBundle.blueprint?.densityProfile?.priority?.toLowerCase().includes('comparison'));
+    assert.ok(stdBundle.blueprint?.mobileComposition);
+    assert.equal(stdBundle.visualEconomy?.length, 5);
+    assert.equal(stdBundle.finalCritique?.length, 5);
+    assert.ok(stdBundle.antiOverfit);
+    assert.equal(stdBundle.engineeringFloor?.length, 6);
+    assert.equal(auditBundle.visualEconomy?.length, 5);
+    assert.equal(auditBundle.finalCritique?.length, 5);
+
+    const saasStdRes = await mcpCall(8, 'tools/call', {
+      name: 'kb_route',
+      arguments: { task: 'workflow workspace app', archetype: 'saas', domain: 'productivity app', mode: 'standard', bundle: true },
+    });
+    assert.ok(!saasStdRes.result.isError);
+    assert.ok(saasStdRes.result.content[0].text.length <= 7800, `saas standard bundle too large: ${saasStdRes.result.content[0].text.length} chars`);
+    const saasStd = JSON.parse(saasStdRes.result.content[0].text);
+    assert.ok(saasStd.blueprint?.densityProfile?.priority?.toLowerCase().includes('interaction'));
+
+    const v17DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v17-dirty-'));
+    try {
+      fs.writeFileSync(
+        path.join(v17DirtyDir, 'index.html'),
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg/%3E"></head><body><header><button type="button" aria-label="Open wishlist, 0 games"><span>Wishlist</span><b>0</b></button></header></body></html>',
+        'utf8'
+      );
+      const v17Dirty = JSON.parse((await mcpCall(9, 'tools/call', { name: 'kb_lint', arguments: { dir: v17DirtyDir } })).result.content[0].text);
+      assert.ok(v17Dirty.issues.some((i) => i.rule === 'header-action-aria-mismatch'), `Expected header-action-aria-mismatch, got: ${v17Dirty.issues.map((i) => i.rule).join(', ')}`);
+
+      fs.writeFileSync(
+        path.join(v17DirtyDir, 'index.html'),
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg/%3E"></head><body><header><button type="button" aria-label="Wishlist, 0 games"><span>Wishlist</span><b>0</b></button></header></body></html>',
+        'utf8'
+      );
+      const v17Clean = JSON.parse((await mcpCall(10, 'tools/call', { name: 'kb_lint', arguments: { dir: v17DirtyDir } })).result.content[0].text);
+      assert.ok(!v17Clean.issues.some((i) => i.rule === 'header-action-aria-mismatch'), 'Clean header aria-label must not trigger Rule 60');
+    } finally {
+      fs.rmSync(v17DirtyDir, { recursive: true, force: true });
+    }
   } finally {
     mcpChild.kill();
   }
@@ -1497,7 +1538,7 @@ body { background: #09090b; color: #f4f4f5; }
   const benchHelp = execFileSync(process.execPath, [path.join(REPO_ROOT, 'eval', 'bench-blind.mjs'), '--help'], { encoding: 'utf8' });
   assert.ok(benchHelp.includes('bench-blind.mjs') && benchHelp.includes('tokens'));
 
-  console.log('All Planck 1.6 Hadron checks passed.');
+  console.log('All Planck 1.7 Hadron checks passed.');
 }
 
 runTests().catch((err) => {

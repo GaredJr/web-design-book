@@ -49,7 +49,7 @@ Total indexed documents: **50**
 | ID | Title | Tier | Est. Tokens | Status |
 |---|---|---|---:|---|
 | `foundation-color-materiality` | [Color Systems, Surfaces & Tactile Materiality](../kb/01-foundations/color-surfaces-materiality.md) | `standard` | 1418 | `validated` |
-| `foundation-hierarchy-composition` | [Visual Hierarchy & Frame-Breaking Composition](../kb/01-foundations/visual-hierarchy-composition.md) | `standard` | 1234 | `validated` |
+| `foundation-hierarchy-composition` | [Visual Hierarchy & Frame-Breaking Composition](../kb/01-foundations/visual-hierarchy-composition.md) | `standard` | 1430 | `validated` |
 | `foundation-perf-a11y` | [60fps Performance & Inclusive Accessibility](../kb/01-foundations/performance-accessibility.md) | `standard` | 1556 | `validated` |
 | `foundation-spacing-grids` | [Spacing, Grids & Active Whitespace](../kb/01-foundations/spacing-grids-whitespace.md) | `standard` | 1274 | `validated` |
 | `foundation-typography` | [Typography Systems & Scale Contrast](../kb/01-foundations/typography-systems.md) | `standard` | 1224 | `validated` |
@@ -90,6 +90,6 @@ Total indexed documents: **50**
 |---|---|---|---:|---|
 | `workflow-contributing` | [Authoring, Maintenance & Anti-Entropy Standards](../workflows/contributing.md) | `micro` | 658 | `validated` |
 | `workflow-design-process` | [4-Step Design Judgment Loop & Art-Direction Axes](../workflows/design-process.md) | `standard` | 1024 | `validated` |
-| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 1613 | `validated` |
+| `workflow-design-review` | [Adversarial Visual QA & Critique Protocol](../workflows/design-review.md) | `standard` | 1478 | `validated` |
 | `workflow-maintenance-ops` | [Steady-State Maintenance, Trend Decay & Native Refresh Ops](../workflows/maintenance-ops.md) | `micro` | 621 | `validated` |
 | `workflow-reference-analysis` | [Reference Dissection & Knowledge Promotion Protocol](../workflows/reference-analysis.md) | `standard` | 705 | `validated` |

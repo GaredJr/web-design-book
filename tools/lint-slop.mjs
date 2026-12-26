@@ -3,7 +3,7 @@
  * lint-slop.mjs — Zero-dependency, <50ms, 0-LLM-token visual/copy slop linter.
  * Scans HTML, CSS, JS, and MJS files inside a build directory for common
  * anti-patterns, missing web fonts, accessibility defects, and AI uniforms.
- * 59 static rules + 5 workshop detectors = 64 checks.
+ * 60 static rules + 5 workshop detectors = 65 checks.
  *
  * Node >= 18, zero external dependencies.
  */
@@ -1657,6 +1657,43 @@ export function lintBuildDir(dirPath) {
           'HTML <head> is missing a <link rel="icon" ...> favicon declaration (prevents desktop /favicon.ico 404 console errors).',
           snippetAt(raw, headMatch.index),
         );
+      }
+
+      // 60. v1.7 header-action-aria-mismatch (header/nav button aria-label prefix/mismatch vs visible text)
+      const headerMismatchSeen = new Set();
+      for (const cb of chromeBlocks) {
+        const ctrlRe = /<(button|a)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+        let cm;
+        while ((cm = ctrlRe.exec(cb.inner)) !== null) {
+          const attrs = cm[2] || '';
+          const ariaMatch = /\baria-label\s*=\s*["']([^"']+)["']/i.exec(attrs);
+          if (!ariaMatch) continue;
+          const ariaVal = ariaMatch[1].trim();
+          const vis = stripMarkupToVisibleText(
+            cm[3].replace(/<(?:b|span)\b[^>]*class\s*=\s*["'][^"']*\b(?:badge|count)\b[^"']*["'][^>]*>[\s\S]*?<\/\s*(?:b|span)\s*>/gi, ' ')
+              .replace(/<b\b[^>]*>\s*\d+\s*<\/b>/gi, ' ')
+          ).replace(/\b\d+\b/g, '').replace(/\s+/g, ' ').trim();
+          if (vis.replace(/[^a-z]/gi, '').length < 2) continue;
+          const normAria = ariaVal.toLowerCase();
+          const normVis = vis.toLowerCase();
+          const prefixedVerb = /^(?:open|toggle|show|view)\s+/i.test(normAria) && normAria.includes(normVis);
+          const missingVis = !normAria.includes(normVis);
+          if (prefixedVerb || missingVis) {
+            const absIdx = cb.index + cm.index;
+            const ln = lineNumberAt(raw, absIdx);
+            const dup = issues.some((it) => it.file === file && it.line === ln && (it.rule === 'label-content-name-mismatch' || it.rule === 'spotlight-aria-label-mismatch'));
+            if (dup || headerMismatchSeen.has(ln)) continue;
+            headerMismatchSeen.add(ln);
+            add(
+              'header-action-aria-mismatch',
+              'warning',
+              file,
+              ln,
+              `Header/nav <${cm[1].toLowerCase()}> aria-label="${ariaVal}" mismatches or prefixes visible text "${vis}" (WCAG 2.5.3 label-content-name-mismatch). Start aria-label verbatim with "${vis}".`,
+              snippetAt(raw, absIdx),
+            );
+          }
+        }
       }
 
       // 33. v7.5 accumulators for corpus-wide checks

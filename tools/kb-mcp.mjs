@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 import {
+  ADVERSARIAL_CRITIQUE,
+  ANTI_OVERFIT_GUARD,
   DESIGN_DIRECTOR_QUESTIONS,
   ENGINEERING_FLOOR,
   MOTION_RECIPE,
   TURN_DISCIPLINE,
   VALID_ROUTE_MODES,
+  VISUAL_ECONOMY_CHECKS,
   getChecklist,
   getCraftEngine,
   getDocById,
@@ -36,7 +39,7 @@ import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '1.6.0',
+  version: '1.7.0',
 };
 
 const TOOLS = [
@@ -77,7 +80,7 @@ const TOOLS = [
         mode: {
           type: 'string',
           enum: ['lite', 'standard', 'deep', 'audit'],
-          description: 'Adaptive execution mode: lite (<=4.5k chars, quick edits/prototypes), standard (<=8.5k chars, full builds with blueprint + inline motionRecipe), deep (<=15k chars, flagship with full engine + kb_visual_refs), audit (<=4.5k chars, critique/refinement with 5 Design-Director questions).',
+          description: 'Adaptive execution mode: lite (<=4.5k chars, quick edits/prototypes), standard (<=7.8k chars, full builds with density/mobile/critique + inline motionRecipe), deep (<=15k chars, flagship with full engine + kb_visual_refs), audit (<=4.5k chars, critique/refinement with 5 Design-Director questions + visual economy + final adversarial critique).',
         },
         bundle: {
           type: 'boolean',
@@ -370,7 +373,7 @@ const TOOLS = [
   {
     name: 'kb_lint',
     description:
-      'Run the zero-token <70ms static anti-slop linter (59 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, feel, UX flow, demo authenticity, or performance review). Returns compact JSON by default to avoid multi-turn truncation.',
+      'Run the zero-token <70ms static anti-slop linter (60 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, feel, UX flow, demo authenticity, or performance review). Returns compact JSON by default to avoid multi-turn truncation.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -456,12 +459,18 @@ function handleToolCall(params) {
           turnDiscipline: TURN_DISCIPLINE,
           bundledDocs,
           critiqueQuestions: DESIGN_DIRECTOR_QUESTIONS,
+          visualEconomy: VISUAL_ECONOMY_CHECKS,
+          finalCritique: ADVERSARIAL_CRITIQUE,
+          engineeringFloor: ENGINEERING_FLOOR,
           nextSteps: [
-            'Run kb_lint({ dir }) (59 static rules, hygiene-only floor).',
+            'Run kb_lint({ dir }) (60 static rules, hygiene-only floor).',
             'Run node eval/measure.mjs --dir <build> --out <qa> (18 v7QualityGates + axe across 1280px/390px/320px).',
-            'Inspect rendered screenshots against all 5 Design-Director Critique Questions before fixing.',
+            'Inspect rendered screenshots against all 5 Design-Director questions, visual economy checks, and final adversarial critique.',
           ],
         };
+        const rawAudit = JSON.stringify(payload);
+        payload.retrievalChars = rawAudit.length;
+        payload.retrievalTokensEst = Math.ceil(rawAudit.length / 4);
         return {
           content: [{ type: 'text', text: JSON.stringify(payload) }],
         };
@@ -516,6 +525,7 @@ function handleToolCall(params) {
               archetype: bpFull.archetype,
               domain: bpFull.domain,
               selectedDirection: { id: selDir.id, name: selDir.name, polarity: selDir.polarity },
+              densityProfile: bpFull.densityProfile,
               wireframeSkeleton: fallbackSkeleton,
               brandTypography: fallbackType,
               ...(bpFull.categoryDefaultToBreak ? { categoryDefaultToBreak: bpFull.categoryDefaultToBreak } : {}),
@@ -524,35 +534,24 @@ function handleToolCall(params) {
             ? {
                 archetype: bpFull.archetype,
                 domain: bpFull.domain,
-                compositionDirections: allDirs.map(({ id, name, polarity, wireframeSkeleton, brandTypography, structure }) => ({
-                  id,
-                  name,
-                  polarity,
-                  ...(wireframeSkeleton ? { wireframeSkeleton } : { structure }),
-                  ...(brandTypography ? { brandTypography } : {}),
-                })),
+                compositionDirections: allDirs.map(({ id, name, polarity }) => ({ id, name, polarity })),
                 selectedDirection: { id: selDir.id, name: selDir.name, polarity: selDir.polarity },
-                directionInstruction: 'Pick best of 3 compositionDirections by structure, never color/radius swap.',
+                densityProfile: bpFull.densityProfile,
+                mobileComposition: bpFull.mobileComposition,
                 wireframeSkeleton: fallbackSkeleton,
                 brandTypography: fallbackType,
                 ...(bpFull.categoryDefaultToBreak ? { categoryDefaultToBreak: bpFull.categoryDefaultToBreak } : {}),
                 ...(Array.isArray(bpFull.commercialUx) ? { commercialUx: bpFull.commercialUx } : {}),
-                colorWorld: bpFull.colorWorld,
-                bans: Array.isArray(bpFull.bans) ? bpFull.bans.slice(0, 3) : [],
+                colorWorld: { preset: bpFull.colorWorld.preset, polarity: bpFull.colorWorld.polarity, harmony: bpFull.colorWorld.harmony },
               }
             : {
                 archetype: bpFull.archetype,
                 domain: bpFull.domain,
-                compositionDirections: allDirs.map(({ id, name, structure, polarity, wireframeSkeleton, brandTypography }) => ({
-                  id,
-                  name,
-                  structure,
-                  polarity,
-                  ...(wireframeSkeleton ? { wireframeSkeleton } : {}),
-                  ...(brandTypography ? { brandTypography } : {}),
-                })),
+                compositionDirections: allDirs.map(({ id, name, structure, polarity }) => ({ id, name, structure, polarity })),
                 selectedDirection: { id: selDir.id, name: selDir.name, polarity: selDir.polarity },
-                directionInstruction: 'Pick best of 3 compositionDirections by structure, never color/radius swap.',
+                directionInstruction: 'Pick best of 3 by structure, never color/radius swap.',
+                densityProfile: bpFull.densityProfile,
+                mobileComposition: bpFull.mobileComposition,
                 wireframeSkeleton: fallbackSkeleton,
                 brandTypography: fallbackType,
                 ...(bpFull.categoryDefaultToBreak ? { categoryDefaultToBreak: bpFull.categoryDefaultToBreak } : {}),
@@ -561,7 +560,7 @@ function handleToolCall(params) {
                 colorWorld: bpFull.colorWorld,
                 navArchitecture: bpFull.navArchitecture,
                 chapters: bpFull.chapters,
-                bans: Array.isArray(bpFull.bans) ? bpFull.bans.slice(0, 4) : [],
+                bans: Array.isArray(bpFull.bans) ? bpFull.bans.slice(0, 3) : [],
               };
 
       const palRaw = forgePalette({
@@ -577,7 +576,9 @@ function handleToolCall(params) {
       const palette =
         bundleMode === 'lite'
           ? { preset: palRaw.preset, polarity: palRaw.polarity, palette: palRaw.palette }
-          : { preset: palRaw.preset, polarity: palRaw.polarity, palette: palRaw.palette, css: compactPalCss };
+          : bundleMode === 'standard'
+            ? { preset: palRaw.preset, polarity: palRaw.polarity, css: compactPalCss }
+            : { preset: palRaw.preset, polarity: palRaw.polarity, css: compactPalCss };
 
       const payload = {
         mode: bundleMode,
@@ -591,11 +592,23 @@ function handleToolCall(params) {
         blueprint,
         palette,
         ...(bundleMode === 'lite' ? { engineeringFloor: ENGINEERING_FLOOR } : {}),
-        ...(bundleMode === 'standard' ? { motionRecipe: MOTION_RECIPE } : {}),
-        visualRefsPolicy:
-          bundleMode === 'deep'
-            ? 'Call kb_visual_refs({ mood, archetype, limit: 3 }) for moodboard grounding.'
-            : 'Skip kb_visual_refs unless mode==="deep".',
+        ...(bundleMode === 'standard'
+          ? {
+              antiOverfit: ANTI_OVERFIT_GUARD,
+              motionRecipe: MOTION_RECIPE,
+              visualEconomy: VISUAL_ECONOMY_CHECKS,
+              finalCritique: ADVERSARIAL_CRITIQUE,
+              engineeringFloor: ENGINEERING_FLOOR,
+            }
+          : {}),
+        ...(bundleMode === 'deep'
+          ? {
+              antiOverfit: ANTI_OVERFIT_GUARD,
+              visualEconomy: VISUAL_ECONOMY_CHECKS,
+              finalCritique: ADVERSARIAL_CRITIQUE,
+              visualRefsPolicy: 'Call kb_visual_refs({ mood, archetype, limit: 3 }).',
+            }
+          : {}),
       };
 
       if (bundleMode === 'deep') {
@@ -620,8 +633,13 @@ function handleToolCall(params) {
         }
       }
 
+      // Attach retrieval overhead metrics for transparent benchmarking.
+      const preLen = JSON.stringify(payload).length;
+      payload.retrievalChars = preLen;
+      payload.retrievalTokensEst = Math.ceil(preLen / 4);
+      const finalTxt = JSON.stringify(payload);
       return {
-        content: [{ type: 'text', text: JSON.stringify(payload) }],
+        content: [{ type: 'text', text: finalTxt }],
       };
     }
 

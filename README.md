@@ -1,8 +1,8 @@
-# Planck 1.6 Hadron
+# Planck 1.7 Hadron
 
 *Formerly `web-design-book` / **Frontend Design Knowledge Base** — repo path (`web-design-book`), CLI commands, and the `frontend-design-kb` MCP server & skill ID are preserved unchanged for 100% backwards compatibility.*
 
-A modular, offline-first design intelligence system for **Google Antigravity**, **OpenAI Codex**, and **Obsidian**. Engineered to teach genuine art direction, real-medium interactive proof, calm typographic restraint, curated 90/8/2 color worlds, fluid motion choreography, deep UX flow, and anti-slop judgment across **50 validated Markdown modules** (`0` external runtime dependencies), backed by **telegraphic compact routing** (`router/compact-cache.json`), **4-mode adaptive 1-shot bundling** (`lite` / `standard` / `deep` / `audit`), **15-generator deterministic asset, blueprint & creative-catalog forging** ([design-forge.mjs](tools/design-forge.mjs)), a **license-safe creative element library** (`37` WCAG-verified palettes, `22` styles, `22` procedural backgrounds, `8` editorial footers, `201` MIT WebGPU shader effects, `4+1` SVG filter recipes, `45` font classifications), **59-rule zero-token static anti-slop linting** ([lint-slop.mjs](tools/lint-slop.mjs), + `5` workshop detectors = `64` checks), **7 domain-matched generative craft engines**, **18 automated browser `v7QualityGates`**, and **multimodal local moodboard routing**.
+A modular, offline-first design intelligence system for **Google Antigravity**, **OpenAI Codex**, and **Obsidian**. Engineered to teach genuine art direction, real-medium interactive proof, calm typographic restraint, curated 90/8/2 color worlds, fluid motion choreography, deep UX flow, and anti-slop judgment across **50 validated Markdown modules** (`0` external runtime dependencies), backed by **telegraphic compact routing** (`router/compact-cache.json`), **4-mode adaptive 1-shot bundling** (`lite` / `standard` / `deep` / `audit`), **15-generator deterministic asset, blueprint & creative-catalog forging** ([design-forge.mjs](tools/design-forge.mjs)), a **license-safe creative element library** (`37` WCAG-verified palettes, `22` styles, `22` procedural backgrounds, `8` editorial footers, `201` MIT WebGPU shader effects, `4+1` SVG filter recipes, `45` font classifications), **60-rule zero-token static anti-slop linting** ([lint-slop.mjs](tools/lint-slop.mjs), + `5` workshop detectors = `65` checks), **7 domain-matched generative craft engines**, **18 automated browser `v7QualityGates`**, and **multimodal local moodboard routing**.
 
 ---
 
@@ -17,9 +17,9 @@ Quark -> Neutron -> Proton -> Electron -> Photon
 | Subsystem | Role | Repository Surface & Capabilities |
 |---|---|---|
 | **Quark** | Foundation & Creative Catalog | `kb/` (**50** validated modules), `tools/data/proverom/` (`398.5 KB`: `37` WCAG palettes w/ `42/24/14/10/10` ratios & `--surface-ink`, `22` styles, `22` procedural backgrounds, `8` editorial footers, `4+1` SVG filters, `45` font classifications, `201` MIT WebGPU shader effects), and `primitives/`. Indivisible design ingredients. |
-| **Neutron** | Token Cutter & Compact Router | `router/` (`task-router.md`, `catalog.json`, `compact-cache.json`), [kb-core.mjs](tools/lib/kb-core.mjs), `kb_route`, `kb_read`. 4-mode adaptive 1-shot bundling (`lite` `<=4.5k`, `standard` `<=8.5k`, `deep` `<=15k`, `audit` `<=4.5k` chars) with `turnDiscipline`, inline `motionRecipe`, and O(1) retrieval (**65–99%** context savings, zero stack/reference bleed). |
-| **Proton** | Designer, Forge & Craft Engines | [design-forge.mjs](tools/design-forge.mjs) (**15** generators + `blueprint` with `wireframeSkeleton`, `brandTypography`, `categoryDefaultToBreak`, `commercialUx`, `catalogHints`) and [engines/](engines/README.md) (**7** engines `<= 140` lines each, incl. `choreo-motion` and `glsl-background-blitter`). Defines each project's unique visual identity and living feel. |
-| **Electron** | Deslopper / Static Linter | [lint-slop.mjs](tools/lint-slop.mjs) and `kb_lint` (**59** zero-token static rules + `5` workshop detectors = `64` checks in `<70ms`). Fast outer-shell boundary check rejecting AI slop, dead controls, contrast traps, unconstrained docks, small mobile touch targets, spotlight/dynamic ARIA mismatches, missing favicons, muted footer links, and clones before render. |
+| **Neutron** | Token Cutter & Compact Router | `router/` (`task-router.md`, `catalog.json`, `compact-cache.json`), [kb-core.mjs](tools/lib/kb-core.mjs), `kb_route`, `kb_read`. 4-mode adaptive 1-shot bundling (`lite` `<=4.5k`, `standard` `<=7.8k`, `deep` `<=15k`, `audit` `<=4.5k` chars) with `retrievalChars`/`retrievalTokensEst`, `turnDiscipline`, inline `motionRecipe`, and O(1) retrieval (**65–99%** context savings, zero stack/reference bleed). |
+| **Proton** | Designer, Forge & Craft Engines | [design-forge.mjs](tools/design-forge.mjs) (**15** generators + `blueprint` with `densityProfile`, `mobileComposition`, `wireframeSkeleton`, `brandTypography`, `categoryDefaultToBreak`, `commercialUx`, `antiOverfit`, `catalogHints`) and [engines/](engines/README.md) (**7** engines `<= 140` lines each). Defines each project's unique visual identity and living feel. |
+| **Electron** | Deslopper / Static Linter | [lint-slop.mjs](tools/lint-slop.mjs) and `kb_lint` (**60** zero-token static rules + `5` workshop detectors = `65` checks in `<70ms`). Fast outer-shell boundary check rejecting AI slop, dead controls, contrast traps, unconstrained docks, small mobile touch targets, spotlight/dynamic/header ARIA mismatches, missing favicons, muted footer links, and clones before render. |
 | **Photon** | Analyzer & Visual QA | [measure.mjs](eval/measure.mjs) (**18** `v7QualityGates`, Playwright + `axe-core`), `kb_visual_refs`, `kb_checklist({ phase: "review" })`, and [design-review.md](workflows/design-review.md) (`5` Design-Director Critique Questions + `8` review questions + Honest Verification Ledger). Real rendered light & browser truth. |
 
 ---
@@ -28,7 +28,7 @@ Quark -> Neutron -> Proton -> Electron -> Photon
 
 | Milestone | Status / Focus | Scope |
 |---|---|---|
-| **1.6 Hadron** | **Current Release — `1.6.0` (Planck 1.6 Hadron)** | Built from the 1.5 Hadron blind A/B benchmark (`86 vs 80`, `$1.73 vs $1.28`, `16 vs 16` originality, `21` turns): adds 4-mode adaptive bundling (`lite`/`standard`/`deep`/`audit`) with inline `motionRecipe` + `turnDiscipline`, opinionated `wireframeSkeleton`/`brandTypography`/`categoryDefaultToBreak` + polarity-locked palettes, Commercial UX + 6-point engineering floor, 5 Design-Director Critique Questions, and `59`-rule lint (Rules 58–59). |
+| **1.7 Hadron** | **Current Release — `1.7.0` (Planck 1.7 Hadron)** | Built after the 1.6 Hadron blind Kestrel win (`86 vs 80`, Visual Identity `18 vs 16`, `$1.3205 vs $1.2832`, `65.13 vs 62.34` pts/\$1): adds intent-aware `densityProfile` (6 profiles), independent `mobileComposition`, `VISUAL_ECONOMY_CHECKS`, `ADVERSARIAL_CRITIQUE`, `antiOverfit`, retrieval-overhead telemetry (`retrievalChars`/`retrievalTokensEst` + `bench-blind.mjs`), `<=7.8k` `standard` bundle, and Rule 60 (`header-action-aria-mismatch`). |
 | **2.0 Nucleus** | Next — **Neutron** focus | Adaptive token cutting, tighter compact routing, minimal context mass. |
 | **3.0 Atom** | Planned — **Proton** focus | Deeper generative forging, richer blueprint-to-catalog synthesis, upgraded craft engines. |
 | **4.0 Molecule** | Planned — **Electron** focus | AST/CSS-aware multi-file deslopping and cross-page system coherence. |
@@ -170,6 +170,24 @@ node tools/setup.mjs --apply
 ---
 
 ## Version Log
+
+### Planck 1.7 Hadron (2026-12-26)
+- **Follow-up to the verified Planck 1.6 Hadron blind Kestrel A/B win (`gpt-6.3-astra`):**
+  | Metric | Vanilla | Planck 1.6 Hadron | Delta |
+  |---|---:|---:|---:|
+  | Quality score | `80/100` | **`86/100`** | **`+6`** |
+  | Visual Identity | `16/20` | **`18/20`** | **`+2`** |
+  | Engineering & A11y | `12/20` | **`18/20`** | **`+6`** |
+  | Mobile `axe` serious | `31` | **`0`** | **`-31`** |
+  | Turns / Cost | `13` / `\$1.2832` | **`12`** / `\$1.3205` | **`+\$0.0373` (`+2.91%`)** |
+  | Quality / `\$1.00` | `62.34` | **`65.13`** | **`+4.46%`** |
+  | Quality / 100k tok | `14.56` | **`15.27`** | **`+4.88%`** |
+- **Key 1.7 Hadron additions (sharper judgment, zero house-style overfitting):**
+  - **Task-Aware Information Density (`design-forge.mjs`, `visual-hierarchy-composition.md`):** Added 6 intent-driven `densityProfile`s (*Marketing*, *Dashboard*, *Marketplace*, *Docs*, *Portfolio*, *Productivity*) + explicit `antiOverfit` guard.
+  - **Independent Mobile Composition (`design-forge.mjs`):** Added `mobileComposition` to every direction (re-architect sidebars/rails into strips, drawers, or summaries on `<640px` instead of blind 1-col stacking).
+  - **Visual Economy & Final Adversarial Critique (`kb-core.mjs`, `workflows/design-review.md`):** Added `VISUAL_ECONOMY_CHECKS` (5 checks) and `ADVERSARIAL_CRITIQUE` (5 targets, fix meaningful defects without redesigning identity).
+  - **Retrieval Telemetry & Leaner `standard` Bundle (`kb-mcp.mjs`, `eval/bench-blind.mjs`):** Trimmed `standard` bundle target to `<=7,800` chars, added `retrievalChars`/`retrievalTokensEst` to every bundle, and extended `eval/bench-blind.mjs tokens` to count MCP retrieval calls/tokens separately.
+  - **Electron Rule 60 (`59 → 60` static rules + `5` workshop detectors = `65` checks):** Added `header-action-aria-mismatch` catching header/nav buttons whose `aria-label` prefixes or mismatches visible text.
 
 ### Planck 1.6 Hadron (2026-12-26)
 - **Root-cause fixes from the 1.5 Hadron blind A/B benchmark (`86` vs `80`, `$1.73` vs `$1.28`, `16` vs `16` originality, `21` turns):**

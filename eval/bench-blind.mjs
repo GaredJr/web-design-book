@@ -55,6 +55,8 @@ function parseCodexLog(filePath) {
   let maxTurnIn = 0;
   let lastTotal = null;
   let model = null;
+  let mcpRetrievalCalls = 0;
+  let retrievalChars = 0;
   for (const line of lines) {
     let o;
     try {
@@ -67,6 +69,20 @@ function parseCodexLog(filePath) {
       const lu = o.payload.info.last_token_usage;
       if (lu?.input_tokens > maxTurnIn) maxTurnIn = lu.input_tokens;
       if (o.payload.info.total_token_usage) lastTotal = o.payload.info.total_token_usage;
+    }
+    if (o.type === 'response_item' && (o.payload?.type === 'function_call' || o.payload?.type === 'custom_tool_call')) {
+      const callStr = `${o.payload.name || ''} ${o.payload.input || ''} ${o.payload.arguments || ''}`;
+      const hits = callStr.match(/mcp__frontend_design_kb__kb_(?:route|read|forge|lint|engine|checklist|search|visual_refs)/g);
+      if (hits) mcpRetrievalCalls += hits.length;
+    }
+    if (o.type === 'response_item' && (o.payload?.type === 'function_call_output' || o.payload?.type === 'custom_tool_call_output')) {
+      const outStr = typeof o.payload.output === 'string' ? o.payload.output : JSON.stringify(o.payload.output || '');
+      if (/"retrievalChars"\s*:\s*(\d+)/.test(outStr)) {
+        const m = /"retrievalChars"\s*:\s*(\d+)/.exec(outStr);
+        retrievalChars += Number(m[1]);
+      } else if (/"bundledDocs"|"compactCache"|"compositionDirections"/.test(outStr)) {
+        retrievalChars += outStr.length;
+      }
     }
   }
   if (!lastTotal) throw new Error(`No token_count records found in ${filePath}`);
@@ -83,6 +99,8 @@ function parseCodexLog(filePath) {
     reasoningOut: lastTotal.reasoning_output_tokens || 0,
     nonCached: uncachedIn + out,
     totalTokens: lastTotal.total_tokens || (lastTotal.input_tokens || 0) + out,
+    mcpRetrievalCalls,
+    estimatedRetrievalTokens: Math.ceil(retrievalChars / 4),
   };
 }
 

@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1234
+tokens_est: 1430
 requires: []
 related: [foundation-typography, foundation-spacing-grids, art-direction-originality]
 status: validated
@@ -42,6 +42,12 @@ Break stacked box grids using one of four idioms:
 - **Proven Alternatives:** **Centered Backdrop Staging** (`64–80px` mark, centered `<= 6`-word title, 1 line, 2 CTAs over unboxed living artwork, zero brackets, `clamp(5rem, 9vw, 8.5rem)` padding); Quiet Void hero; sticky rail + paper workbench; hairline ledger.
 - **Uncluttered Dark Chapters:** Float artwork directly on Jet/Carbon negative space with 1 hairline readout—no grids, nested boxes, telemetry badges, or neon aqua (`#41ead4`/`#22d3ee`).
 - **Cross-Chapter Continuity:** Vary section framing; integrate explorers into the section metaphor instead of isolated cards.
+
+### Task-Aware Density & Independent Mobile Composition
+- **Intent-Driven Density:** Match space, type, and data to intent: *Marketing* (impact/story), *Dashboard* (visibility), *Marketplace* (comparison efficiency: price/discount/rating + direct actions), *Docs* (reading/navigation), *Portfolio* (artwork), *Productivity* (interaction efficiency).
+- **Visual Economy:** Flag disproportionate space, needless scrolling, low-value repetition, hidden key actions, or oversized elements.
+- **Independent Mobile:** Re-architect `< 640px` ordering, prominence, and density — turn desktop sidebars/rails into snap strips, summaries, tabs, or drawers instead of blind 1-col stacking.
+- **Anti-Overfit:** Never force compact grids, serifs, splits, or low height where they fight the brief.
 
 ### Optical Alignment Over Mathematical Stubbornness
 - Geometric centering often looks off-balance with heavy display type, curved glyphs, or play-triangle icons. Nudge icons optically (e.g., shifting a play triangle `+1–2px` right inside a circle) and align text baselines to visual edges rather than invisible padding boxes.
