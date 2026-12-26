@@ -6,11 +6,11 @@ layer: foundation
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1240
+tokens_est: 1234
 requires: []
 related: [foundation-typography, foundation-spacing-grids, art-direction-originality]
 status: validated
-last_verified: 2026-12-24
+last_verified: 2026-12-26
 ---
 
 > **Decision Header**
@@ -38,9 +38,10 @@ Break stacked box grids using one of four idioms:
 4. **Edge-to-Edge Breaks:** Break `max-width` on at least one major chapter with a full-bleed hero, canvas stage, or editorial band.
 
 ### Anti-Generic Compositions
-- **Ban the SaaS Template:** Refuse 2-column left-copy/right-graphic heroes + twin centered white boxes + 4-column feature grids.
-- **Proven Alternatives:** Centered monumental hero over a full-width living stage + bottom hairline proof bar; sticky left-rail + right paper workbench; open terminal + open mosaic typography split; hairline specification ledger instead of 4-column grids.
-- **Cross-Chapter Continuity & Connected Tools:** Never repeat the same colored eyebrow + boxed grid across consecutive sections, never present the same hero subject twice with disconnected framing, and integrate interactive calculators or explorers into the section's visual metaphor instead of dropping them in as isolated cards.
+- **Ban the SaaS Template:** Refuse 2-column left-copy/right-graphic heroes + twin white boxes + 4-column feature grids.
+- **Proven Alternatives:** **Centered Backdrop Staging** (`64–80px` mark, centered `<= 6`-word title, 1 line, 2 CTAs over unboxed living artwork, zero brackets, `clamp(5rem, 9vw, 8.5rem)` padding); Quiet Void hero; sticky rail + paper workbench; hairline ledger.
+- **Uncluttered Dark Chapters:** Float artwork directly on Jet/Carbon negative space with 1 hairline readout—no grids, nested boxes, telemetry badges, or neon aqua (`#41ead4`/`#22d3ee`).
+- **Cross-Chapter Continuity:** Vary section framing; integrate explorers into the section metaphor instead of isolated cards.
 
 ### Optical Alignment Over Mathematical Stubbornness
 - Geometric centering often looks off-balance with heavy display type, curved glyphs, or play-triangle icons. Nudge icons optically (e.g., shifting a play triangle `+1–2px` right inside a circle) and align text baselines to visual edges rather than invisible padding boxes.

@@ -6,11 +6,11 @@ layer: anti-pattern
 applies_to: [all]
 stack: []
 budget_tier: micro
-tokens_est: 832
+tokens_est: 918
 requires: []
 related: [anti-pattern-ai-slop, motion-micro-details, foundation-typography]
 status: validated
-last_verified: 2026-12-23
+last_verified: 2026-12-26
 ---
 
 > **Decision Header**
@@ -41,6 +41,7 @@ Every decorative label competes with the primary headline and CTA for eye fixati
 
 ### Better Alternatives
 - **Run the Headline-Overlap Check:** Read every eyebrow + headline + subheading triple aloud. If two clauses say the same thing, delete the eyebrow and tighten the subheading to one crisp line (or remove it completely).
+- **Presentation Over Documentation:** Landing pages present a product, not a spec sheet. Cut hero stat bars (`50 modules / 52 rules / 18 gates`), schematic flow captions (`Input brief → Assembly → Verified UI`), multi-line brief walls, and decorative navbar `Pause motion` toggles. Target lean DOMs (`<= 600` nodes for focused product sites).
 - **Show Before Explaining:** Replace multi-sentence feature descriptions with interactive UI states, concise `<= 12`-word captions, or clean before/after metrics (`tabular-nums`).
 - **Delete Prefix Numbers, Status Dots & Copy Spam:** Never add `1.`, `01.`, `Step A`, `Proof A`, or pulsing status-dot pills to headings, tabs, or hero eyebrows. Consolidate redundant Copy-CLI buttons to `<= 2` primary affordances per page.
 

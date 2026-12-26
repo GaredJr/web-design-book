@@ -795,6 +795,7 @@ async function main() {
       { name: 'desktop-1440', width: 1440, height: 900, captureFull: true, runDeepChecks: false },
       { name: 'desktop-1280', width: 1280, height: 800, captureFull: false, runDeepChecks: true },
       { name: 'mobile-390', width: 390, height: 844, captureFull: true, runDeepChecks: false },
+      { name: 'mobile-320', width: 320, height: 640, captureFull: false, runDeepChecks: false },
     ];
 
     const results = [];
@@ -806,6 +807,7 @@ async function main() {
     const desktop1440 = results.find((r) => r.viewport === 'desktop-1440');
     const desktop1280 = results.find((r) => r.viewport === 'desktop-1280');
     const mobile390 = results.find((r) => r.viewport === 'mobile-390');
+    const mobile320 = results.find((r) => r.viewport === 'mobile-320');
 
     const totalConsoleErrors = results.reduce((sum, r) => sum + r.consoleErrors.length + r.pageErrors.length, 0);
     const totalFailedRequests = results.reduce((sum, r) => sum + r.failedRequests.length, 0);
@@ -872,6 +874,7 @@ async function main() {
         failedRequests: totalFailedRequests,
         maxHorizontalOverflowPx: maxOverflowPx,
         mobileOverflowPx: mobile390?.dom.horizontalOverflowPx ?? 0,
+        mobile320OverflowPx: mobile320?.dom.horizontalOverflowPx ?? 0,
         cls: desktop1280?.dom.cls ?? 0,
         domNodes: desktop1280?.dom.domNodes ?? 0,
         axeViolations: desktop1280?.axe?.totalViolations ?? null,

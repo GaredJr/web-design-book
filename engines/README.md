@@ -1,4 +1,4 @@
-# Planck 1.0 Hadron · Proton — Generative Craft Engines
+# Planck 1.2 Hadron · Proton — Generative Craft Engines
 
 Part of the **Proton** subsystem (Designer, Forge & Craft Engines) — paired with the **Quark** creative catalog (`tools/data/proverom/`). Zero-dependency, aesthetic-neutral interactive and rendering engines loaded **on demand** via `kb_engine` (`<= 140` lines each) so flagship sites ship real-medium interactive proof, cohesive page-wide feel, GPU lighting, kinetic scroll choreography, and domain-fit tactile controls without wasting context tokens or reinventing boilerplate.
 
@@ -6,7 +6,7 @@ Quarantined from `router/catalog.json` and `.obsidian/app.json`. Copy or import 
 
 | Engine | Best Domain Fit | Role & Built-In Invariants | File |
 |---|---|---|---|
-| **Choreo Motion** | All multi-section sites, storefronts, editorials, portfolios | Page-wide tactile feel: never-blank `[data-reveal]` observer (`opacity` never trapped at `0`), passive pointer sheen (`--mx`/`--my`), `--page-scroll` / `--band-progress`, and `aria-current="location"` scroll-spy | [choreo-motion.mjs](./choreo-motion.mjs) |
+| **Choreo Motion** | All multi-section sites, storefronts, editorials, portfolios | Page-wide tactile feel: never-blank `[data-reveal]` observer (`opacity` never trapped at `0`), passive pointer sheen (`--mx`/`--my`), `--page-scroll` / `--band-progress`, `aria-current="location"` scroll-spy, and smart `[data-auto-dock]` downward-scroll auto-tuck (reveals on upward scroll or `:focus-within`) | [choreo-motion.mjs](./choreo-motion.mjs) |
 | **Canvas Viz Stage** | Software, CLI, dev tools, telemetry, timelines, interactive data | HiDPI 2D `<canvas>` engine (`dpr <= 2`, `ResizeObserver`, offscreen `IntersectionObserver` + `visibilitychange` sleep, spring-damped pointer scrub, reduced-motion static frame) | [canvas-viz-stage.mjs](./canvas-viz-stage.mjs) |
 | **Live DOM Workbench** | SaaS, APIs, developer docs, build tools, dashboards, comparisons | Real clickable/filterable DOM product-proof controller (`Arrow`/Home/End/Enter nav, ARIA `aria-selected`/`hidden`/`aria-live`, sliding `translate3d` indicator) — replaces toy `<svg>` flowcharts | [live-dom-workbench.mjs](./live-dom-workbench.mjs) |
 | **WebGL Light Field** | Editorial, brand flagships, portfolios, WebGL stories, hero backdrops | Parameterized GLSL domain-warped fBM caustics, pointer specular drift, scroll uniform & film-grain dither (`dpr <= 2`, offscreen sleep, reduced-motion static frame) | [webgl-light-field.mjs](./webgl-light-field.mjs) |

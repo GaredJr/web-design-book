@@ -574,10 +574,20 @@ export function lintBuildDir(dirPath) {
         for (const c of clsMatches) darkWidgetCardClasses.add(c.slice(1).toLowerCase());
       }
 
-      // v7.0 floating-dock-collision check
+      // v7.0 floating-dock-collision check + v1.1 unconstrained-floating-dock (Rule 51)
       if (/\bposition\s*:\s*fixed\b/i.test(decls) && /\bbottom\s*:\s*(?:0|[0-9]+(?:\.[0-9]+)?(?:px|rem|em)|calc\(|env\()/i.test(decls)) {
         if (/\b(?:dock|bottom-nav|floating-nav|cmd-dock)\b/i.test(selector) && !hasFixedBottomDock) {
           hasFixedBottomDock = { file, line: lineNumberAt(raw, absBlockIdx), selector, snippet: snippetAt(raw, absBlockIdx) };
+        }
+        if (/\b(?:wayfinder-dock|bottom-nav|floating-nav)\b/i.test(selector) && !/\b(?:max-width|max-inline-size)\s*:|\b(?:width|inline-size)\s*:\s*min\(/i.test(decls)) {
+          add(
+            'unconstrained-floating-dock',
+            'warning',
+            file,
+            lineNumberAt(raw, absBlockIdx),
+            `Fixed floating dock "${selector}" lacks max-width / max-inline-size / width: min(...), risking overflow at 320px.`,
+            snippetAt(raw, absBlockIdx),
+          );
         }
       }
       if (/--dock-clearance\b/i.test(decls) || (/(?:hero|body|main)/i.test(selector) && /\bpadding-bottom\s*:\s*(?:calc\(|(?:[6-9]\d|\d{3,})(?:\.\d+)?px|(?:[4-9]|\d{2,})(?:\.\d+)?rem)/i.test(decls))) {
@@ -694,7 +704,7 @@ export function lintBuildDir(dirPath) {
     if (paleMatches) paleGroundHits += paleMatches.length;
     const obsMatches = strippedForColors.match(/#(?:0[5-9a-f]1[0-9a-f]{3}|0[6-9a-f]0[a-f]1[0-9a-f]|1[0-4]2[0-9a-f]{3})\b/gi);
     if (obsMatches) obsidianSlateHits += obsMatches.length;
-    const cyanMatches = strippedForColors.match(/#(?:38d6e8|22d3ee|06b6d4|00e5ff|6ee7f2|00d4ff)\b/gi);
+    const cyanMatches = strippedForColors.match(/#(?:38d6e8|22d3ee|06b6d4|00e5ff|6ee7f2|00d4ff|41ead4|2dd4bf)\b/gi);
     if (cyanMatches) neonCyanHits += cyanMatches.length;
 
     // v7.0 bolted-hardware-metaphor cues (scan non-comment source)
@@ -1374,6 +1384,17 @@ export function lintBuildDir(dirPath) {
       }
 
       // 31. v7.5 dead-dummy-control (dead href="#", javascript:void(0), onclick="return false")
+      // + 31b. v1.1 inaccessible-range-or-clipboard (Rule 52: unlabeled range inputs)
+      const rangeRe = /<input\b([^>]*\btype\s*=\s*["']range["'][^>]*)>/gi;
+      let rngm;
+      while ((rngm = rangeRe.exec(noComments)) !== null) {
+        const attrs = rngm[1] || '';
+        const idHit = /\bid\s*=\s*["']([^"']+)["']/i.exec(attrs);
+        const hasLabelFor = idHit && new RegExp(`<label\\b[^>]*\\bfor\\s*=\\s*["']${idHit[1]}["']`, 'i').test(noComments);
+        if (!/\baria-label(?:ledby)?\s*=/i.test(attrs) && !hasLabelFor) {
+          add('inaccessible-range-or-clipboard', 'warning', file, lineNumberAt(raw, rngm.index), 'Range input lacks aria-label, aria-labelledby, or matching <label for="...">.', snippetAt(raw, rngm.index));
+        }
+      }
       const deadAnchorRe = /<a\b([^>]*\bhref\s*=\s*["'](?:#|javascript:\s*void\(0\))["'][^>]*)>/gi;
       let dam;
       while ((dam = deadAnchorRe.exec(noComments)) !== null) {
@@ -1396,6 +1417,63 @@ export function lintBuildDir(dirPath) {
       while ((bzm = buzzRe.exec(visible)) !== null && buzzCount < 3) {
         buzzCount += 1;
         add('generic-ai-buzzwords', 'warning', file, lineNumberAt(raw, bzm.index), `Generic AI hype phrase ("${bzm[0]}") detected; replace with concrete product facts.`, snippetAt(raw, bzm.index));
+      }
+
+      // 53. v1.2 pause-motion-chrome-slop (Pause motion button inside <header> or <nav>)
+      const chromeBlocks = [
+        ...findNestedElements(noComments, /<(header)\b[^>]*>/gi, (m) => m[1]),
+        ...findNestedElements(noComments, /<(nav)\b[^>]*>/gi, (m) => m[1]),
+      ];
+      const pauseBtnSeen = new Set();
+      for (const cb of chromeBlocks) {
+        const btnRe = /<button\b([^>]*)>([\s\S]*?)<\/button>/gi;
+        let bm;
+        while ((bm = btnRe.exec(cb.inner)) !== null) {
+          const bAttrs = bm[1] || '';
+          const bText = bm[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const bAria = /\baria-label\s*=\s*["']([^"']*)["']/i.exec(bAttrs)?.[1] || '';
+          if (/\b(?:pause|stop)\s+(?:ambient\s+)?(?:motion|animations?)\b/i.test(`${bText} ${bAria}`)) {
+            const key = `${cb.index + bm.index}`;
+            if (pauseBtnSeen.has(key)) continue;
+            pauseBtnSeen.add(key);
+            add(
+              'pause-motion-chrome-slop',
+              'warning',
+              file,
+              lineNumberAt(raw, cb.index + bm.index),
+              'Header/nav "Pause motion" toggle detected; honor prefers-reduced-motion natively via <picture>/@media instead of polluting navbar chrome with AI-slop pause buttons.',
+              snippetAt(raw, cb.index + bm.index),
+            );
+          }
+        }
+      }
+
+      // 54. v1.2 hero-telemetry-slop (slash-separated stat bar or schematic arrow caption in hero)
+      if (sectionBlocks.length > 0) {
+        const heroBlk = sectionBlocks[0];
+        const heroVis = heroBlk.inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        const slashStatMatch = /\b\d+\s+[a-z]+\s*\/\s*\d+\s+[a-z]+\s*\/\s*\d+\s+[a-z]+\b/i.exec(heroVis);
+        if (slashStatMatch) {
+          add(
+            'hero-telemetry-slop',
+            'warning',
+            file,
+            lineNumberAt(raw, heroBlk.index + Math.max(0, slashStatMatch.index)),
+            `Slash-separated hero telemetry strip ("${slashStatMatch[0]}") detected; remove spec-sheet clutter from the hero and present the product cleanly.`,
+            snippetAt(raw, heroBlk.index),
+          );
+        }
+        const flowMatch = /\b(?:input|brief)\b[^<\n]{0,30}(?:→|->)[^<\n]{0,40}(?:→|->)/i.exec(heroVis);
+        if (flowMatch) {
+          add(
+            'hero-telemetry-slop',
+            'warning',
+            file,
+            lineNumberAt(raw, heroBlk.index + Math.max(0, flowMatch.index)),
+            `Schematic hero flow caption ("${flowMatch[0].trim().slice(0, 60)}") detected; remove diagram captions that state the obvious.`,
+            snippetAt(raw, heroBlk.index),
+          );
+        }
       }
 
       // 33. v7.5 accumulators for corpus-wide checks
@@ -1426,6 +1504,17 @@ export function lintBuildDir(dirPath) {
 
     if (ext === '.js' || ext === '.mjs') {
       hasAssetFiles = true;
+      if (/navigator\.clipboard\.writeText\s*\(/.test(raw) && !/execCommand\s*\(\s*['"]copy['"]|\.select\s*\(/.test(raw)) {
+        const idx = raw.indexOf('navigator.clipboard.writeText');
+        add(
+          'inaccessible-range-or-clipboard',
+          'warning',
+          file,
+          lineNumberAt(raw, idx),
+          'Clipboard writeText lacks a selectable textarea/execCommand("copy") fallback for insecure or restricted contexts.',
+          snippetAt(raw, idx),
+        );
+      }
       if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|mountChoreoMotion|mountCanvasStage|mountDomWorkbench|createSpring/i.test(raw)) {
         hasLivingMotion = true;
       }

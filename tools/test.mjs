@@ -68,7 +68,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '1.0.0');
+    assert.equal(init.result.serverInfo.version, '1.2.0');
 
     notify('notifications/initialized');
 
@@ -860,7 +860,7 @@ async function runTests() {
   const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
   assert.ok(buildBlob.includes('--dock-clearance') && buildBlob.includes('scrollable-region-focusable'));
   const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
-  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('50 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('54 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
 
   console.log('All v6.5 checks passed.');
 
@@ -1293,15 +1293,69 @@ body { background: #09090b; color: #f4f4f5; }
   assert.ok(bp79.catalogHints?.paletteId && bp79.catalogHints?.backgroundId && bp79.catalogHints?.styleId && bp79.catalogHints?.footerId, 'Expected blueprint catalogHints IDs');
   assert.ok(Array.isArray(bp79.catalogHints.lookup) && bp79.catalogHints.lookup.length === 4);
 
-  console.log('20. Testing Planck 1.0 Hadron subsystem naming across README.md, AGENTS.md, and SKILL.md...');
+  console.log('20. Testing Planck 1.2 Hadron subsystem naming, version sync, choreo-motion dock auto-tuck & v1.1 lint rules...');
   for (const docName of ['README.md', 'AGENTS.md', 'SKILL.md']) {
     const docText = fs.readFileSync(path.join(REPO_ROOT, docName), 'utf8');
-    for (const term of ['Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
+    for (const term of ['1.2 Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
       assert.ok(docText.includes(term), `Expected ${docName} to mention "${term}"`);
     }
   }
+  const pkgJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+  assert.equal(pkgJson.version, '1.2.0');
 
-  console.log('All Planck 1.0 Hadron checks passed.');
+  const cmSrc = fs.readFileSync(path.join(REPO_ROOT, 'engines', 'choreo-motion.mjs'), 'utf8');
+  const cmLines = cmSrc.trimEnd().split(/\r?\n/).length;
+  assert.ok(cmLines <= 140, `Expected choreo-motion.mjs <= 140 lines, got ${cmLines}`);
+  assert.ok(cmSrc.includes('data-auto-dock') && cmSrc.includes('data-dock-hidden'));
+
+  const v11DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v11-dirty-'));
+  try {
+    fs.writeFileSync(
+      path.join(v11DirtyDir, 'index.html'),
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="./s.css"></head><body><input type="range" min="0" max="100"><script src="./a.js"></script></body></html>`,
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(v11DirtyDir, 's.css'),
+      `.wayfinder-dock { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); }`,
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(v11DirtyDir, 'a.js'),
+      `export function copy(t) { return navigator.clipboard.writeText(t); }`,
+      'utf8',
+    );
+    const v11Lint = JSON.parse(runCli(['lint', '--dir', v11DirtyDir, '--json']));
+    const v11Rules = new Set(v11Lint.issues.map((i) => i.rule));
+    assert.ok(v11Rules.has('unconstrained-floating-dock'), `Expected unconstrained-floating-dock, got: ${Array.from(v11Rules).join(', ')}`);
+    assert.ok(v11Rules.has('inaccessible-range-or-clipboard'), `Expected inaccessible-range-or-clipboard, got: ${Array.from(v11Rules).join(', ')}`);
+  } finally {
+    fs.rmSync(v11DirtyDir, { recursive: true, force: true });
+  }
+
+  console.log('21. Testing Planck 1.2 Hadron electric-red preset, Centered Backdrop archetype & 2 new restraint lint rules...');
+  const forgeEr = JSON.parse(runCli(['forge', 'palette', '--preset', 'electric-red', '--json']));
+  assert.equal(forgeEr.allPass, true, 'Expected electric-red preset to pass all WCAG >= 4.5:1 checks');
+  assert.equal(forgeEr.palette.bg, '#fafaf6');
+  assert.equal(forgeEr.palette.ink, '#101917');
+  assert.equal(forgeEr.palette.accent, '#d52b1a');
+
+  const v12DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v12-dirty-'));
+  try {
+    fs.writeFileSync(
+      path.join(v12DirtyDir, 'index.html'),
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><header><button type="button">Pause motion</button></header><section class="hero"><h1>Title</h1><p>50 modules / 52 rules / 18 gates</p><figcaption>Input brief → Assembly → Verified UI</figcaption></section></body></html>`,
+      'utf8',
+    );
+    const v12Lint = JSON.parse(runCli(['lint', '--dir', v12DirtyDir, '--json']));
+    const v12Rules = new Set(v12Lint.issues.map((i) => i.rule));
+    assert.ok(v12Rules.has('pause-motion-chrome-slop'), `Expected pause-motion-chrome-slop, got: ${Array.from(v12Rules).join(', ')}`);
+    assert.ok(v12Rules.has('hero-telemetry-slop'), `Expected hero-telemetry-slop, got: ${Array.from(v12Rules).join(', ')}`);
+  } finally {
+    fs.rmSync(v12DirtyDir, { recursive: true, force: true });
+  }
+
+  console.log('All Planck 1.2 Hadron checks passed.');
 }
 
 runTests().catch((err) => {

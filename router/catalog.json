@@ -178,8 +178,8 @@
         "js"
       ],
       "budget_tier": "standard",
-      "tokens_est": 1135,
-      "principles_tokens_est": 763,
+      "tokens_est": 1464,
+      "principles_tokens_est": 1092,
       "compact_tokens_est": 228,
       "requires": [],
       "related": [
@@ -188,7 +188,7 @@
         "motion-choreography"
       ],
       "status": "validated",
-      "last_verified": "2026-12-25",
+      "last_verified": "2026-12-26",
       "summary": {
         "use_when": "Designing navigation, interactive controls, filters, drawers, forms, storefronts, dashboards, or any multi-section page users actually operate.",
         "skip_when": "Auditing isolated shader math or raw typography ratios without interactive controls.",
@@ -219,8 +219,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1240,
-      "principles_tokens_est": 910,
+      "tokens_est": 1234,
+      "principles_tokens_est": 905,
       "compact_tokens_est": 219,
       "requires": [],
       "related": [
@@ -229,7 +229,7 @@
         "art-direction-originality"
       ],
       "status": "validated",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-26",
       "summary": {
         "use_when": "Structuring any viewport, hero, landing page, or workspace so attention flows unmistakably without generic horizontal box stacks.",
         "skip_when": "Performing an isolated CSS color, easing, or spacing tweak on an already-locked composition.",
@@ -1375,7 +1375,7 @@
       ],
       "stack": [],
       "budget_tier": "micro",
-      "tokens_est": 832,
+      "tokens_est": 918,
       "principles_tokens_est": 633,
       "compact_tokens_est": 206,
       "requires": [],
@@ -1385,7 +1385,7 @@
         "foundation-typography"
       ],
       "status": "validated",
-      "last_verified": "2026-12-23",
+      "last_verified": "2026-12-26",
       "summary": {
         "use_when": "Reviewing headlines, eyebrows, badges, card descriptions, or micro-labels for AI-generated verbosity and fake sophistication.",
         "skip_when": "Writing purely CSS/WebGL shader logic with no UI text.",
@@ -2033,8 +2033,8 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1595,
-      "principles_tokens_est": 1113,
+      "tokens_est": 1678,
+      "principles_tokens_est": 1176,
       "compact_tokens_est": 238,
       "requires": [
         "workflow-design-process"

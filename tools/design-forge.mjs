@@ -274,6 +274,20 @@ const PRESETS = {
     rampL: [0.89, 0.73, 0.49, 0.26, 0.20, 0.98],
     rampC: [0.14, 0.19, 0.08, 0.08, 0.06, 0.01],
   },
+  'electric-red': {
+    dark: false,
+    hue: 6,
+    bg: '#fafaf6',
+    surface: '#ffffff',
+    raised: '#f0f2ee',
+    ink: '#101917',
+    muted: '#61736d',
+    accent: '#d52b1a',
+    accentInk: '#fafaf6',
+    rule: 'rgba(16, 25, 23, 0.13)',
+    ruleStrong: 'rgba(16, 25, 23, 0.24)',
+    rampHex: ['#ff3824', '#d52b1a', '#101917', '#202b27', '#61736d', '#fafaf6'],
+  },
   'gallery-bone': {
     dark: false,
     hue: 24,
@@ -2353,6 +2367,7 @@ export function forgeBriefBlueprint({
       ]
     : [
         { name: 'Quiet Void', voice: 'whisper', note: 'Single restrained title centered inside a spacious, subtly alive atmospheric backdrop (100svh, zero hero cards or clutter).' },
+        { name: 'Centered Backdrop', voice: 'refined', note: 'Enlarged brand mark (64–80px) above a centered <=6-word headline, 1 crisp sentence, and 2 CTAs over an unboxed living visual backdrop with massive whitespace.' },
         { name: 'Living Stage First', voice: 'refined', note: 'Open directly onto the interactive canvas/workbench with minimal corner typography.' },
         { name: 'Editorial Magazine Spread', voice: 'refined', note: 'Asymmetric typographic spread with shifting negative-space chapters (3–4 chapters).' },
         { name: 'Panoramic Horizon', voice: 'refined', note: '70% full-bleed atmospheric visual above a quiet bottom-hairline title strip.' },
@@ -2403,6 +2418,12 @@ export function forgeBriefBlueprint({
       'Quiet Void hero: centered whisper-scale title over living atmospheric backdrop (100svh, zero hero cards)',
       'Single open editorial plate with interactive proof or gallery strip',
       'Calm closing index and quiet 1-line colophon',
+    ],
+    [
+      'Centered Backdrop hero: enlarged brand mark, <=6-word centered title, 1 line, 2 CTAs over unboxed living artwork',
+      'Clean 2-up side-by-side comparison showcase (zero sliders, minimal captions)',
+      'Uncluttered dark negative-space chapter with 5 interactive tabs and 1 hairline readout',
+      'Minimal centered terminal install and monument closing wordmark',
     ],
     [
       'Living stage hero with minimal corner title and immediate interactive utility',
@@ -2944,7 +2965,7 @@ export function listForges() {
       name: 'palette',
       command: 'palette',
       category: 'utility',
-      flags: ['--id <curated-id>', '--preset <gallery-bone|chalk-klein|graphite-tungsten|monochrome-void|sage-mineral|obsidian-lime|cobalt-print|acid-graphite|emerald-paper|ultraviolet-noir|botanical-indigo>', '--hue <0-360>', '--harmony <neutral-signal|monochrome|split-temperature|saturated-block>', '--scheme <minimal|editorial|darkroom|hardware|swiss>', '--light', '--dark', '--out <file>', '--json'],
+      flags: ['--id <curated-id>', '--preset <gallery-bone|chalk-klein|graphite-tungsten|monochrome-void|sage-mineral|obsidian-lime|cobalt-print|acid-graphite|emerald-paper|ultraviolet-noir|botanical-indigo|electric-red>', '--hue <0-360>', '--harmony <neutral-signal|monochrome|split-temperature|saturated-block>', '--scheme <minimal|editorial|darkroom|hardware|swiss>', '--light', '--dark', '--out <file>', '--json'],
       description: 'Generates a 90/8/2 neutral-dominant OKLCH palette (or loads one of 37 curated catalog palettes via --id with 42/24/14/10/10 swatch ratios & --surface-ink decoupling), 6-stop ramp, surface scheme tokens, and WCAG >= 4.5:1 contrast checks.',
     },
     {

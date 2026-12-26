@@ -6,14 +6,14 @@ layer: foundation
 applies_to: [all]
 stack: [native, css, js]
 budget_tier: standard
-tokens_est: 1135
+tokens_est: 1464
 requires: []
 related:
   - foundation-hierarchy-composition
   - foundation-perf-a11y
   - motion-choreography
 status: validated
-last_verified: 2026-12-25
+last_verified: 2026-12-26
 ---
 
 > **Decision Header**
@@ -39,12 +39,17 @@ last_verified: 2026-12-25
 
 ### Effortless Wayfinding & Keyboard Flow
 - **Active Scroll-Spy:** Keep navigation links synchronized with the active section via `aria-current="location"` (handled cleanly by `engines/choreo-motion.mjs`).
+- **320px-Safe Floating Chrome & Smart Auto-Tuck:** Constrain fixed floating docks (`width: min(calc(100% - 1rem), ...)`), hide dock icons before shrinking labels below `13px`, auto-tuck on sustained downward scroll (`data-auto-dock`), and immediately reveal on upward scroll or `:focus-within` (never hide focused controls).
 - **Crisp Focus & Escape Dismissal:** Style `:focus-visible` with a visible `>= 2px` outline (`>= 3:1` contrast) on every interactive element. Support `Esc` and click-outside dismissal on overlays, returning focus to the trigger.
-- **Predictable Targets & Rhythm:** Maintain `>= 44px` minimum touch targets on mobile, `scroll-margin-top` matching sticky headers, `Arrow` navigation in tablists/lists, and `55–68ch` reading measure.
+- **Predictable Targets & Rhythm:** Maintain `>= 44px` minimum touch targets on mobile, `scroll-margin-top` matching sticky headers + `--dock-clearance`, `Arrow` navigation in tablists/lists, labeled `<input type="range">` controls, clipboard copy fallbacks (`textarea.select()` + `execCommand('copy')`), and `55–68ch` reading measure.
 
 ### Cognitive Breathing Room & Restraint
-- **One Primary Job Per Viewport:** Give each screen one unmistakable focal point or primary action rather than competing widgets, toolbars, and banners.
-- **Progressive Disclosure:** Tuck secondary sliders, filters, and advanced options behind calm popovers or collapsible rows instead of crowding the top bar.
+- **Dual-Visitor Hero & Eyebrows:** Give evaluators a direct proof link and returning users a direct setup link; drop repeated version eyebrows.
+- **Single-Source Metric Math:** Derive totals, percentages (`100 * (1 - selected / baseline)`), linear bar widths, and CLI strings from one state object; keep comparison rows stable.
+- **Clean 2-Up Paired Evidence:** Show real matched before/after renders side-by-side (`Without` vs `With`, minimal score delta, `<div role="dialog">` lightbox, mobile toggle `<= 680px`). Skip range-slider widgets and brief walls; distinguish eval scores from live perf and context savings.
+- **Native Reduced Motion (No Navbar Pause Slop):** Honor `prefers-reduced-motion: reduce` via `<picture>` still fallbacks and `@media`. Reserve pause buttons for full-screen autoplay video—never clutter navbars with `Pause motion` toggles.
+- **Edge-Cached Live Badges:** Render initial counts in HTML; refresh via same-origin cached endpoint (`/api/stars`, 1h TTL, fallback) instead of unauthenticated client `api.github.com` fetches.
+- **Preview-Before-Apply Setup:** Separate prerequisites from runtime deps; show dry-run preview before apply.
 
 ## Implementation Patterns
 

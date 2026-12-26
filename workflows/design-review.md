@@ -6,7 +6,7 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1595
+tokens_est: 1678
 requires: [workflow-design-process]
 related: []
 status: validated
@@ -26,7 +26,7 @@ last_verified: 2026-12-25
 
 > **Clean Build + Zero-Warning Lint != Strong Design.** Static linting (`kb_lint`) checks code hygiene only; it cannot verify composition, focal hierarchy, section continuity, visual transitions, rendered label bounds, or mobile performance.
 
-Never judge visual quality from source code alone. Render the running site in a real browser at desktop (`1440×900` / `1280×800`), tablet, and mobile (`390×844`) viewports, and actively test scroll, hover, focus, and state transitions.
+Never judge visual quality from source code alone. Render the running site in a real browser at desktop (`1440×900` / `1280×800`), tablet, mobile (`390×844`), and ultra-narrow (`320×640`) viewports, and actively test scroll, hover, focus, and state transitions.
 
 ### The 8 Separate Visual Review Questions
 Answer each individually from rendered pixels (never lump into "looks clean"):
@@ -36,8 +36,8 @@ Answer each individually from rendered pixels (never lump into "looks clean"):
 4. **Section Connection:** Does the hero hand off naturally into the next chapter, and do interactive modules belong to one unified visual world rather than feeling like bolted-on widgets?
 5. **Living Motion Check:** Does the centerpiece actually feel alive (ambient motion + `choreo-motion` reveals, pointer sheen, scroll-spy) rather than a dead static mockup?
 6. **Originality / Anti-Clone Check:** Put this side-by-side with the KB's own showcase — would someone assume both used the same house template? Confirm static SVGs visibly render (no blank `IntersectionObserver` holes).
-7. **Real-Medium Proof Check:** Are product demos built with real interactive media (`live-dom-workbench`, HiDPI `<canvas>`, or WebGL) instead of toy `<svg><rect>` flowcharts, flat cyan lane bars, or bolted-on rotary synth knobs on software tools? Are data bars `>= 3:1` and dark widget cards NOT stacked 3+ deep on pale ground?
-8. **Feel, Restraint & UX Flow:** Do all links/controls work (zero dead `href="#"`), give instant visual + `aria-live` feedback, show crisp `:focus-visible` outlines, support `Esc` dismissal, and breathe with intentional negative space?
+7. **Real-Medium Proof Check:** Are product demos built with real interactive media (`live-dom-workbench`, HiDPI `<canvas>`, or WebGL) instead of toy `<svg><rect>` flowcharts, flat cyan lane bars, or bolted-on rotary synth knobs on software tools? Are before/after comparisons genuine paired artifacts with honest provenance and single-source metric math (no stale global badges or non-linear bars)?
+8. **Feel, Restraint & UX Flow:** Do all links/controls work (zero dead `href="#"`), give instant visual + `aria-live` feedback, show crisp `:focus-visible` outlines, support `Esc` dismissal, fit cleanly at `320×640` (including fixed docks), include labeled range inputs + clipboard fallback, provide a pause control for sustained ambient motion, and breathe with intentional negative space?
 
 ### The 5-Axis Critique Audit
 1. **Art-Direction Alignment:** Does the rendered result genuinely match the 6-axis brief locked in [design-process.md](./design-process.md), or did it drift back toward a generic SaaS template?
@@ -53,7 +53,7 @@ Answer each individually from rendered pixels (never lump into "looks clean"):
 ### Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)
 - [ ] **Art-Director Awe Gate (Above-the-Fold & Full-Page):** Hide the text mentally on `desktop-1440-fold`—does the centerpiece command silhouette, lighting, and focal magnetism? Zoom out on `desktop-1440-full`—is there clear musical pacing (silent rest vs. monumental peaks) rather than stacked widget boxes or warm-beige/terracotta Gen-4 editorial uniform?
 - [ ] **Radical Revision Mandate:** If the result reads like a polite docs datasheet or stacked HTML cards, redesign its spatial metaphor or switch to whole-canvas transformation before delivery.
-- [ ] **Automated Browser, Font & Planck 1.0 Hadron · Photon Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow, `0` `axe-core` violations, `missingDeclaredFonts: []`, and all **18 `v7QualityGates`** green (incl. `uxFocusReady`, `cleanLaptopFold`, `noFixedChromeOverlap`, `noInvisibleVisuals`, `zeroSmallTouchTargets`, `noClippedTextOrElements`, `goodCls`). Run **Electron** (`kb_lint`, 50 rules, hygiene-only) as the floor before **Photon** browser QA.
+- [ ] **Automated Browser, Font & Planck 1.2 Hadron · Photon Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow (incl. `320×640`), `0` `axe-core` violations, `missingDeclaredFonts: []`, and all **18 `v7QualityGates`** green (incl. `uxFocusReady`, `cleanLaptopFold`, `noFixedChromeOverlap`, `noInvisibleVisuals`, `zeroSmallTouchTargets`, `noClippedTextOrElements`, `goodCls`). Run **Electron** (`kb_lint`, 54 rules + 5 workshop detectors = 59 checks, hygiene-only) as the floor before **Photon** browser QA.
 - [ ] **Performance & Accessibility:** Smooth ~60fps pacing, Lighthouse mobile target `>= 90` (rerun after layout or bundle refactors), visible focus rings, `inert`/`hidden` on closed drawers, accessible ARIA labels, and `>= 4.5:1` contrast even on muted copy.
 - [ ] **Honest Verification Ledger (Mandatory Handoff):** Separate **Verified** claims (exact tool, viewports, measure/Lighthouse scores) from **Unverified** claims. If browser testing, scroll transitions, rendered label placement, or a post-refactor Lighthouse mobile rerun was skipped or delegated to the user, explicitly list every unverified visual, interaction, and performance item; never imply visual or performance sign-off from build + lint alone.
 
