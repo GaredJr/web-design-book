@@ -3,6 +3,7 @@
  * lint-slop.mjs — Zero-dependency, <50ms, 0-LLM-token visual/copy slop linter.
  * Scans HTML, CSS, JS, and MJS files inside a build directory for common
  * anti-patterns, missing web fonts, accessibility defects, and AI uniforms.
+ * 59 static rules + 5 workshop detectors = 64 checks.
  *
  * Node >= 18, zero external dependencies.
  */
@@ -376,6 +377,106 @@ function hasRoleListWithButton(html) {
     }
   }
   return issues;
+}
+
+const SPOTLIGHT_ARIA_PREFIX_RE = /^(feature|spotlight|select|view|show)\b[\s:\u2013\u2014-]*/i;
+
+function stripMarkupToVisibleText(innerHtml) {
+  return innerHtml
+    .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, ' ')
+    .replace(/<span\b[^>]*class\s*=\s*["'][^"']*\b(?:sr-only|visually-hidden)\b[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkSpotlightAriaMismatch(ariaLabel, visibleText) {
+  const trimmedAria = ariaLabel.trim();
+  const pm = SPOTLIGHT_ARIA_PREFIX_RE.exec(trimmedAria);
+  if (!pm) return false;
+  const kw = pm[1].toLowerCase();
+  if (kw !== 'spotlight' && !/^(?:feature|select|view|show)\s+/i.test(trimmedAria)) return false;
+  const vis = visibleText.trim();
+  const visAlnum = vis.replace(/\$\{[^}]*\}/g, 'X').replace(/[^a-z0-9]/gi, '');
+  if (visAlnum.length < 1) return false;
+  const normVis = vis.toLowerCase();
+  if (normVis.startsWith(kw)) return false;
+  const normAria = trimmedAria.toLowerCase().replace(/\s+/g, ' ').trim();
+  if (normAria.startsWith(normVis)) return false;
+  return true;
+}
+
+function scanJsSpotlightAria(jsSrc, raw, file, baseOffset, add) {
+  const cleanJs = stripJsComments(jsSrc);
+  const seen = new Set();
+
+  const btnOrTabRe = /<(?:(button)\b([^>]*)|([a-z][a-z0-9-]*)\b([^>]*\brole\s*=\s*["']tab["'][^>]*))>/gi;
+  const blocks = findNestedElements(cleanJs, btnOrTabRe, (m) => m[1] || m[3]);
+  for (const b of blocks) {
+    const attrs = (b.match[2] ?? b.match[4] ?? '').replace(/\\(["'])/g, '$1');
+    const ariaM = /\baria-label\s*=\s*["']([^"']+)["']/i.exec(attrs);
+    if (!ariaM) continue;
+    const vis = stripMarkupToVisibleText(b.inner.replace(/\\(["'])/g, '$1'));
+    if (checkSpotlightAriaMismatch(ariaM[1], vis)) {
+      const absIdx = baseOffset + b.index;
+      const key = `tpl:${absIdx}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      add(
+        'spotlight-aria-label-mismatch',
+        'warning',
+        file,
+        lineNumberAt(raw, absIdx),
+        `aria-label="${ariaM[1].trim()}" uses a Feature/Spotlight/Select/View/Show prefix while visible text "${vis.slice(0, 40)}" does not (WCAG 2.5.3 label-content-name-mismatch risk). Start aria-label with the visible text verbatim or omit redundant aria-label.`,
+        snippetAt(raw, absIdx),
+      );
+    }
+  }
+
+  const setAttrRe = /(?:([a-zA-Z_$][\w$.]*)\.)?setAttribute\(\s*['"]aria-label['"]\s*,\s*(`(?:\\.|[^`])*`|'(?:\\.|[^'])*'|"(?:\\.|[^"])*")\s*\)/g;
+  let sam;
+  while ((sam = setAttrRe.exec(cleanJs)) !== null) {
+    const receiver = sam[1] || '';
+    const ariaVal = sam[2].slice(1, -1).trim();
+    const pm = SPOTLIGHT_ARIA_PREFIX_RE.exec(ariaVal);
+    if (!pm) continue;
+    const kw = pm[1].toLowerCase();
+    if (kw !== 'spotlight' && !/^(?:feature|select|view|show)\s+/i.test(ariaVal)) continue;
+
+    if (receiver) {
+      const escRec = receiver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const winStart = Math.max(0, sam.index - 320);
+      const winEnd = Math.min(cleanJs.length, sam.index + sam[0].length + 320);
+      const ctx = cleanJs.slice(winStart, winEnd);
+      const innerRe = new RegExp(`${escRec}\\.innerHTML\\s*=\\s*(\`(?:\\\\.|[^\`])*\`|'(?:\\\\.|[^'])*'|"(?:\\\\.|[^"])*")`);
+      const textRe = new RegExp(`${escRec}\\.textContent\\s*=\\s*(\`(?:\\\\.|[^\`])*\`|'(?:\\\\.|[^'])*'|"(?:\\\\.|[^"])*")`);
+      const innerM = innerRe.exec(ctx);
+      const textM = textRe.exec(ctx);
+      if (textM) {
+        const txtVal = textM[1].slice(1, -1).trim();
+        if (txtVal.toLowerCase().startsWith(kw)) continue;
+      } else if (innerM) {
+        const innerVis = stripMarkupToVisibleText(innerM[1].slice(1, -1));
+        const innerAlnum = innerVis.replace(/\$\{[^}]*\}/g, 'X').replace(/[^a-z0-9]/gi, '');
+        if (innerAlnum.length < 1) continue;
+        if (innerVis.toLowerCase().startsWith(kw)) continue;
+      }
+    }
+
+    const absIdx = baseOffset + sam.index;
+    const key = `set:${absIdx}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    add(
+      'spotlight-aria-label-mismatch',
+      'warning',
+      file,
+      lineNumberAt(raw, absIdx),
+      `setAttribute('aria-label', "${ariaVal.slice(0, 60)}") uses a Feature/Spotlight/Select/View/Show prefix that can mismatch visible button/tab text (WCAG 2.5.3 label-content-name-mismatch). Start aria-label with the visible text verbatim or omit redundant aria-label.`,
+      snippetAt(raw, absIdx),
+    );
+  }
 }
 
 export function lintBuildDir(dirPath) {
@@ -1077,9 +1178,12 @@ export function lintBuildDir(dirPath) {
       const inlineScriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
       let ism;
       while ((ism = inlineScriptRe.exec(noComments)) !== null) {
-        if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|createSpring/i.test(ism[1] || '')) {
+        const scriptBody = ism[1] || '';
+        if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|createSpring/i.test(scriptBody)) {
           hasLivingMotion = true;
         }
+        const scriptOffset = ism.index + ism[0].indexOf(scriptBody);
+        scanJsSpotlightAria(scriptBody, raw, file, scriptOffset, add);
       }
       const navBlocks = findNestedElements(noComments, /<(nav)\b[^>]*>/gi, (m) => m[1]);
       const buttonMatches = noComments.match(/<button\b/gi) || [];
@@ -1517,6 +1621,44 @@ export function lintBuildDir(dirPath) {
         }
       }
 
+      // 58. v1.6 spotlight-aria-label-mismatch (WCAG 2.5.3 prefix mismatch on buttons/tabs)
+      const htmlNoScripts = noComments.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, maskKeepNewlines);
+      const btnOrTabBlocks = findNestedElements(
+        htmlNoScripts,
+        /<(?:(button)\b([^>]*)|([a-z][a-z0-9-]*)\b([^>]*\brole\s*=\s*["']tab["'][^>]*))>/gi,
+        (m) => m[1] || m[3],
+      );
+      for (const bt of btnOrTabBlocks) {
+        const tag = (bt.match[1] || bt.match[3]).toLowerCase();
+        const attrs = bt.match[2] ?? bt.match[4] ?? '';
+        const ariaMatch = /\baria-label\s*=\s*["']([^"']+)["']/i.exec(attrs);
+        if (!ariaMatch) continue;
+        const vis = stripMarkupToVisibleText(bt.inner);
+        if (checkSpotlightAriaMismatch(ariaMatch[1], vis)) {
+          add(
+            'spotlight-aria-label-mismatch',
+            'warning',
+            file,
+            lineNumberAt(raw, bt.index),
+            `aria-label="${ariaMatch[1].trim()}" on <${tag}> uses a Feature/Spotlight/Select/View/Show prefix while visible text "${vis.slice(0, 40)}" does not (WCAG 2.5.3 label-content-name-mismatch risk). Start aria-label with the visible text verbatim or omit redundant aria-label.`,
+            snippetAt(raw, bt.index),
+          );
+        }
+      }
+
+      // 59. v1.6 missing-favicon-link (prevent desktop /favicon.ico 404 console errors)
+      const headMatch = /<head\b[^>]*>/i.exec(noComments);
+      if (headMatch && !/<link[^>]*\brel\s*=\s*["'][^"']*icon[^"']*["']/i.test(noComments)) {
+        add(
+          'missing-favicon-link',
+          'warning',
+          file,
+          lineNumberAt(raw, headMatch.index),
+          'HTML <head> is missing a <link rel="icon" ...> favicon declaration (prevents desktop /favicon.ico 404 console errors).',
+          snippetAt(raw, headMatch.index),
+        );
+      }
+
       // 33. v7.5 accumulators for corpus-wide checks
       const h2Matches = htmlNoTemplates.match(/<h2\b/gi);
       if (h2Matches) totalH2Count += h2Matches.length;
@@ -1569,6 +1711,8 @@ export function lintBuildDir(dirPath) {
           snippetAt(raw, dam2.index),
         );
       }
+      // v1.6 Rule 58: spotlight-aria-label-mismatch in JS template literals & setAttribute
+      scanJsSpotlightAria(raw, raw, file, 0, add);
       if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|mountChoreoMotion|mountCanvasStage|mountDomWorkbench|createSpring/i.test(raw)) {
         hasLivingMotion = true;
       }

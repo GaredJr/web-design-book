@@ -1,5 +1,10 @@
 #!/usr/bin/env node
 import {
+  DESIGN_DIRECTOR_QUESTIONS,
+  ENGINEERING_FLOOR,
+  MOTION_RECIPE,
+  TURN_DISCIPLINE,
+  VALID_ROUTE_MODES,
   getChecklist,
   getCraftEngine,
   getDocById,
@@ -31,7 +36,7 @@ import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '1.5.0',
+  version: '1.6.0',
 };
 
 const TOOLS = [
@@ -71,12 +76,12 @@ const TOOLS = [
         },
         mode: {
           type: 'string',
-          enum: ['lite', 'standard', 'deep'],
-          description: 'Adaptive retrieval tier: lite (3-5k, prototypes/tweaks), standard (8-12k, full builds), deep (20-35k, flagship).',
+          enum: ['lite', 'standard', 'deep', 'audit'],
+          description: 'Adaptive execution mode: lite (<=4.5k chars, quick edits/prototypes), standard (<=8.5k chars, full builds with blueprint + inline motionRecipe), deep (<=15k chars, flagship with full engine + kb_visual_refs), audit (<=4.5k chars, critique/refinement with 5 Design-Director questions).',
         },
         bundle: {
           type: 'boolean',
-          description: 'When true (recommended), returns routed compact docs + 3-direction blueprint + matched palette + primary craft engine in ONE single MCP turn instead of 4-5 round-trips.',
+          description: 'When true (recommended), returns routed compact docs + opinionated blueprint + palette + turnDiscipline (plus inline motionRecipe in standard, full trimmed engine in deep, or 5 Design-Director questions in audit) in ONE MCP turn.',
         },
         domain: {
           type: 'string',
@@ -365,7 +370,7 @@ const TOOLS = [
   {
     name: 'kb_lint',
     description:
-      'Run the zero-token <70ms static anti-slop linter (57 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, feel, UX flow, demo authenticity, or performance review). Returns compact JSON by default to avoid multi-turn truncation.',
+      'Run the zero-token <70ms static anti-slop linter (59 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, feel, UX flow, demo authenticity, or performance review). Returns compact JSON by default to avoid multi-turn truncation.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -401,10 +406,16 @@ function handleToolCall(params) {
 
   try {
     if (name === 'kb_route') {
-      const effectiveMode = ['lite', 'standard', 'deep'].includes(String(args.mode || '').toLowerCase())
-        ? String(args.mode).toLowerCase()
-        : '';
-      const modeBudget = effectiveMode === 'lite' ? 'micro' : effectiveMode === 'deep' ? 'deep' : effectiveMode === 'standard' ? 'standard' : '';
+      const rawMode = String(args.mode || '').toLowerCase();
+      const effectiveMode = VALID_ROUTE_MODES.includes(rawMode) ? rawMode : '';
+      const modeBudget =
+        effectiveMode === 'lite' || effectiveMode === 'audit'
+          ? 'micro'
+          : effectiveMode === 'deep'
+            ? 'deep'
+            : effectiveMode === 'standard'
+              ? 'standard'
+              : '';
       const isBundle = Boolean(args.bundle);
       const routed = routeTask({
         task: args.task || '',
@@ -422,61 +433,172 @@ function handleToolCall(params) {
         };
       }
       const cache = loadCompactCache();
+      const readCompactText = (docId) => {
+        let text = cache?.docs?.[docId];
+        if (!text) {
+          const fullDoc = getDocById(docId);
+          text = fullDoc ? sliceDocument(fullDoc, 'compact') : '';
+        }
+        return text;
+      };
+      const bundleMode = effectiveMode || 'standard';
+
+      if (bundleMode === 'audit') {
+        const auditIds = ['anti-pattern-clean-ai', 'workflow-design-review'];
+        const bundledDocs = auditIds.map((id) => ({ id, text: readCompactText(id) }));
+        const payload = {
+          mode: 'audit',
+          budget: routed.budget,
+          budget_cap: routed.budget_cap,
+          total_tokens_est: routed.total_tokens_est,
+          archetype: routed.archetype,
+          recommended_engines: [],
+          turnDiscipline: TURN_DISCIPLINE,
+          bundledDocs,
+          critiqueQuestions: DESIGN_DIRECTOR_QUESTIONS,
+          nextSteps: [
+            'Run kb_lint({ dir }) (59 static rules, hygiene-only floor).',
+            'Run node eval/measure.mjs --dir <build> --out <qa> (18 v7QualityGates + axe across 1280px/390px/320px).',
+            'Inspect rendered screenshots against all 5 Design-Director Critique Questions before fixing.',
+          ],
+        };
+        return {
+          content: [{ type: 'text', text: JSON.stringify(payload) }],
+        };
+      }
+
       const bpFull = forgeBriefBlueprint({
         archetype: routed.archetype === 'unspecified' ? (args.archetype || 'marketing') : routed.archetype,
         domain: args.domain || args.task || '',
         seed: typeof args.seed === 'number' ? args.seed : 1,
       });
-      const bundleMode = effectiveMode || 'standard';
-      // In lite/standard bundles, blueprint already embeds the process/brief structure; skip workflow-design-process to cut duplicate chars.
-      const bundleDocIds = (routed.docs || []).filter((d) =>
-        bundleMode === 'deep' || d.id !== 'workflow-design-process'
-      );
-      const bundledDocs = [];
-      for (const d of bundleDocIds) {
-        let text = cache?.docs?.[d.id];
-        if (!text) {
-          const fullDoc = getDocById(d.id);
-          text = fullDoc ? sliceDocument(fullDoc, 'compact') : '';
+
+      const pickBundleDocs = () => {
+        const filtered = (routed.docs || []).filter(
+          (d) => bundleMode === 'deep' || (d.id !== 'workflow-design-process' && d.id !== 'art-direction-axes-brief')
+        );
+        if (bundleMode === 'deep') {
+          const priorityRank = (d) => {
+            if (d.layer === 'archetype') return 0;
+            if (d.id === 'foundation-ux-flow' || d.id === 'foundation-perf-a11y') return 1;
+            if (d.id === 'anti-pattern-clean-ai' || d.id === 'art-direction-originality') return 2;
+            if (d.layer === 'workflow' || d.id === 'art-direction-axes-brief') return 4;
+            return 3;
+          };
+          const prioritized = filtered.slice().sort((a, b) => priorityRank(a) - priorityRank(b));
+          return prioritized.slice(0, 5).map((d) => ({ id: d.id, text: readCompactText(d.id) }));
         }
-        bundledDocs.push({ id: d.id, text });
-      }
-      const blueprint = {
-        archetype: bpFull.archetype,
-        domain: bpFull.domain,
-        compositionDirections: bpFull.compositionDirections.map(({ id, name, structure, polarity }) => ({ id, name, structure, polarity })),
-        selectedDirection: { id: bpFull.selectedDirection.id, name: bpFull.selectedDirection.name },
-        directionInstruction: 'Pick best of 3 compositionDirections by structure, never color/radius swap.',
-        typeVoice: bpFull.typeVoice,
-        colorWorld: bpFull.colorWorld,
-        navArchitecture: bpFull.navArchitecture,
-        chapters: bpFull.chapters,
-        bans: bpFull.bans.slice(0, 4),
+        // lite & standard: max 2 highest-signal compact docs (archetype + ux/perf)
+        const chosenIds = [];
+        const archDoc = filtered.find((d) => d.layer === 'archetype');
+        if (archDoc) chosenIds.push(archDoc.id);
+        const uxOrPerf =
+          filtered.find((d) => d.id === 'foundation-ux-flow' || d.id === 'foundation-perf-a11y') ||
+          (cache?.docs?.['foundation-ux-flow'] ? { id: 'foundation-ux-flow' } : null) ||
+          (cache?.docs?.['foundation-perf-a11y'] ? { id: 'foundation-perf-a11y' } : null);
+        if (uxOrPerf && !chosenIds.includes(uxOrPerf.id)) chosenIds.push(uxOrPerf.id);
+        for (const d of filtered) {
+          if (chosenIds.length >= 2) break;
+          if (!chosenIds.includes(d.id)) chosenIds.push(d.id);
+        }
+        return chosenIds.slice(0, 2).map((id) => ({ id, text: readCompactText(id) }));
       };
+
+      const bundledDocs = pickBundleDocs();
+      const selDir = bpFull.selectedDirection || {};
+      const allDirs = Array.isArray(bpFull.compositionDirections) ? bpFull.compositionDirections : [];
+      const fallbackSkeleton = bpFull.wireframeSkeleton || selDir.wireframeSkeleton || selDir.structure || '';
+      const fallbackType = bpFull.brandTypography || selDir.brandTypography || bpFull.typeVoice || '';
+
+      const blueprint =
+        bundleMode === 'lite'
+          ? {
+              archetype: bpFull.archetype,
+              domain: bpFull.domain,
+              selectedDirection: { id: selDir.id, name: selDir.name, polarity: selDir.polarity },
+              wireframeSkeleton: fallbackSkeleton,
+              brandTypography: fallbackType,
+              ...(bpFull.categoryDefaultToBreak ? { categoryDefaultToBreak: bpFull.categoryDefaultToBreak } : {}),
+            }
+          : bundleMode === 'standard'
+            ? {
+                archetype: bpFull.archetype,
+                domain: bpFull.domain,
+                compositionDirections: allDirs.map(({ id, name, polarity, wireframeSkeleton, brandTypography, structure }) => ({
+                  id,
+                  name,
+                  polarity,
+                  ...(wireframeSkeleton ? { wireframeSkeleton } : { structure }),
+                  ...(brandTypography ? { brandTypography } : {}),
+                })),
+                selectedDirection: { id: selDir.id, name: selDir.name, polarity: selDir.polarity },
+                directionInstruction: 'Pick best of 3 compositionDirections by structure, never color/radius swap.',
+                wireframeSkeleton: fallbackSkeleton,
+                brandTypography: fallbackType,
+                ...(bpFull.categoryDefaultToBreak ? { categoryDefaultToBreak: bpFull.categoryDefaultToBreak } : {}),
+                ...(Array.isArray(bpFull.commercialUx) ? { commercialUx: bpFull.commercialUx } : {}),
+                colorWorld: bpFull.colorWorld,
+                bans: Array.isArray(bpFull.bans) ? bpFull.bans.slice(0, 3) : [],
+              }
+            : {
+                archetype: bpFull.archetype,
+                domain: bpFull.domain,
+                compositionDirections: allDirs.map(({ id, name, structure, polarity, wireframeSkeleton, brandTypography }) => ({
+                  id,
+                  name,
+                  structure,
+                  polarity,
+                  ...(wireframeSkeleton ? { wireframeSkeleton } : {}),
+                  ...(brandTypography ? { brandTypography } : {}),
+                })),
+                selectedDirection: { id: selDir.id, name: selDir.name, polarity: selDir.polarity },
+                directionInstruction: 'Pick best of 3 compositionDirections by structure, never color/radius swap.',
+                wireframeSkeleton: fallbackSkeleton,
+                brandTypography: fallbackType,
+                ...(bpFull.categoryDefaultToBreak ? { categoryDefaultToBreak: bpFull.categoryDefaultToBreak } : {}),
+                ...(Array.isArray(bpFull.commercialUx) ? { commercialUx: bpFull.commercialUx } : {}),
+                typeVoice: bpFull.typeVoice,
+                colorWorld: bpFull.colorWorld,
+                navArchitecture: bpFull.navArchitecture,
+                chapters: bpFull.chapters,
+                bans: Array.isArray(bpFull.bans) ? bpFull.bans.slice(0, 4) : [],
+              };
+
       const palRaw = forgePalette({
         preset: bpFull.colorWorld.preset,
         scheme: bpFull.colorWorld.scheme,
         harmony: bpFull.colorWorld.harmony,
       });
-      const palette = {
-        preset: palRaw.preset,
-        polarity: palRaw.polarity,
-        palette: palRaw.palette,
-        css: palRaw.css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim(),
-      };
+      const compactPalCss = palRaw.css
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\s*\n\s*/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      const palette =
+        bundleMode === 'lite'
+          ? { preset: palRaw.preset, polarity: palRaw.polarity, palette: palRaw.palette }
+          : { preset: palRaw.preset, polarity: palRaw.polarity, palette: palRaw.palette, css: compactPalCss };
+
       const payload = {
         mode: bundleMode,
         budget: routed.budget,
         budget_cap: routed.budget_cap,
         total_tokens_est: routed.total_tokens_est,
         archetype: routed.archetype,
-        recommended_engines: routed.recommended_engines || [],
+        recommended_engines: bundleMode === 'deep' ? routed.recommended_engines || [] : [],
+        turnDiscipline: TURN_DISCIPLINE,
         bundledDocs,
         blueprint,
         palette,
-        visualRefsPolicy: 'Skip kb_visual_refs unless mode==="deep".',
+        ...(bundleMode === 'lite' ? { engineeringFloor: ENGINEERING_FLOOR } : {}),
+        ...(bundleMode === 'standard' ? { motionRecipe: MOTION_RECIPE } : {}),
+        visualRefsPolicy:
+          bundleMode === 'deep'
+            ? 'Call kb_visual_refs({ mood, archetype, limit: 3 }) for moodboard grounding.'
+            : 'Skip kb_visual_refs unless mode==="deep".',
       };
-      if (bundleMode !== 'lite') {
+
+      if (bundleMode === 'deep') {
         const primaryEngineName = routed.recommended_engines?.[0] || 'choreo-motion';
         try {
           const eng = getCraftEngine(primaryEngineName);
@@ -492,7 +614,12 @@ function handleToolCall(params) {
         } catch {
           // Omit engine cleanly if lookup fails
         }
+        // Keep deep bundle strictly <= 15,000 chars without truncating engine code mid-syntax.
+        while (JSON.stringify(payload).length > 15000 && payload.bundledDocs.length > 2) {
+          payload.bundledDocs.pop();
+        }
       }
+
       return {
         content: [{ type: 'text', text: JSON.stringify(payload) }],
       };

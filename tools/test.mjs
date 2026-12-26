@@ -68,7 +68,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '1.5.0');
+    assert.equal(init.result.serverInfo.version, '1.6.0');
 
     notify('notifications/initialized');
 
@@ -618,7 +618,7 @@ async function runTests() {
   const cleanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-clean-'));
   try {
     fs.writeFileSync(path.join(cleanDir, 'tokens.css'), forgeFoundationCli.css, 'utf8');
-    fs.writeFileSync(path.join(cleanDir, 'index.html'), `<!doctype html><html><head>${forgeFoundationCli.googleFontsHtml}<link rel="stylesheet" href="tokens.css"></head><body><h1>Clean Forge</h1></body></html>`, 'utf8');
+    fs.writeFileSync(path.join(cleanDir, 'index.html'), `<!doctype html><html><head><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23111%27/%3E%3C/svg%3E">${forgeFoundationCli.googleFontsHtml}<link rel="stylesheet" href="tokens.css"></head><body><h1>Clean Forge</h1></body></html>`, 'utf8');
     const cleanLint = JSON.parse(runCli(['lint', '--dir', cleanDir, '--json']));
     assert.equal(cleanLint.ok, true);
     assert.equal(cleanLint.errorCount, 0);
@@ -722,7 +722,7 @@ async function runTests() {
     const ar = forgeIconsCli.icons['arrow-right'];
     fs.writeFileSync(
       path.join(v63CleanDir, 'index.html'),
-      `<!doctype html><html><head><title>Clean</title></head><body>
+      `<!doctype html><html><head><title>Clean</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23111%27/%3E%3C/svg%3E"></head><body>
 <header><span class="brand__mark">${bm}</span><nav><a href="#a">One</a><a href="#b">Two</a></nav><a class="btn" href="#c">${ar}Go</a></header>
 <section><h1>Clean Headline</h1></section>
 <section><button>Filter</button></section>
@@ -768,7 +768,7 @@ async function runTests() {
   try {
     fs.writeFileSync(
       path.join(v64CleanDir, 'index.html'),
-      `<!doctype html><html><head><title>Varied</title></head><body>
+      `<!doctype html><html><head><title>Varied</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23111%27/%3E%3C/svg%3E"></head><body>
 <section class="hero-stage"><h1>Bold Title</h1></section>
 <section class="band-dark"><h2>A</h2></section>
 <section class="band-split"><h2>B</h2></section>
@@ -840,7 +840,7 @@ async function runTests() {
   try {
     fs.writeFileSync(
       path.join(v65CleanDir, 'index.html'),
-      `<!doctype html><html><head><title>Clean</title></head><body>
+      `<!doctype html><html><head><title>Clean</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23111%27/%3E%3C/svg%3E"></head><body>
 <div role="region" aria-label="Pipeline"></div>
 <div role="tabpanel">Panel</div>
 <svg class="monument-wordmark"></svg>
@@ -860,7 +860,7 @@ async function runTests() {
   const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
   assert.ok(buildBlob.includes('--dock-clearance') && buildBlob.includes('scrollable-region-focusable'));
   const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
-  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('57 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('59 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
 
   console.log('All v6.5 checks passed.');
 
@@ -901,7 +901,7 @@ async function runTests() {
     fs.writeFileSync(path.join(v66CleanDir, 'styles.css'), '@keyframes drift { from { opacity: 0.9; } to { opacity: 1; } }', 'utf8');
     fs.writeFileSync(
       path.join(v66CleanDir, 'index.html'),
-      `<!doctype html><html><head><title>Alive</title><link rel="stylesheet" href="styles.css"></head><body>
+      `<!doctype html><html><head><title>Alive</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23111%27/%3E%3C/svg%3E"><link rel="stylesheet" href="styles.css"></head><body>
 <header><nav><a href="#a">${ic}One</a><a href="#b">${ic}Two</a><a href="#c">${ic}Three</a></nav></header>
 <section><h1>Title</h1></section>
 <section><button aria-label="Prev frame (step back)">Prev frame</button></section>
@@ -1023,7 +1023,7 @@ body { background: #fbfaf8; color: #16181d; }
     );
     fs.writeFileSync(
       path.join(v7CleanDir, 'index.html'),
-      `<!doctype html><html><head><title>V7 Clean</title><link rel="stylesheet" href="app.css"></head><body class="has-bottom-dock">
+      `<!doctype html><html><head><title>V7 Clean</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23111%27/%3E%3C/svg%3E"><link rel="stylesheet" href="app.css"></head><body class="has-bottom-dock">
 <nav class="bottom-dock"><a href="#a">${ic}Workbench</a><a href="#b">${ic}Benchmarks</a><a href="#c">${ic}Install</a></nav>
 <section class="hero-fold"><h1>Trace builds directly on disk</h1><canvas width="640" height="320"></canvas></section>
 <section class="workbench-band"><h2>Inspect every syscall row interactively</h2><button>Filter</button></section>
@@ -1129,7 +1129,7 @@ html, body { overflow-x: clip; background: #101216; color: #f4f6f9; }
     );
     fs.writeFileSync(
       path.join(v71CleanDir, 'index.html'),
-      `<!doctype html><html><head><title>V71 Clean</title><link rel="stylesheet" href="styles.css"></head><body>
+      `<!doctype html><html><head><title>V71 Clean</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23111%27/%3E%3C/svg%3E"><link rel="stylesheet" href="styles.css"></head><body>
 <div role="dialog" id="bag-drawer">Bag</div>
 <section><div class="split-grid"><h1>Build graphs inspected live</h1><div class="cmd-strip"><code tabindex="0">tool run</code></div></div></section>
 <section class="workbench-band"><h2>Explore every target row</h2></section>
@@ -1245,7 +1245,7 @@ body { background: #09090b; color: #f4f4f5; }
     );
     fs.writeFileSync(
       path.join(v75CleanDir, 'index.html'),
-      `<!doctype html><html><head><title>Quiet Void</title><link rel="stylesheet" href="styles.css"></head><body>
+      `<!doctype html><html><head><title>Quiet Void</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23111%27/%3E%3C/svg%3E"><link rel="stylesheet" href="styles.css"></head><body>
 <header><nav><a href="#work" data-spy-link>${ic}Work</a><a href="#index" data-spy-link>${ic}Index</a><a href="#contact" data-spy-link>${ic}Contact</a></nav></header>
 <section class="hero-fold" data-band><h1>Still objects in quiet light</h1><input type="search" aria-label="Filter archive"></section>
 <section id="work" data-band><h2>Selected studies</h2><div aria-live="polite" id="status"></div></section>
@@ -1293,15 +1293,15 @@ body { background: #09090b; color: #f4f4f5; }
   assert.ok(bp79.catalogHints?.paletteId && bp79.catalogHints?.backgroundId && bp79.catalogHints?.styleId && bp79.catalogHints?.footerId, 'Expected blueprint catalogHints IDs');
   assert.ok(Array.isArray(bp79.catalogHints.lookup) && bp79.catalogHints.lookup.length === 4);
 
-  console.log('20. Testing Planck 1.5 Hadron subsystem naming, version sync, choreo-motion dock auto-tuck & v1.1 lint rules...');
+  console.log('20. Testing Planck 1.6 Hadron subsystem naming, version sync, choreo-motion dock auto-tuck & v1.1 lint rules...');
   for (const docName of ['README.md', 'AGENTS.md', 'SKILL.md']) {
     const docText = fs.readFileSync(path.join(REPO_ROOT, docName), 'utf8');
-    for (const term of ['1.5 Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
+    for (const term of ['1.6 Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
       assert.ok(docText.includes(term), `Expected ${docName} to mention "${term}"`);
     }
   }
   const pkgJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkgJson.version, '1.5.0');
+  assert.equal(pkgJson.version, '1.6.0');
 
   const cmSrc = fs.readFileSync(path.join(REPO_ROOT, 'engines', 'choreo-motion.mjs'), 'utf8');
   const cmLines = cmSrc.trimEnd().split(/\r?\n/).length;
@@ -1355,8 +1355,8 @@ body { background: #09090b; color: #f4f4f5; }
     fs.rmSync(v12DirtyDir, { recursive: true, force: true });
   }
 
-  console.log('22. Testing Planck 1.5 Hadron 1-shot bundle route, 3-direction blueprint, compact lint & Rules 55-57...');
-  // Verify MCP 1-shot bundle route (standard + lite) and compact kb_lint default
+  console.log('22. Testing Planck 1.6 Hadron 1-shot bundle route (standard/deep/lite), 3-direction blueprint, compact lint & Rules 55-57...');
+  // Verify MCP 1-shot bundle route (standard + deep + lite + audit) and compact kb_lint default
   const mcpChild = spawn(process.execPath, [path.join(REPO_ROOT, 'tools', 'kb-mcp.mjs')], {
     cwd: os.tmpdir(),
     stdio: ['pipe', 'pipe', 'pipe'],
@@ -1396,17 +1396,18 @@ body { background: #09090b; color: #f4f4f5; }
     assert.ok(stdBundle.blueprint?.selectedDirection?.id);
     assert.notEqual(stdBundle.blueprint?.colorWorld?.preset, 'obsidian-lime', 'obsidian-lime must be retired from blueprint defaults');
     assert.ok(stdBundle.palette?.css && stdBundle.palette?.palette?.bg);
-    assert.ok(stdBundle.recommended_engines.includes('choreo-motion'), 'standard ecommerce route must recommend choreo-motion');
-    assert.equal(stdBundle.engine?.name, 'choreo-motion');
-    assert.ok(stdBundleRes.result.content[0].text.length <= 14000, `standard bundle too large: ${stdBundleRes.result.content[0].text.length} chars`);
+    assert.equal(stdBundle.recommended_engines.length, 0, 'standard bundle must have zero unbundled engine chase (recommended_engines.length === 0)');
+    assert.equal(stdBundle.engine, undefined, 'standard bundle must use inline motionRecipe instead of full engine dump');
+    assert.ok(stdBundle.motionRecipe, 'standard bundle must include inline motionRecipe');
+    assert.ok(stdBundleRes.result.content[0].text.length <= 8500, `standard bundle too large: ${stdBundleRes.result.content[0].text.length} chars`);
 
-    const saasBundleRes = await mcpCall(5, 'tools/call', {
+    const saasDeepRes = await mcpCall(5, 'tools/call', {
       name: 'kb_route',
-      arguments: { task: 'CLI observability tool', archetype: 'saas', domain: 'CLI observability tool', mode: 'standard', bundle: true },
+      arguments: { task: 'CLI observability tool', archetype: 'saas', domain: 'CLI observability tool', mode: 'deep', bundle: true },
     });
-    assert.ok(!saasBundleRes.result.isError);
-    const saasBundle = JSON.parse(saasBundleRes.result.content[0].text);
-    assert.equal(saasBundle.engine?.name, 'live-dom-workbench', 'saas CLI bundle should pick live-dom-workbench');
+    assert.ok(!saasDeepRes.result.isError);
+    const saasDeep = JSON.parse(saasDeepRes.result.content[0].text);
+    assert.equal(saasDeep.engine?.name, 'live-dom-workbench', 'deep saas CLI bundle should pick live-dom-workbench');
 
     const liteBundleRes = await mcpCall(3, 'tools/call', {
       name: 'kb_route',
@@ -1415,6 +1416,7 @@ body { background: #09090b; color: #f4f4f5; }
     assert.ok(!liteBundleRes.result.isError);
     const liteBundle = JSON.parse(liteBundleRes.result.content[0].text);
     assert.equal(liteBundle.engine, undefined, 'lite bundle should omit engine code');
+    assert.ok(liteBundleRes.result.content[0].text.length <= 4500, `lite bundle too large: ${liteBundleRes.result.content[0].text.length} chars`);
     assert.ok(liteBundleRes.result.content[0].text.length < stdBundleRes.result.content[0].text.length, 'lite bundle must be smaller than standard');
 
     const v15DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v15-dirty-'));
@@ -1435,6 +1437,59 @@ body { background: #09090b; color: #f4f4f5; }
     } finally {
       fs.rmSync(v15DirtyDir, { recursive: true, force: true });
     }
+
+    console.log('23. Testing Planck 1.6 Hadron standard/audit/deep bundle contracts, polarity lock & Rules 58-59...');
+    // 23a. Standard storefront contract + opinionated blueprint + polarity lock
+    assert.ok(stdBundle.turnDiscipline, 'standard bundle must include turnDiscipline');
+    assert.ok(stdBundle.blueprint?.wireframeSkeleton, 'standard blueprint must include wireframeSkeleton');
+    assert.ok(stdBundle.blueprint?.brandTypography, 'standard blueprint must include brandTypography');
+    assert.ok(stdBundle.blueprint?.categoryDefaultToBreak, 'standard blueprint must include categoryDefaultToBreak');
+    assert.ok(stdBundle.blueprint?.commercialUx, 'standard blueprint must include commercialUx');
+    assert.equal(
+      stdBundle.blueprint?.colorWorld?.polarity,
+      stdBundle.blueprint?.selectedDirection?.polarity,
+      'colorWorld.polarity must match selectedDirection.polarity'
+    );
+
+    // 23b. Audit mode contract + 5 Design-Director Critique Questions
+    const auditBundleRes = await mcpCall(6, 'tools/call', {
+      name: 'kb_route',
+      arguments: { task: 'audit storefront', mode: 'audit', bundle: true },
+    });
+    assert.ok(!auditBundleRes.result.isError);
+    const auditText = auditBundleRes.result.content[0].text;
+    assert.ok(auditText.length <= 4500, `audit bundle too large: ${auditText.length} chars`);
+    const auditBundle = JSON.parse(auditText);
+    assert.equal(auditBundle.mode, 'audit');
+    assert.equal(auditBundle.recommended_engines.length, 0);
+    assert.equal(auditBundle.critiqueQuestions?.length, 5, 'audit bundle must include 5 Design-Director Critique Questions');
+    const critBlob = JSON.stringify(auditBundle.critiqueQuestions || []).toLowerCase();
+    for (const phrase of ['recognizable without its logo', 'remove', 'eye travel', 'competing product', 'unfinished']) {
+      assert.ok(critBlob.includes(phrase), `audit bundle critiqueQuestions missing "${phrase}"`);
+    }
+
+    // 23c. Deep SaaS CLI bundle size cap & engine
+    const deepText = saasDeepRes.result.content[0].text;
+    assert.ok(deepText.length <= 15000, `deep bundle too large: ${deepText.length} chars`);
+    assert.equal(saasDeep.engine?.name, 'live-dom-workbench');
+
+    // 23d. Rules 58 (spotlight-aria-label-mismatch) and 59 (missing-favicon-link)
+    const v16DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v16-dirty-'));
+    try {
+      fs.writeFileSync(
+        path.join(v16DirtyDir, 'index.html'),
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dirty 1.6</title></head><body><button type="button" aria-label="Feature Elden Ring">Buy now</button></body></html>',
+        'utf8'
+      );
+      const v16LintRes = await mcpCall(7, 'tools/call', { name: 'kb_lint', arguments: { dir: v16DirtyDir } });
+      assert.ok(!v16LintRes.result.isError);
+      const v16Lint = JSON.parse(v16LintRes.result.content[0].text);
+      const v16Rules = new Set(v16Lint.issues.map((i) => i.rule));
+      assert.ok(v16Rules.has('spotlight-aria-label-mismatch'), `Expected spotlight-aria-label-mismatch, got: ${Array.from(v16Rules).join(', ')}`);
+      assert.ok(v16Rules.has('missing-favicon-link'), `Expected missing-favicon-link, got: ${Array.from(v16Rules).join(', ')}`);
+    } finally {
+      fs.rmSync(v16DirtyDir, { recursive: true, force: true });
+    }
   } finally {
     mcpChild.kill();
   }
@@ -1442,7 +1497,7 @@ body { background: #09090b; color: #f4f4f5; }
   const benchHelp = execFileSync(process.execPath, [path.join(REPO_ROOT, 'eval', 'bench-blind.mjs'), '--help'], { encoding: 'utf8' });
   assert.ok(benchHelp.includes('bench-blind.mjs') && benchHelp.includes('tokens'));
 
-  console.log('All Planck 1.5 Hadron checks passed.');
+  console.log('All Planck 1.6 Hadron checks passed.');
 }
 
 runTests().catch((err) => {

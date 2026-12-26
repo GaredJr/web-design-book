@@ -2455,25 +2455,31 @@ export function forgeBriefBlueprint({
   const compositionDirections = isStoreOrTool
     ? [
         {
-          id: 'editorial-print-catalog',
-          name: 'Editorial Print Catalog',
-          structure: 'Daylight/high-contrast editorial ground, asymmetric 2-column featured spread (1 lead plate + ranked spotlight ledger), sticky left filter rail or hairline toolbar, alternating editorial shelf strips + mixed-scale cards (zero uniform dark 4-col grid).',
+          id: 'daylight-editorial-catalog',
+          name: 'Daylight Editorial Catalog',
+          structure: 'Hairline masthead, asymmetric feature plate + ranked deal rail with 1-click Buy/Save (no dark rounded banner box), sticky hairline filter bar, 2-up deal duo + 3-col open catalog with direct Add-to-cart.',
+          wireframeSkeleton: 'Top hairline masthead (brand + inline search + wishlist/cart) | Hero grid-template-columns: minmax(0,1.55fr) minmax(300px,1fr) (oversized feature plate left + stacked ranked deal rail right with 1-click Buy/Save, ZERO rounded dark banner box) | Sticky hairline filter bar | 2-up featured deal duo + 3-col open catalog (direct Add-to-cart on every card, all fetched items visible)',
+          brandTypography: "'Fraunces' (editorial display) + 'Plus Jakarta Sans' (UI/body) + tabular-nums",
           polarity: 'light',
           rationale: 'Maximizes title/price scannability and breaks dark Steam-clone monotony immediately above the fold.',
         },
         {
-          id: 'curated-magazine-merchandising',
-          name: 'Curated Magazine Merchandising',
-          structure: 'Full-bleed theatrical spotlight opening, alternating merchandising bands (featured duo, tight horizontal deal ledger, curated shelf row) breaking monotonous card grids, anchored quick-view drawer.',
-          polarity: 'dark',
-          rationale: 'Showcases hero artwork cinematically while varying every band silhouette across scroll.',
+          id: 'sidebar-ledger-market',
+          name: 'Sidebar Ledger Market',
+          structure: 'Sticky 240px left filter/sort/collection rail beside an open editorial stage with asymmetric 2-up lead spotlight, scannable 3-col cards, direct Add-to-cart, and dense ledger view toggle (top filter sheet on <900px).',
+          wireframeSkeleton: 'Desktop grid-template-columns: 240px minmax(0,1fr) (sticky left filter/sort/collection rail + right open editorial stage: asymmetric 2-up lead spotlight + scannable 3-col cards with direct Add-to-cart & dense ledger view toggle; collapses to top filter sheet on <900px)',
+          brandTypography: "'Syne' or 'Bricolage Grotesque' (display) + 'Inter' (UI/body) + tabular-nums",
+          polarity: 'light',
+          rationale: 'Keeps persistent discovery controls adjacent to open merchandising for fast comparison without modal friction.',
         },
         {
-          id: 'dense-discovery-ledger',
-          name: 'Dense Discovery Ledger',
-          structure: 'Warm darkroom or crisp architectural utility ground, persistent compact discovery bar + sortable spec/price/rating table-grid hybrid with clear visual price-first scanning and zero decorative eyebrows.',
-          polarity: 'light',
-          rationale: 'Fastest path for bargain hunters and repeat users comparing specs, reviews, and discounts.',
+          id: 'split-cinema-showcase',
+          name: 'Split Cinema Showcase',
+          structure: 'Unboxed 55/45 matte warm darkroom hero (left monumental serif title + price + direct actions; right frameless edge-to-edge cover plate, zero overlay scrim text) above alternating 2-up strip and hairline deal rows.',
+          wireframeSkeleton: 'Split 55/45 unboxed hero (left monumental serif title + price + direct actions on matte warm darkroom ground; right frameless edge-to-edge cover plate — NO overlay text over dark scrim box) | Alternating 2-up spotlight strip + open hairline deal rows with direct Add-to-cart',
+          brandTypography: "'Newsreader' (display) + 'Plus Jakarta Sans' (UI/body) + tabular-nums",
+          polarity: 'dark',
+          rationale: 'Showcases hero artwork cinematically on a matte darkroom ground without Steam charcoal (#101114) overlay banners or lime/orange neon.',
         },
       ]
     : [
@@ -2481,6 +2487,8 @@ export function forgeBriefBlueprint({
           id: 'quiet-void-spread',
           name: 'Quiet Void',
           structure: '100svh centered whisper-scale title over subtly alive atmospheric backdrop, open single-plate proof, quiet hairline index.',
+          wireframeSkeleton: '100svh centered stage (max-width: 68ch, single focal title + quiet CTA inside atmospheric backdrop) | Single open editorial plate (grid-template-columns: minmax(0,1fr)) | Hairline colophon footer',
+          brandTypography: "'Newsreader' (display) + 'Inter' (UI/body) + tabular-nums",
           polarity: 'dark',
           rationale: 'Creates unmistakable restraint and stillness versus loud card-heavy SaaS templates.',
         },
@@ -2488,6 +2496,8 @@ export function forgeBriefBlueprint({
           id: 'editorial-magazine-spread',
           name: 'Editorial Magazine Spread',
           structure: 'Asymmetric typographic spread paired with full-bleed inverted tonal band and shifting negative-space chapters.',
+          wireframeSkeleton: 'Split masthead | Asymmetric spread grid-template-columns: minmax(0,1.4fr) minmax(260px,1fr) | Full-bleed inverted proof band | Hairline 2-col closing sheet',
+          brandTypography: "'Fraunces' (editorial display) + 'Plus Jakarta Sans' (UI/body) + tabular-nums",
           polarity: 'light',
           rationale: 'Builds editorial tension and memorable reading rhythm without stacked boxes.',
         },
@@ -2495,6 +2505,8 @@ export function forgeBriefBlueprint({
           id: 'panoramic-swiss-monograph',
           name: 'Panoramic Horizon / Swiss Monograph',
           structure: '70% full-bleed horizon visual above hairline title strip, vertical index rail, borderless specification ledger.',
+          wireframeSkeleton: '70svh full-bleed horizon visual + bottom hairline title strip | Desktop grid-template-columns: 180px minmax(0,1fr) (vertical index rail + borderless spec ledger) | Full-width typographic close',
+          brandTypography: "'Syne' or 'Bricolage Grotesque' (display) + 'Inter' (UI/body) + tabular-nums",
           polarity: 'light',
           rationale: 'Grounds product craft immediately in a full-frame image with architectural order.',
         },
@@ -2522,9 +2534,28 @@ export function forgeBriefBlueprint({
     { preset: 'electric-red', harmony: 'neutral-signal', polarity: 'light', hue: 6 },
     { preset: 'cobalt-print', harmony: 'neutral-signal', polarity: 'light', hue: 224 },
   ];
-  const world = curatedWorlds[(h >>> 12) % curatedWorlds.length];
+  const directionPalettePairs = {
+    'daylight-editorial-catalog': [
+      { preset: 'gallery-bone', harmony: 'neutral-signal', polarity: 'light', hue: 24 },
+      { preset: 'electric-red', harmony: 'neutral-signal', polarity: 'light', hue: 6 },
+    ],
+    'sidebar-ledger-market': [
+      { preset: 'chalk-klein', harmony: 'neutral-signal', polarity: 'light', hue: 264 },
+      { preset: 'cobalt-print', harmony: 'neutral-signal', polarity: 'light', hue: 224 },
+    ],
+    'split-cinema-showcase': [
+      { preset: 'graphite-tungsten', harmony: 'neutral-signal', polarity: 'dark', hue: 74 },
+      { preset: 'monochrome-void', harmony: 'monochrome', polarity: 'dark', hue: 250 },
+    ],
+  };
+  const pairedWorlds = directionPalettePairs[selectedDirection.id];
+  const worldPool = pairedWorlds || curatedWorlds.filter((w) => w.polarity === selectedDirection.polarity);
+  const effectivePool = worldPool.length ? worldPool : curatedWorlds;
+  const world = effectivePool[(h >>> 12) % effectivePool.length];
   const hue = world.hue;
-  const polarity = territory === 'Darkroom Specular' ? 'dark' : world.polarity;
+  const polarity = pairedWorlds
+    ? selectedDirection.polarity
+    : (territory === 'Darkroom Specular' ? 'dark' : world.polarity);
   const harmony = world.harmony;
   const closingOptions = [
     'Full-width typographic index with direct links and quiet colophon',
@@ -2600,6 +2631,25 @@ export function forgeBriefBlueprint({
     ].filter(Boolean),
   };
 
+  const categoryDefaultToBreak = isStorefront
+    ? 'REFUSE the generic Steam template: dark charcoal (#0c0e11/#101114) + rounded full-bleed overlay hero banner + centered search bar + 4-col uniform card grid + decorative /// SPOTLIGHT eyebrows.'
+    : isDevSoftware
+      ? 'REFUSE generic dark-indigo gradient heroes, bolted-on synth knobs, and boxed SVG flowchart diagrams pretending to be live tools.'
+      : 'REFUSE stock [logo | 3 links | dark CTA] navbars, generic 3-card feature grids, and vague hero buzzwords.';
+  const commercialUx = isStorefront
+    ? [
+        '1-click Add to cart directly on every catalog card (>=44x44px mobile)',
+        'Render full fetched catalog immediately when <=40 items (no artificial Load-more gate)',
+        'Explicit Remove text in cart + clear sort labels (Highest Rated vs Most Reviewed)',
+        'Inline <link rel="icon"> SVG favicon (0 console 404s) + reserved skeleton geometry (CLS <= 0.05)',
+      ]
+    : [
+        'Unmistakable primary CTA above the fold with zero competing badge clutter',
+        'Zero dead controls: every link, tab, toggle, and form works or is removed',
+        'Inline <link rel="icon"> SVG favicon (0 console 404s)',
+        'Reserved layout geometry for media/async embeds (CLS <= 0.05) + >=44x44px mobile targets',
+      ];
+
   return {
     archetype: cleanArch,
     domain: cleanDomain || 'general',
@@ -2608,6 +2658,10 @@ export function forgeBriefBlueprint({
     compositionNote: compPick.note,
     compositionDirections,
     selectedDirection,
+    wireframeSkeleton: selectedDirection.wireframeSkeleton,
+    brandTypography: selectedDirection.brandTypography,
+    categoryDefaultToBreak,
+    commercialUx,
     directionInstruction: 'Evaluate all 3 compositionDirections against product goals, content density, and usability before coding. Differentiate by structure and rhythm, never just color/radius swaps.',
     typeVoice,
     colorWorld,

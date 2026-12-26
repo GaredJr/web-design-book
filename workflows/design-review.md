@@ -6,19 +6,19 @@ layer: workflow
 applies_to: [all]
 stack: []
 budget_tier: standard
-tokens_est: 1678
+tokens_est: 1613
 requires: [workflow-design-process]
 related: []
 status: validated
-last_verified: 2026-12-25
+last_verified: 2026-12-26
 ---
 
 > **Decision Header**
-> - **Use when:** Reviewing any generated or existing website, component, or prototype before delivery.
-> - **Skip when:** Still in Phase A conceptual briefing with no rendered output to inspect.
-> - **Core thesis:** Self-critique fails when agents summarize intent instead of inspecting rendered pixels, interaction timing, and AI-slop symptoms adversarially.
-> - **Key tradeoffs:** Running a real browser pass costs a few extra tool calls but catches clipping, jank, copy bloat, and generic tropes that code review misses.
-> - **Stop reading if:** You have already completed browser inspection and are applying final targeted fixes.
+> - **Use when:** Reviewing any built site, component, or prototype before delivery.
+> - **Skip when:** Still in Phase A briefing with no rendered output.
+> - **Core thesis:** Self-critique fails when agents summarize intent instead of inspecting rendered pixels, timing, and AI-slop symptoms adversarially.
+> - **Key tradeoffs:** Real browser passes catch clipping, jank, copy bloat, and generic tropes missed by code review.
+> - **Stop reading if:** Browser inspection is done and only targeted fixes remain.
 
 # Adversarial Visual QA & Critique Protocol
 
@@ -39,23 +39,32 @@ Answer each individually from rendered pixels (never lump into "looks clean"):
 7. **Real-Medium Proof Check:** Are product demos built with real interactive media (`live-dom-workbench`, HiDPI `<canvas>`, or WebGL) instead of toy `<svg><rect>` flowcharts, flat cyan lane bars, or bolted-on rotary synth knobs on software tools? Are before/after comparisons genuine paired artifacts with honest provenance and single-source metric math (no stale global badges or non-linear bars)?
 8. **Feel, Restraint & UX Flow:** Do all links/controls work (zero dead `href="#"`), give instant visual + `aria-live` feedback, show crisp `:focus-visible` outlines, support `Esc` dismissal, fit cleanly at `320×640` (including fixed docks), include labeled range inputs + clipboard fallback, provide a pause control for sustained ambient motion, and breathe with intentional negative space?
 
+### Design-Director Critique Questions
+| Question | Lens |
+| --- | --- |
+| What makes this recognizable without its logo? | Identity |
+| What would a professional designer remove? | Restraint |
+| Where does the eye travel first, second and third? | Hierarchy |
+| Could this layout belong to any competing product? | Originality |
+| What feels unfinished at actual viewport size? | Polish |
+
 ### The 5-Axis Critique Audit
-1. **Art-Direction Alignment:** Does the rendered result genuinely match the 6-axis brief locked in [design-process.md](./design-process.md), or did it drift back toward a generic SaaS template?
+1. **Art-Direction Alignment:** Does it match the 6-axis brief in [design-process.md](./design-process.md), or drift to a generic SaaS template?
 2. **Gen-1 & Gen-2 AI-Slop Scan:**
-   - Gen-1: Stacked rounded cards inside gray panels ("card-soup"), arbitrary gradients/glows, uniform 3-column feature grids, predictable hero/features/pricing cadence.
-   - Gen-2: Unnecessary section numbering (`01`, `02`), decorative eyebrows, fake coordinate/status pills, repetitive explanatory prose, unprompted floating particles, or heavy scroll-jacking.
-3. **Typography, Copy & Hierarchy:** Can a visitor grasp the core idea from visual composition and concise headlines alone? Are numeric values `tabular-nums`, line lengths comfortable, and focal paths unambiguous?
-4. **Motion & Tactile Integrity:** Do animations clarify hierarchy and provide crisp feedback without delaying interaction or feeling bolted on? Are compositor-friendly properties (`transform`, `opacity`, `clip-path`) used? Does `prefers-reduced-motion: reduce` degrade gracefully?
-5. **Micro-Detail & Craft:** Check optical alignment, border/divider consistency, spacing rhythm, custom icon crispness, and empty/loading/error states.
+   - Gen-1: Stacked cards inside gray panels ("card-soup"), arbitrary glows, uniform 3-column grids, formulaic hero/features/pricing cadence.
+   - Gen-2: Unnecessary numbering (`01`, `02`), decorative eyebrows, fake status pills, repetitive prose, unprompted particles, or scroll-jacking.
+3. **Typography, Copy & Hierarchy:** Can visitors grasp the idea from composition and headlines alone? Check `tabular-nums`, measure, and focal path.
+4. **Motion & Tactile Integrity:** Do animations clarify hierarchy using `transform`/`opacity`/`clip-path` and degrade under `prefers-reduced-motion: reduce`?
+5. **Micro-Detail & Craft:** Optical alignment, border/divider consistency, spacing rhythm, crisp icons, and empty/loading/error states.
 
 ## Implementation Patterns
 
 ### Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)
 - [ ] **Art-Director Awe Gate (Above-the-Fold & Full-Page):** Hide the text mentally on `desktop-1440-fold`—does the centerpiece command silhouette, lighting, and focal magnetism? Zoom out on `desktop-1440-full`—is there clear musical pacing (silent rest vs. monumental peaks) rather than stacked widget boxes or warm-beige/terracotta Gen-4 editorial uniform?
 - [ ] **Radical Revision Mandate:** If the result reads like a polite docs datasheet or stacked HTML cards, redesign its spatial metaphor or switch to whole-canvas transformation before delivery.
-- [ ] **Automated Browser, Font & Planck 1.2 Hadron · Photon Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow (incl. `320×640`), `0` `axe-core` violations, `missingDeclaredFonts: []`, and all **18 `v7QualityGates`** green (incl. `uxFocusReady`, `cleanLaptopFold`, `noFixedChromeOverlap`, `noInvisibleVisuals`, `zeroSmallTouchTargets`, `noClippedTextOrElements`, `goodCls`). Run **Electron** (`kb_lint`, 54 rules + 5 workshop detectors = 59 checks, hygiene-only) as the floor before **Photon** browser QA.
-- [ ] **Performance & Accessibility:** Smooth ~60fps pacing, Lighthouse mobile target `>= 90` (rerun after layout or bundle refactors), visible focus rings, `inert`/`hidden` on closed drawers, accessible ARIA labels, and `>= 4.5:1` contrast even on muted copy.
-- [ ] **Honest Verification Ledger (Mandatory Handoff):** Separate **Verified** claims (exact tool, viewports, measure/Lighthouse scores) from **Unverified** claims. If browser testing, scroll transitions, rendered label placement, or a post-refactor Lighthouse mobile rerun was skipped or delegated to the user, explicitly list every unverified visual, interaction, and performance item; never imply visual or performance sign-off from build + lint alone.
+- [ ] **Automated Browser, Font & Planck 1.6 Hadron · Photon Telemetry Gate:** Execute `node <kb-root>/eval/measure.mjs --dir <build-dir> --out <qa-dir>` and verify `0` console/network errors, `0 px` horizontal overflow (incl. `320×640`), `0` `axe-core` violations, `missingDeclaredFonts: []`, and all **18 `v7QualityGates`** green (incl. `uxFocusReady`, `cleanLaptopFold`, `noFixedChromeOverlap`, `noInvisibleVisuals`, `zeroSmallTouchTargets`, `noClippedTextOrElements`, `goodCls`). Run **Electron** (`kb_lint`, 59 rules + 5 workshop detectors = 64 checks, hygiene-only) before **Photon** browser QA.
+- [ ] **Performance & Accessibility:** ~60fps pacing, Lighthouse mobile target `>= 90` (rerun after refactors), visible focus rings, `inert`/`hidden` on closed drawers, accessible ARIA labels, and `>= 4.5:1` contrast even on muted copy.
+- [ ] **Honest Verification Ledger (Mandatory Handoff):** Separate **Verified** claims (exact tool, viewports, measure/Lighthouse scores) from **Unverified** claims. Explicitly list every skipped/delegated visual, interaction, or Lighthouse check; never imply sign-off from build + lint alone.
 
 ## Related
 

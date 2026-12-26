@@ -178,9 +178,9 @@
         "js"
       ],
       "budget_tier": "standard",
-      "tokens_est": 1464,
-      "principles_tokens_est": 1092,
-      "compact_tokens_est": 228,
+      "tokens_est": 1401,
+      "principles_tokens_est": 1018,
+      "compact_tokens_est": 221,
       "requires": [],
       "related": [
         "foundation-hierarchy-composition",
@@ -190,11 +190,11 @@
       "status": "validated",
       "last_verified": "2026-12-26",
       "summary": {
-        "use_when": "Designing navigation, interactive controls, filters, drawers, forms, storefronts, dashboards, or any multi-section page users actually operate.",
-        "skip_when": "Auditing isolated shader math or raw typography ratios without interactive controls.",
-        "core_thesis": "Craft feels effortless when every control works, every action gives calm instant feedback, and each viewport serves one clear job without cognitive clutter.",
-        "key_tradeoffs": "Progressive disclosure keeps interfaces quiet and focused, but hiding primary actions behind nested menus adds friction for repeat users.",
-        "stop_reading_if": "You only need the interaction invariants and not the CSS/ARIA reference patterns below."
+        "use_when": "Designing navigation, interactive controls, filters, drawers, forms, storefronts, or dashboards.",
+        "skip_when": "Auditing isolated shader math or raw typography ratios without controls.",
+        "core_thesis": "Craft feels effortless when every control works, feedback is calm and instant, and each viewport serves one clear job.",
+        "key_tradeoffs": "Progressive disclosure reduces clutter, but hiding primary buying or nav actions adds friction for repeat users.",
+        "stop_reading_if": "You only need the invariants and not the CSS/ARIA snippets below."
       },
       "headings": [
         "UX Interaction, Affordances & Calm Flow",
@@ -202,6 +202,7 @@
         "Zero Dead Controls & Honest Affordances",
         "Immediate Feedback & Calm Micro-States",
         "Effortless Wayfinding & Keyboard Flow",
+        "Commercial UX & Conversion Flow",
         "Cognitive Breathing Room & Restraint",
         "Implementation Patterns",
         "Tradeoffs & Failure Modes",
@@ -2033,26 +2034,27 @@
       ],
       "stack": [],
       "budget_tier": "standard",
-      "tokens_est": 1678,
-      "principles_tokens_est": 1176,
-      "compact_tokens_est": 238,
+      "tokens_est": 1613,
+      "principles_tokens_est": 1161,
+      "compact_tokens_est": 235,
       "requires": [
         "workflow-design-process"
       ],
       "related": [],
       "status": "validated",
-      "last_verified": "2026-12-25",
+      "last_verified": "2026-12-26",
       "summary": {
-        "use_when": "Reviewing any generated or existing website, component, or prototype before delivery.",
-        "skip_when": "Still in Phase A conceptual briefing with no rendered output to inspect.",
-        "core_thesis": "Self-critique fails when agents summarize intent instead of inspecting rendered pixels, interaction timing, and AI-slop symptoms adversarially.",
-        "key_tradeoffs": "Running a real browser pass costs a few extra tool calls but catches clipping, jank, copy bloat, and generic tropes that code review misses.",
-        "stop_reading_if": "You have already completed browser inspection and are applying final targeted fixes."
+        "use_when": "Reviewing any built site, component, or prototype before delivery.",
+        "skip_when": "Still in Phase A briefing with no rendered output.",
+        "core_thesis": "Self-critique fails when agents summarize intent instead of inspecting rendered pixels, timing, and AI-slop symptoms adversarially.",
+        "key_tradeoffs": "Real browser passes catch clipping, jank, copy bloat, and generic tropes missed by code review.",
+        "stop_reading_if": "Browser inspection is done and only targeted fixes remain."
       },
       "headings": [
         "Adversarial Visual QA & Critique Protocol",
         "Core Principles",
         "The 8 Separate Visual Review Questions",
+        "Design-Director Critique Questions",
         "The 5-Axis Critique Audit",
         "Implementation Patterns",
         "Browser Verification & Art-Director Awe Gate (Mandatory Before Handoff)",

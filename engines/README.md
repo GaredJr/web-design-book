@@ -1,4 +1,4 @@
-# Planck 1.5 Hadron · Proton — Generative Craft Engines
+# Planck 1.6 Hadron · Proton — Generative Craft Engines
 
 Part of the **Proton** subsystem (Designer, Forge & Craft Engines) — paired with the **Quark** creative catalog (`tools/data/proverom/`). Zero-dependency, aesthetic-neutral interactive and rendering engines loaded **on demand** via `kb_engine` (`<= 140` lines each) so flagship sites ship real-medium interactive proof, cohesive page-wide feel, GPU lighting, kinetic scroll choreography, and domain-fit tactile controls without wasting context tokens or reinventing boilerplate.
 

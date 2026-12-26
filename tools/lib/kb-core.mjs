@@ -34,6 +34,37 @@ export const VALID_LAYERS = new Set([
 
 export const VALID_BUDGET_TIERS = new Set(['micro', 'standard', 'deep']);
 export const VALID_STATUSES = new Set(['draft', 'validated', 'deprecated']);
+export const VALID_ROUTE_MODES = ['lite', 'standard', 'deep', 'audit'];
+
+export const TURN_DISCIPLINE =
+  'Execution budget: 1 kb_route call -> write <=3 files (index.html, styles.css, app.js) in batched writes (do NOT split 1-page apps into 5+ files or chunk 1 file across 2 turns) -> skip multi-turn API curl probes when endpoint schema is given -> run kb_lint once at end -> 1 fix pass max. Target <=12 total turns.';
+
+export const DESIGN_DIRECTOR_QUESTIONS = [
+  'What makes this recognizable without its logo?',
+  'What would a professional designer remove?',
+  'Where does the eye travel first, second and third?',
+  'Could this layout belong to any competing product?',
+  'What feels unfinished at actual viewport size?',
+];
+
+export const ENGINEERING_FLOOR = [
+  'Reserve explicit skeleton/aspect-ratio geometry before async paint (CLS <= 0.05).',
+  'Keep all interactive touch targets >= 44x44px on mobile (<= 480px).',
+  'Wire visible :focus-visible rings and Esc dismissal for dialogs/drawers.',
+  'Respect native prefers-reduced-motion: reduce (skip decorative parallax/loops).',
+  'Embed inline <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,..."> (0 /favicon.ico 404s).',
+  'Provide graceful empty/outage state with actionable Retry (no silent blank screen).',
+];
+
+export const MOTION_RECIPE = `/* 20-line inline reveal + skeleton recipe (no external engine) */
+[data-reveal]{opacity:1;transform:none;transition:opacity .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1)}
+.is-anim [data-reveal="wait"]{opacity:0;transform:translateY(14px)}
+.skeleton{min-height:var(--skel-h,12rem);aspect-ratio:var(--skel-ar,auto);background:linear-gradient(90deg,rgba(128,128,128,.08) 25%,rgba(128,128,128,.16) 50%,rgba(128,128,128,.08) 75%) 0/200% 100%;animation:skel 1.4s ease infinite}
+@keyframes skel{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){[data-reveal],.is-anim [data-reveal="wait"]{opacity:1!important;transform:none!important;transition:none!important}.skeleton{animation:none!important}}
+/* document.documentElement.classList.add('is-anim');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.dataset.reveal='in';io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('[data-reveal]').forEach(el=>el.getBoundingClientRect().top<innerHeight*.95?el.dataset.reveal='in':(el.dataset.reveal='wait',io.observe(el))); */`;
 
 export const BUDGET_CAPS = {
   micro: 1200,
@@ -843,10 +874,9 @@ function normalizeStackToken(tok) {
 
 export function routeTask({ task = '', archetype = '', stack = [], budget = '', stage = '', compact = false, mode = '' } = {}) {
   const isCompact = Boolean(compact);
-  const normalizedMode = ['lite', 'standard', 'deep'].includes(String(mode || '').trim().toLowerCase())
-    ? String(mode).trim().toLowerCase()
-    : '';
-  const modeToBudget = { lite: 'micro', standard: 'standard', deep: 'deep' };
+  const rawMode = String(mode || '').trim().toLowerCase();
+  const normalizedMode = VALID_ROUTE_MODES.includes(rawMode) ? rawMode : '';
+  const modeToBudget = { lite: 'micro', standard: 'standard', deep: 'deep', audit: 'micro' };
   const requestedBudget = budget || (normalizedMode ? modeToBudget[normalizedMode] : 'standard');
   const normalizedStage = String(stage || '').trim().toLowerCase();
   const normalizedBudget = BUDGET_CAPS[requestedBudget] ? requestedBudget : 'standard';
@@ -857,6 +887,48 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = '', 
 
   const effectiveArchetype = inferArchetype(task, archetype);
   const allById = new Map(catalog.docs.map((d) => [d.id, d]));
+
+  if (normalizedMode === 'audit') {
+    const auditCap = 900;
+    const auditPlan = [
+      { id: 'anti-pattern-clean-ai', reason: 'Gen-3 AI-tell & layout cliché scan' },
+      { id: 'workflow-design-review', reason: 'visual QA & Design-Director critique' },
+    ];
+    let total = 0;
+    const docs = [];
+    for (const item of auditPlan) {
+      const doc = allById.get(item.id);
+      if (!doc) continue;
+      const est = typeof doc.compact_tokens_est === 'number' && doc.compact_tokens_est > 0
+        ? doc.compact_tokens_est
+        : Math.min(doc.tokens_est, 240);
+      total += est;
+      docs.push({
+        id: doc.id,
+        title: doc.title,
+        path: doc.path,
+        domain: doc.domain,
+        layer: doc.layer,
+        tokens_est: est,
+        recommended_mode: 'compact',
+        reason: item.reason,
+      });
+    }
+    return {
+      task: task || 'audit existing interface',
+      archetype: effectiveArchetype || 'unspecified',
+      stack: stackList,
+      mode: 'audit',
+      budget: 'micro',
+      budget_cap: auditCap,
+      total_tokens_est: total,
+      compact: true,
+      critiqueQuestions: DESIGN_DIRECTOR_QUESTIONS,
+      next_step: 'Run kb_lint({ dir }) (59 static rules, hygiene-only) then node eval/measure.mjs --dir <build> --out <qa> (18 v7QualityGates + axe across 1280px/390px/320px). Inspect rendered screenshots against all 5 Design-Director Critique Questions.',
+      recommended_engines: [],
+      docs,
+    };
+  }
 
   const recommendedEnginesFor = (arch, taskText = '') => {
     const t = String(taskText || '').toLowerCase();
@@ -939,7 +1011,20 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = '', 
   const budgetCap = isCompact
     ? (normalizedStage === 'build' ? compactCaps.build : compactCaps[normalizedBudget])
     : (normalizedStage === 'build' ? 4200 : BUDGET_CAPS[normalizedBudget]);
-  const maxDocs = normalizedStage === 'build' ? 6 : normalizedBudget === 'micro' ? 2 : normalizedBudget === 'standard' ? 5 : 10;
+  const maxDocs =
+    normalizedStage === 'build'
+      ? 6
+      : normalizedMode === 'lite'
+        ? 2
+        : normalizedMode === 'standard'
+          ? 2
+          : normalizedMode === 'deep'
+            ? 5
+            : normalizedBudget === 'micro'
+              ? 2
+              : normalizedBudget === 'standard'
+                ? 5
+                : 10;
   const wantsReference = /\b(ref|reference|teardown|inspir|example|study)\b/i.test(task);
   const wantsContributing = /\b(contribut|author|add-doc|kb\b|markdown)\b/i.test(task);
   const wantsRefWorkflow = /\b(ref|reference|teardown|analy|pinterest|inspir)\b/i.test(task);
@@ -961,6 +1046,9 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = '', 
 
   const activeDocs = catalog.docs.filter((d) => {
     if (d.status === 'deprecated') return false;
+    if ((normalizedMode === 'standard' || normalizedMode === 'lite') && (d.id === 'workflow-design-process' || d.id === 'art-direction-axes-brief')) {
+      return false;
+    }
     if (normalizedStage === 'build') {
       if (d.layer === 'workflow' || d.layer === 'art-direction' || d.layer === 'anti-pattern' || d.layer === 'reference') {
         return false;
@@ -1218,6 +1306,7 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = '', 
     docs: selected,
   };
   response.recommended_engines = recommendedEnginesFor(effectiveArchetype, task);
+  if (normalizedMode) response.mode = normalizedMode;
   if (isCompact) response.compact = true;
   if (normalizedStage === 'build') {
     response.stage = 'build';
@@ -1284,7 +1373,7 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
   const normalized = (phase || 'review').toLowerCase();
   const checklists = {
     brief: [
-      'Use 1-shot kb_route({ task, archetype, domain, mode: "lite"|"standard"|"deep", bundle: true }) to load compact docs + 3-direction blueprint + palette + primary engine in ONE MCP turn. Pick from the 3 structural compositionDirections (never color/radius swaps on one grid); call kb_visual_refs ONLY in deep mode or when moodboard inspiration is requested.',
+      'Use 1-shot kb_route({ task, archetype, domain, mode: "lite"|"standard"|"deep"|"audit", bundle: true }) to load compact docs + 3-direction blueprint + palette in ONE MCP turn. Pick from the 3 structural compositionDirections (never color/radius swaps on one grid); call kb_visual_refs ONLY in deep mode or when moodboard inspiration is requested.',
       'Pick a real-medium interactive proof matched to domain: live-dom-workbench or canvas-viz-stage for software/CLI/SaaS (NEVER toy <svg><rect> flowcharts, bolted rotary knobs, or gradient-rectangle hardware fakes); tactile-spring-controls ONLY for hardware/audio/physical products.',
       'Commit to 90/8/2 surface polarity & break palette clones (use gallery-bone, chalk-klein, graphite-tungsten, monochrome-void, sage-mineral, electric-red, or --harmony neutral-signal/monochrome/split-temperature; no dark-charcoal+lime Steam defaults, no 3+ dark cards on pale ground, no cyan-on-obsidian, no espresso/peach #0b0605/#ffb199, no beige/terracotta). Pick 1 of 5 non-cloned navs and vary silhouettes (<4 splits).',
       'Lock 1–10 scores on all 6 Axes, match typeVoice (whisper/refined — stop screaming 80px+ headings on every screen), ban period-ended heading habits (>=4 h1/h2 ending with "."), fake GPS coordinates, Step N of M / PLATE I prefixes, dead href="#" links, generic AI buzzwords, and LED dots.',
@@ -1296,8 +1385,9 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
       'HTML/ARIA hygiene: sequential headings (h1 -> h2 -> h3), tabindex="0" on overflow-x: auto code strips (scrollable-region-focusable), <div role="dialog"> or <dialog> (never <aside role="dialog">), <div role="tabpanel">, zero aria-label on generic div/span, match button aria-labels verbatim.',
     ],
     review: [
-      'Run kb_lint (57 static rules, <70ms, compact JSON default, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow (incl. 320px), verified 0 axe-core violations across 1280px/390px/320px and open dialogs/drawers, width>=44px && height>=44px mobile touch targets, missingDeclaredFonts: [], and all 18 v7QualityGates true (incl. uxFocusReady, noClippedTextOrElements, goodCls, cleanLaptopFold, noFixedChromeOverlap, noInvisibleVisuals, zeroSmallTouchTargets).',
+      'Run kb_lint (59 static rules, <70ms, compact JSON default, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow (incl. 320px), verified 0 axe-core violations across 1280px/390px/320px and open dialogs/drawers, width>=44px && height>=44px mobile touch targets, missingDeclaredFonts: [], and all 18 v7QualityGates true (incl. uxFocusReady, noClippedTextOrElements, goodCls, cleanLaptopFold, noFixedChromeOverlap, noInvisibleVisuals, zeroSmallTouchTargets).',
       'Answer 8 separate visual review questions from rendered desktop/tablet/mobile/320px pixels: (1) Composition (non-formulaic, Centered Backdrop / Quiet Void variety, break box monotony), (2) Hierarchy (calm typeVoice, not screaming every screen), (3) Alignment (zero clipping/chopped headings, 320px dock fit), (4) Section Connection, (5) Living Motion (native prefers-reduced-motion, no navbar Pause motion slop), (6) Anti-Clone Check (zero neon aqua/cyan dev-cliché), (7) Real-Medium Proof Check (clean 2-up paired renders & single-source metric math), (8) Feel, Restraint & UX Flow (presentation over documentation, zero dead controls, instant feedback, edge-cached badges, clipboard fallback).',
+      `Design-Director Critique Questions (answer on actual pixels): ${DESIGN_DIRECTOR_QUESTIONS.map((q, i) => `(${i + 1}) ${q}`).join(' ')}`,
       'Performance & AI-Slop Audit: check Lighthouse mobile (target >=90) after refactors, CLS <= 0.10, and scan for dead href="#", screaming >=54px h2 walls, monotonous card grids, missing :focus-visible/aria-live, formulaic funnel stacks, buzzwords, fake GPS, Step prefixes, LED dots, and sub-13px text.',
       'Honest Verification Ledger: separate Verified (tool, viewports, scores) from Unverified. If browser inspection, scroll transitions, rendered label bounds, or a post-refactor Lighthouse rerun was skipped/delegated, list every unverified claim explicitly.',
     ],

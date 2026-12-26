@@ -6,7 +6,7 @@ layer: foundation
 applies_to: [all]
 stack: [native, css, js]
 budget_tier: standard
-tokens_est: 1464
+tokens_est: 1401
 requires: []
 related:
   - foundation-hierarchy-composition
@@ -17,74 +17,72 @@ last_verified: 2026-12-26
 ---
 
 > **Decision Header**
-> - **Use when:** Designing navigation, interactive controls, filters, drawers, forms, storefronts, dashboards, or any multi-section page users actually operate.
-> - **Skip when:** Auditing isolated shader math or raw typography ratios without interactive controls.
-> - **Core thesis:** Craft feels effortless when every control works, every action gives calm instant feedback, and each viewport serves one clear job without cognitive clutter.
-> - **Key tradeoffs:** Progressive disclosure keeps interfaces quiet and focused, but hiding primary actions behind nested menus adds friction for repeat users.
-> - **Stop reading if:** You only need the interaction invariants and not the CSS/ARIA reference patterns below.
+> - **Use when:** Designing navigation, interactive controls, filters, drawers, forms, storefronts, or dashboards.
+> - **Skip when:** Auditing isolated shader math or raw typography ratios without controls.
+> - **Core thesis:** Craft feels effortless when every control works, feedback is calm and instant, and each viewport serves one clear job.
+> - **Key tradeoffs:** Progressive disclosure reduces clutter, but hiding primary buying or nav actions adds friction for repeat users.
+> - **Stop reading if:** You only need the invariants and not the CSS/ARIA snippets below.
 
 # UX Interaction, Affordances & Calm Flow
 
 ## Core Principles
 
 ### Zero Dead Controls & Honest Affordances
-- **Every Control Works or Vanishes:** Never ship decorative `<a href="#">` links, fake search inputs, or non-functional filter pills. Remove placeholder controls until wired.
-- **Visual Honesty:** Interactive triggers look clearly clickable via consistent hover lift, underline, or tonal shift. Static metadata tags never mimic button borders or cursor styles.
-- **Clear Icon Labels:** Pair icon-only actions with descriptive `aria-label` attributes and hover tooltips or visible short labels when space allows.
+- **Work or Vanish:** Never ship decorative `<a href="#">` links, fake search inputs, or unwired filter pills. Remove placeholders until wired.
+- **Visual Honesty:** Interactive triggers show consistent hover lift, underline, or tonal shift; static tags never mimic buttons.
+- **Icon Labels:** Pair icon-only actions with descriptive `aria-label` attributes and visible short labels or tooltips where space allows.
 
 ### Immediate Feedback & Calm Micro-States
-- **Confirm Every Action:** Filters, search, toggles, copy buttons, cart updates, and form submits respond immediately (`< 100ms`) with a crisp visual shift plus a polite `aria-live="polite"` status message.
-- **Design Empty & Reset States:** When filters or search match zero items, explain why briefly and provide a one-click reset button instead of a blank void.
-- **Bulletproof Hidden Surfaces:** Define `[hidden] { display: none !important; }` globally so `display: flex` or `display: grid` utility classes never leak closed drawers, popovers, or modals open.
+- **Confirm Actions:** Filters, search, toggles, copy buttons, cart updates, and forms respond `< 100ms` with a crisp visual shift and polite `aria-live="polite"` status text.
+- **Empty & Reset States:** When filters match zero items, explain briefly and offer a one-click reset instead of a blank void.
+- **Hidden Safety:** Set `[hidden] { display: none !important; }` globally so flex/grid utilities never leak closed drawers or modals.
 
 ### Effortless Wayfinding & Keyboard Flow
-- **Active Scroll-Spy:** Keep navigation links synchronized with the active section via `aria-current="location"` (handled cleanly by `engines/choreo-motion.mjs`).
-- **320px-Safe Floating Chrome & Smart Auto-Tuck:** Constrain fixed floating docks (`width: min(calc(100% - 1rem), ...)`), hide dock icons before shrinking labels below `13px`, auto-tuck on sustained downward scroll (`data-auto-dock`), and immediately reveal on upward scroll or `:focus-within` (never hide focused controls).
-- **Crisp Focus & Escape Dismissal:** Style `:focus-visible` with a visible `>= 2px` outline (`>= 3:1` contrast) on every interactive element. Support `Esc` and click-outside dismissal on overlays, returning focus to the trigger.
-- **Predictable Targets & Rhythm:** Maintain `>= 44px` minimum touch targets on mobile, `scroll-margin-top` matching sticky headers + `--dock-clearance`, `Arrow` navigation in tablists/lists, labeled `<input type="range">` controls, clipboard copy fallbacks (`textarea.select()` + `execCommand('copy')`), and `55–68ch` reading measure.
+- **Scroll-Spy:** Sync nav links with active sections via `aria-current="location"` (`engines/choreo-motion.mjs`).
+- **320px-Safe Chrome:** Constrain docks (`width: min(calc(100% - 1rem), ...)`), keep labels `>= 13px`, auto-tuck downward (`data-auto-dock`), reveal on upward scroll or `:focus-within`.
+- **Focus & Escape:** Style `:focus-visible` (`>= 2px` outline, `>= 3:1`). Dismiss overlays with `Esc`/outside-click and restore trigger focus.
+- **Targets & Rhythm:** Keep `>= 44×44px` mobile targets, `scroll-margin-top` with `--dock-clearance`, `Arrow` tablist nav, labeled range inputs, clipboard fallback (`execCommand('copy')`), and `55–68ch` measure.
+
+### Commercial UX & Conversion Flow
+- **Direct 1-Click Actions:** Put primary `Add to cart` / `Save` buttons directly on every catalog card—never gate buying behind a quick-view modal.
+- **Full Catalog Visibility:** Render all fetched items immediately when `<= 40` items; skip artificial `Load more` gates.
+- **Explicit Copy & Sort Labels:** Use unambiguous destructive labels (`"Remove"` in cart, never bare `×`) and distinct sort options (`Highest Rated` vs `Most Reviewed`).
+- **Inline SVG Favicon:** Ship `<link rel="icon" href="data:image/svg+xml,...">` to eliminate `/favicon.ico` console 404s.
+- **6-Point Engineering Stability Floor:** (1) Reserved skeleton geometry (`CLS <= 0.05`); (2) `>= 44×44px` touch targets; (3) keyboard/`Esc` + focus restore; (4) `prefers-reduced-motion: reduce`; (5) outage recovery with retry; (6) zero console errors/404s.
 
 ### Cognitive Breathing Room & Restraint
-- **Dual-Visitor Hero & Eyebrows:** Give evaluators a direct proof link and returning users a direct setup link; drop repeated version eyebrows.
-- **Single-Source Metric Math:** Derive totals, percentages (`100 * (1 - selected / baseline)`), linear bar widths, and CLI strings from one state object; keep comparison rows stable.
-- **Clean 2-Up Paired Evidence:** Show real matched before/after renders side-by-side (`Without` vs `With`, minimal score delta, `<div role="dialog">` lightbox, mobile toggle `<= 680px`). Skip range-slider widgets and brief walls; distinguish eval scores from live perf and context savings.
-- **Native Reduced Motion (No Navbar Pause Slop):** Honor `prefers-reduced-motion: reduce` via `<picture>` still fallbacks and `@media`. Reserve pause buttons for full-screen autoplay video—never clutter navbars with `Pause motion` toggles.
-- **Edge-Cached Live Badges:** Render initial counts in HTML; refresh via same-origin cached endpoint (`/api/stars`, 1h TTL, fallback) instead of unauthenticated client `api.github.com` fetches.
-- **Preview-Before-Apply Setup:** Separate prerequisites from runtime deps; show dry-run preview before apply.
+- **Dual-Visitor Hero:** Give evaluators proof and returning users setup; drop repeated version eyebrows.
+- **Single-Source Metrics:** Derive totals, percentages (`100 * (1 - selected / baseline)`), bar widths, and CLI strings from one state object.
+- **Clean 2-Up Evidence:** Show matched `Without` vs `With` renders side-by-side (`<div role="dialog">` lightbox, mobile toggle `<= 680px`); skip range-slider gimmicks.
+- **Reduced Motion (No Pause Slop):** Use `<picture>` stills and `@media (prefers-reduced-motion: reduce)`. Reserve pause controls for full-screen autoplay video—no navbar `Pause motion` toggles.
+- **Edge-Cached Badges:** Render initial counts in HTML and refresh via same-origin cache (`/api/stars`, 1h TTL) rather than client `api.github.com` fetches.
 
 ## Implementation Patterns
 
 ```css
-[hidden] {
-  display: none !important;
-}
-
+[hidden] { display: none !important; }
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-
-[id] {
-  scroll-margin-top: calc(var(--nav-h, 72px) + 1.5rem);
-}
-
-button, [role="button"], .nav-link {
-  min-height: 44px;
-}
+[id] { scroll-margin-top: calc(var(--nav-h, 72px) + 1.5rem); }
+button, [role="button"], .nav-link { min-height: 44px; min-width: 44px; }
 ```
 
 ```html
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141413'/%3E%3C/svg%3E">
 <div class="sr-only" aria-live="polite" id="ux-status"></div>
 <button type="button" data-reset-filters>Reset filters</button>
 ```
 
-- **State Reset Guard:** Whenever a drawer/modal opens, store `document.activeElement`, move focus inside the dialog, trap or manage `Tab`, and restore focus on `Esc` close.
-- **Pointer Sheen & Quiet Tactility:** Use `engines/choreo-motion.mjs` (`[data-sheen]`, `[data-spy-link]`, `[data-reveal]`) so hover light, scroll progress, and section wayfinding feel unified across the whole page.
+- **State Reset Guard:** On dialog open, store `document.activeElement`, move focus inside, manage `Tab`, and restore focus on `Esc`.
+- **Pointer Sheen:** Use `engines/choreo-motion.mjs` (`[data-sheen]`, `[data-spy-link]`, `[data-reveal]`) for unified hover light and scroll-spy.
 
 ## Tradeoffs & Failure Modes
 
-- **Over-Disclosure vs. Clutter:** Never hide primary CTAs, checkout buttons, or core navigation behind hover-only menus or collapsed drawers on desktop.
-- **Feedback Fatigue:** Use calm inline transitions and one quiet status line rather than loud toast stacks that cover content.
-- **Focus Suppression Trap:** Never write `outline: none` without a higher-contrast `:focus-visible` replacement.
+- **Over-Disclosure:** Never hide primary CTAs, Add-to-cart buttons, or core nav behind hover menus or collapsed drawers on desktop.
+- **Feedback Fatigue:** Use calm inline transitions and one quiet status line rather than loud toast stacks.
+- **Focus Trap:** Never write `outline: none` without a higher-contrast `:focus-visible` replacement.
 
 ## Related
 

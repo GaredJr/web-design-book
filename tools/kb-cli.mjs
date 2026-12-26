@@ -60,14 +60,14 @@ function printHelp() {
 Commands:
   validate [--fix-tokens]                 Validate frontmatter, links, token budgets, media hygiene
   build-index                             Regenerate router/catalog.json, INDEX.md, and compact-cache.json
-  route [--task <t>] [--archetype <a>] [--stack <s1,s2>] [--budget micro|standard|deep] [--stage brief|build|review] [--compact] [--json]
+  route [--task <t>] [--archetype <a>] [--stack <s1,s2>] [--mode lite|standard|deep|audit] [--budget micro|standard|deep] [--stage brief|build|review] [--compact] [--json]
   read <id...> [--mode compact|summary|principles|full]
   search <query> [--domain <d>] [--layer <l>] [--json]
   engine [name] [--json]                    List or output a generative craft engine from engines/
   checklist [--phase brief|build|review] [--archetype <a>] [--json]   Return milestone checklist
   refs [--mood <m>] [--archetype <a>] [--limit <n>] [--json]   List visual moodboard refs in .local/references/
   forge <blueprint|palette|type-scale|layout|foundation|catalog|background|style|footer|iso-stage|conveyor-stage|icons|sprite|monument|mosaic|list> [flags] [--out <file>] [--json]   Generate zero-dep assets
-  lint --dir <path> [--json]                Run zero-token static anti-slop linter (57 rules, <70ms)
+  lint --dir <path> [--json]                Run zero-token static anti-slop linter (59 rules, <70ms)
   audit [--stale-days <n>] [--json]        Audit corpus health, staleness, and reference promotions`);
 }
 
@@ -107,23 +107,32 @@ function main() {
       task: typeof flags.task === 'string' ? flags.task : positional.join(' '),
       archetype: typeof flags.archetype === 'string' ? flags.archetype : '',
       stack: typeof flags.stack === 'string' ? flags.stack : '',
-      budget: typeof flags.budget === 'string' ? flags.budget : 'standard',
+      budget: typeof flags.budget === 'string' ? flags.budget : '',
       stage: typeof flags.stage === 'string' ? flags.stage : '',
       compact: Boolean(flags.compact),
+      mode: typeof flags.mode === 'string' ? flags.mode : '',
     });
     if (flags.json) {
       console.log(JSON.stringify(result, null, 2));
     } else {
+      const modeTag = result.mode ? `, mode:${result.mode}` : '';
       const stageTag = result.stage ? `, stage:${result.stage}` : '';
       const compactTag = result.compact ? ', compact' : '';
       console.log(
-        `Route (${result.budget}${stageTag}${compactTag}, cap ${result.budget_cap} tok, est ${result.total_tokens_est} tok):`
+        `Route (${result.budget}${modeTag}${stageTag}${compactTag}, cap ${result.budget_cap} tok, est ${result.total_tokens_est} tok):`
       );
       for (const d of result.docs) {
         console.log(`  - ${d.id} [${d.recommended_mode}, ~${d.tokens_est} tok] -> ${d.path} (${d.reason})`);
       }
-      if (result.recommended_engines) {
+      if (result.recommended_engines && result.recommended_engines.length > 0) {
         console.log(`  Engines: ${result.recommended_engines.join(', ')}`);
+      }
+      if (Array.isArray(result.critiqueQuestions) && result.critiqueQuestions.length > 0) {
+        console.log('  Critique Questions:');
+        for (const q of result.critiqueQuestions) console.log(`    - ${q}`);
+      }
+      if (result.next_step) {
+        console.log(`  Next: ${result.next_step}`);
       }
     }
     process.exit(0);
