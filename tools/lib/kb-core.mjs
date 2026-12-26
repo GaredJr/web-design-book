@@ -841,10 +841,15 @@ function normalizeStackToken(tok) {
   return clean;
 }
 
-export function routeTask({ task = '', archetype = '', stack = [], budget = 'standard', stage = '', compact = false } = {}) {
+export function routeTask({ task = '', archetype = '', stack = [], budget = '', stage = '', compact = false, mode = '' } = {}) {
   const isCompact = Boolean(compact);
+  const normalizedMode = ['lite', 'standard', 'deep'].includes(String(mode || '').trim().toLowerCase())
+    ? String(mode).trim().toLowerCase()
+    : '';
+  const modeToBudget = { lite: 'micro', standard: 'standard', deep: 'deep' };
+  const requestedBudget = budget || (normalizedMode ? modeToBudget[normalizedMode] : 'standard');
   const normalizedStage = String(stage || '').trim().toLowerCase();
-  const normalizedBudget = BUDGET_CAPS[budget] ? budget : 'standard';
+  const normalizedBudget = BUDGET_CAPS[requestedBudget] ? requestedBudget : 'standard';
   const catalog = loadCatalog();
   const stackList = (Array.isArray(stack) ? stack : String(stack || '').split(','))
     .map(normalizeStackToken)
@@ -859,7 +864,8 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
     const isHardware = /\b(hardware|audio|synth|synthesizer|preamp|speaker|camera|lens|watch|tactile|physical|turntable|dac)\b/i.test(t);
     const isDevSoftware = /\b(cli|devtool|developer|sdk|api|compiler|database|build|infra|cloud|terminal|syscall|ebpf|saas|dashboard|console|observability|ci)\b/i.test(t);
     if (isMultiBg) return ['glsl-background-blitter', 'choreo-motion', 'kinetic-scroll-stage'];
-    if (isHardware || arch === 'ecommerce') return ['tactile-spring-controls', 'webgl-light-field', 'choreo-motion'];
+    if (isHardware) return ['tactile-spring-controls', 'webgl-light-field', 'choreo-motion'];
+    if (arch === 'ecommerce') return ['choreo-motion', 'live-dom-workbench'];
     if (isDevSoftware || arch === 'dashboard' || arch === 'saas') return ['live-dom-workbench', 'canvas-viz-stage', 'choreo-motion'];
     if (arch === 'marketing' || arch === 'portfolio' || arch === 'webgl' || arch === 'experimental') {
       return /\b(data|trace|chart|graph|viz|timeline|metrics|benchmark)\b/i.test(t)
@@ -1211,10 +1217,10 @@ export function routeTask({ task = '', archetype = '', stack = [], budget = 'sta
     total_tokens_est: totalTokens,
     docs: selected,
   };
+  response.recommended_engines = recommendedEnginesFor(effectiveArchetype, task);
   if (isCompact) response.compact = true;
   if (normalizedStage === 'build') {
     response.stage = 'build';
-    response.recommended_engines = recommendedEnginesFor(effectiveArchetype, task);
     response.next_step = 'Call kb_engine for the domain-matched craft engine(s) before implementing layout or demos.';
   }
   return response;
@@ -1278,9 +1284,9 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
   const normalized = (phase || 'review').toLowerCase();
   const checklists = {
     brief: [
-      'Call kb_forge({ generator: "blueprint", archetype, domain }) for 0-token divergence (compositionArchetype incl. Quiet Void, typeVoice whisper/refined/compact, colorWorld 90/8/2, motionGrammar, uxPriority, 3–5 varied chapters, closingPattern), call kb_visual_refs for 2–3 moodboard images, sketch 3 concepts, and KILL Concept #1.',
+      'Use 1-shot kb_route({ task, archetype, domain, mode: "lite"|"standard"|"deep", bundle: true }) to load compact docs + 3-direction blueprint + palette + primary engine in ONE MCP turn. Pick from the 3 structural compositionDirections (never color/radius swaps on one grid); call kb_visual_refs ONLY in deep mode or when moodboard inspiration is requested.',
       'Pick a real-medium interactive proof matched to domain: live-dom-workbench or canvas-viz-stage for software/CLI/SaaS (NEVER toy <svg><rect> flowcharts, bolted rotary knobs, or gradient-rectangle hardware fakes); tactile-spring-controls ONLY for hardware/audio/physical products.',
-      'Commit to 90/8/2 surface polarity & break palette clones (use gallery-bone, chalk-klein, graphite-tungsten, monochrome-void, sage-mineral or --harmony neutral-signal/monochrome/split-temperature; no 3+ dark cards on pale ground, no cyan-on-obsidian, no espresso/peach #0b0605/#ffb199, no beige/terracotta). Pick 1 of 5 non-cloned navs and vary silhouettes (<4 splits).',
+      'Commit to 90/8/2 surface polarity & break palette clones (use gallery-bone, chalk-klein, graphite-tungsten, monochrome-void, sage-mineral, electric-red, or --harmony neutral-signal/monochrome/split-temperature; no dark-charcoal+lime Steam defaults, no 3+ dark cards on pale ground, no cyan-on-obsidian, no espresso/peach #0b0605/#ffb199, no beige/terracotta). Pick 1 of 5 non-cloned navs and vary silhouettes (<4 splits).',
       'Lock 1–10 scores on all 6 Axes, match typeVoice (whisper/refined — stop screaming 80px+ headings on every screen), ban period-ended heading habits (>=4 h1/h2 ending with "."), fake GPS coordinates, Step N of M / PLATE I prefixes, dead href="#" links, generic AI buzzwords, and LED dots.',
     ],
     build: [
@@ -1290,7 +1296,7 @@ export function getChecklist({ phase = 'review', archetype = '' } = {}) {
       'HTML/ARIA hygiene: sequential headings (h1 -> h2 -> h3), tabindex="0" on overflow-x: auto code strips (scrollable-region-focusable), <div role="dialog"> or <dialog> (never <aside role="dialog">), <div role="tabpanel">, zero aria-label on generic div/span, match button aria-labels verbatim.',
     ],
     review: [
-      'Run kb_lint (54 static rules, <70ms, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow (incl. 320px), 0 axe-core violations, missingDeclaredFonts: [], and all 18 v7QualityGates true (incl. uxFocusReady, noClippedTextOrElements, goodCls, cleanLaptopFold, noFixedChromeOverlap, noInvisibleVisuals, zeroSmallTouchTargets).',
+      'Run kb_lint (57 static rules, <70ms, compact JSON default, hygiene-only — NOT proof of strong design) and eval/measure.mjs (--dir <build> --out <qa>): confirm 0 console/network errors, 0 overflow (incl. 320px), verified 0 axe-core violations across 1280px/390px/320px and open dialogs/drawers, width>=44px && height>=44px mobile touch targets, missingDeclaredFonts: [], and all 18 v7QualityGates true (incl. uxFocusReady, noClippedTextOrElements, goodCls, cleanLaptopFold, noFixedChromeOverlap, noInvisibleVisuals, zeroSmallTouchTargets).',
       'Answer 8 separate visual review questions from rendered desktop/tablet/mobile/320px pixels: (1) Composition (non-formulaic, Centered Backdrop / Quiet Void variety, break box monotony), (2) Hierarchy (calm typeVoice, not screaming every screen), (3) Alignment (zero clipping/chopped headings, 320px dock fit), (4) Section Connection, (5) Living Motion (native prefers-reduced-motion, no navbar Pause motion slop), (6) Anti-Clone Check (zero neon aqua/cyan dev-cliché), (7) Real-Medium Proof Check (clean 2-up paired renders & single-source metric math), (8) Feel, Restraint & UX Flow (presentation over documentation, zero dead controls, instant feedback, edge-cached badges, clipboard fallback).',
       'Performance & AI-Slop Audit: check Lighthouse mobile (target >=90) after refactors, CLS <= 0.10, and scan for dead href="#", screaming >=54px h2 walls, monotonous card grids, missing :focus-visible/aria-live, formulaic funnel stacks, buzzwords, fake GPS, Step prefixes, LED dots, and sub-13px text.',
       'Honest Verification Ledger: separate Verified (tool, viewports, scores) from Unverified. If browser inspection, scroll transitions, rendered label bounds, or a post-refactor Lighthouse rerun was skipped/delegated, list every unverified claim explicitly.',

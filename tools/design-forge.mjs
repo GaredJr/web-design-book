@@ -390,12 +390,12 @@ const SURFACE_SCHEMES = {
 
 const HARMONY_MODES = ['neutral-signal', 'monochrome', 'split-temperature', 'saturated-block'];
 
-export function forgePalette({ id, preset = 'obsidian-lime', hue, dark, scheme = 'minimal', harmony = 'neutral-signal' } = {}) {
+export function forgePalette({ id, preset = 'gallery-bone', hue, dark, scheme = 'minimal', harmony = 'neutral-signal' } = {}) {
   if (id) {
     return forgeCuratedPalette(String(id).trim(), { scheme, harmony });
   }
-  const base = PRESETS[preset] || PRESETS['obsidian-lime'];
-  const effectivePreset = PRESETS[preset] ? preset : 'obsidian-lime';
+  const base = PRESETS[preset] || PRESETS['gallery-bone'];
+  const effectivePreset = PRESETS[preset] ? preset : 'gallery-bone';
   const effectiveScheme = SURFACE_SCHEMES[scheme] ? scheme : 'minimal';
   const effectiveHarmony = HARMONY_MODES.includes(harmony) ? harmony : 'neutral-signal';
   const schemeSpec = SURFACE_SCHEMES[effectiveScheme];
@@ -2298,7 +2298,7 @@ button,
 /* ─────────────────────────── 7. forgeFoundationBundle ─────────────────────────── */
 
 export function forgeFoundationBundle({
-  preset = 'obsidian-lime',
+  preset = 'gallery-bone',
   hue,
   dark,
   scheme = 'minimal',
@@ -2451,7 +2451,64 @@ export function forgeBriefBlueprint({
       'Balanced closing statement and quiet colophon',
     ],
   ];
-  const chapters = chapterDecks[(h >>> 6) % chapterDecks.length];
+  const isStorefront = /\b(ecommerce|shop|store|catalog|marketplace)\b/i.test(`${cleanArch} ${cleanDomain}`);
+  const compositionDirections = isStoreOrTool
+    ? [
+        {
+          id: 'editorial-print-catalog',
+          name: 'Editorial Print Catalog',
+          structure: 'Daylight/high-contrast editorial ground, asymmetric 2-column featured spread (1 lead plate + ranked spotlight ledger), sticky left filter rail or hairline toolbar, alternating editorial shelf strips + mixed-scale cards (zero uniform dark 4-col grid).',
+          polarity: 'light',
+          rationale: 'Maximizes title/price scannability and breaks dark Steam-clone monotony immediately above the fold.',
+        },
+        {
+          id: 'curated-magazine-merchandising',
+          name: 'Curated Magazine Merchandising',
+          structure: 'Full-bleed theatrical spotlight opening, alternating merchandising bands (featured duo, tight horizontal deal ledger, curated shelf row) breaking monotonous card grids, anchored quick-view drawer.',
+          polarity: 'dark',
+          rationale: 'Showcases hero artwork cinematically while varying every band silhouette across scroll.',
+        },
+        {
+          id: 'dense-discovery-ledger',
+          name: 'Dense Discovery Ledger',
+          structure: 'Warm darkroom or crisp architectural utility ground, persistent compact discovery bar + sortable spec/price/rating table-grid hybrid with clear visual price-first scanning and zero decorative eyebrows.',
+          polarity: 'light',
+          rationale: 'Fastest path for bargain hunters and repeat users comparing specs, reviews, and discounts.',
+        },
+      ]
+    : [
+        {
+          id: 'quiet-void-spread',
+          name: 'Quiet Void',
+          structure: '100svh centered whisper-scale title over subtly alive atmospheric backdrop, open single-plate proof, quiet hairline index.',
+          polarity: 'dark',
+          rationale: 'Creates unmistakable restraint and stillness versus loud card-heavy SaaS templates.',
+        },
+        {
+          id: 'editorial-magazine-spread',
+          name: 'Editorial Magazine Spread',
+          structure: 'Asymmetric typographic spread paired with full-bleed inverted tonal band and shifting negative-space chapters.',
+          polarity: 'light',
+          rationale: 'Builds editorial tension and memorable reading rhythm without stacked boxes.',
+        },
+        {
+          id: 'panoramic-swiss-monograph',
+          name: 'Panoramic Horizon / Swiss Monograph',
+          structure: '70% full-bleed horizon visual above hairline title strip, vertical index rail, borderless specification ledger.',
+          polarity: 'light',
+          rationale: 'Grounds product craft immediately in a full-frame image with architectural order.',
+        },
+      ];
+  const selectedDirection = compositionDirections[h % compositionDirections.length];
+
+  const chapters = isStoreOrTool
+    ? [
+        'Featured asymmetric spotlight (1 lead hero + ranked pick ledger or duo; zero decorative eyebrows)',
+        'Filterable mixed-rhythm catalog (alternating shelf strip / hairline ledger / varied grid, live sort & search)',
+        'Quick-view detail dialog + persistent cart/wishlist drawer (Esc close, >= 44px mobile controls)',
+        'Quiet utility footer with >= 4.5:1 links and clear attribution',
+      ]
+    : chapterDecks[(h >>> 6) % chapterDecks.length];
 
   const pairings = ['technical-precision', 'swiss-architectural', 'editorial-grotesque', 'humanist-editorial', 'geometric-studio', 'display-contrast', 'google-sans-clean', 'neo-grotesque'];
   const pairing = pairings[(h >>> 9) % pairings.length];
@@ -2462,7 +2519,8 @@ export function forgeBriefBlueprint({
     { preset: 'graphite-tungsten', harmony: 'neutral-signal', polarity: 'dark', hue: 74 },
     { preset: 'monochrome-void', harmony: 'monochrome', polarity: 'dark', hue: 250 },
     { preset: 'sage-mineral', harmony: 'neutral-signal', polarity: 'light', hue: 152 },
-    { preset: 'obsidian-lime', harmony: 'split-temperature', polarity: 'dark', hue: 122 },
+    { preset: 'electric-red', harmony: 'neutral-signal', polarity: 'light', hue: 6 },
+    { preset: 'cobalt-print', harmony: 'neutral-signal', polarity: 'light', hue: 224 },
   ];
   const world = curatedWorlds[(h >>> 12) % curatedWorlds.length];
   const hue = world.hue;
@@ -2516,6 +2574,10 @@ export function forgeBriefBlueprint({
     bans.push('Bolted-on rotary synth knobs or "Click audio: off" gimmicks on software/CLI tools');
     bans.push('Pale-mint + obsidian + neon-cyan default dev-tool palette');
   }
+  if (isStoreOrTool) {
+    bans.push('Dark-charcoal (#0c0e11/#101113) + neon-lime (#c0f75b) Steam clone with uniform 4-column card soup and decorative "/// FEATURED" eyebrows');
+  }
+  void isStorefront;
 
   const palPool = listPalettes({ polarity });
   const bgPool = listBackgrounds({ animated: territory === 'Darkroom Specular' || compositionArchetype === 'Quiet Void' });
@@ -2544,6 +2606,9 @@ export function forgeBriefBlueprint({
     seed: Number(seed) || 1,
     compositionArchetype,
     compositionNote: compPick.note,
+    compositionDirections,
+    selectedDirection,
+    directionInstruction: 'Evaluate all 3 compositionDirections against product goals, content density, and usability before coding. Differentiate by structure and rhythm, never just color/radius swaps.',
     typeVoice,
     colorWorld,
     catalogHints,
@@ -3126,7 +3191,7 @@ function runCli() {
     const dark = flags.light ? false : flags.dark ? true : undefined;
     result = forgePalette({
       id: typeof flags.id === 'string' ? flags.id : undefined,
-      preset: flags.preset || 'obsidian-lime',
+      preset: flags.preset || 'gallery-bone',
       hue: flags.hue !== undefined ? Number(flags.hue) : undefined,
       dark,
       scheme: typeof flags.scheme === 'string' ? flags.scheme : 'minimal',
@@ -3149,7 +3214,7 @@ function runCli() {
   } else if (sub === 'foundation') {
     const dark = flags.light ? false : flags.dark ? true : undefined;
     result = forgeFoundationBundle({
-      preset: flags.preset || 'obsidian-lime',
+      preset: flags.preset || 'gallery-bone',
       hue: flags.hue !== undefined ? Number(flags.hue) : undefined,
       dark,
       scheme: typeof flags.scheme === 'string' ? flags.scheme : 'minimal',

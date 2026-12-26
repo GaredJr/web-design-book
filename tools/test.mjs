@@ -68,7 +68,7 @@ async function testMcpFromForeignDir() {
   try {
     const init = await request(1, 'initialize', { protocolVersion: '2025-03-26' });
     assert.equal(init.result.serverInfo.name, 'frontend-design-kb');
-    assert.equal(init.result.serverInfo.version, '1.2.0');
+    assert.equal(init.result.serverInfo.version, '1.5.0');
 
     notify('notifications/initialized');
 
@@ -792,8 +792,8 @@ async function runTests() {
 
   const setupSrc = fs.readFileSync(path.join(REPO_ROOT, 'tools', 'setup.mjs'), 'utf8');
   assert.ok(
-    setupSrc.includes('Planck') && setupSrc.includes('Hadron') && setupSrc.includes('compact: true') && setupSrc.includes('Unverified'),
-    'Expected setup.mjs pointer to include Planck, Hadron, compact: true, and Unverified',
+    setupSrc.includes('Planck') && setupSrc.includes('Hadron') && setupSrc.includes('bundle: true') && setupSrc.includes('Unverified'),
+    'Expected setup.mjs pointer to include Planck, Hadron, bundle: true, and Unverified',
   );
 
   console.log('All v6.4 checks passed.');
@@ -860,7 +860,7 @@ async function runTests() {
   const buildBlob = getChecklist({ phase: 'build' }).items.join(' ');
   assert.ok(buildBlob.includes('--dock-clearance') && buildBlob.includes('scrollable-region-focusable'));
   const reviewV65Blob = getChecklist({ phase: 'review' }).items.join(' ');
-  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('54 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
+  assert.ok(reviewV65Blob.includes('Anti-Clone Check') && reviewV65Blob.includes('57 static rules') && reviewV65Blob.includes('18 v7QualityGates') && reviewV65Blob.includes('Feel, Restraint & UX Flow'));
 
   console.log('All v6.5 checks passed.');
 
@@ -1293,15 +1293,15 @@ body { background: #09090b; color: #f4f4f5; }
   assert.ok(bp79.catalogHints?.paletteId && bp79.catalogHints?.backgroundId && bp79.catalogHints?.styleId && bp79.catalogHints?.footerId, 'Expected blueprint catalogHints IDs');
   assert.ok(Array.isArray(bp79.catalogHints.lookup) && bp79.catalogHints.lookup.length === 4);
 
-  console.log('20. Testing Planck 1.2 Hadron subsystem naming, version sync, choreo-motion dock auto-tuck & v1.1 lint rules...');
+  console.log('20. Testing Planck 1.5 Hadron subsystem naming, version sync, choreo-motion dock auto-tuck & v1.1 lint rules...');
   for (const docName of ['README.md', 'AGENTS.md', 'SKILL.md']) {
     const docText = fs.readFileSync(path.join(REPO_ROOT, docName), 'utf8');
-    for (const term of ['1.2 Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
+    for (const term of ['1.5 Hadron', 'Quark', 'Neutron', 'Proton', 'Electron', 'Photon']) {
       assert.ok(docText.includes(term), `Expected ${docName} to mention "${term}"`);
     }
   }
   const pkgJson = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkgJson.version, '1.2.0');
+  assert.equal(pkgJson.version, '1.5.0');
 
   const cmSrc = fs.readFileSync(path.join(REPO_ROOT, 'engines', 'choreo-motion.mjs'), 'utf8');
   const cmLines = cmSrc.trimEnd().split(/\r?\n/).length;
@@ -1355,7 +1355,94 @@ body { background: #09090b; color: #f4f4f5; }
     fs.rmSync(v12DirtyDir, { recursive: true, force: true });
   }
 
-  console.log('All Planck 1.2 Hadron checks passed.');
+  console.log('22. Testing Planck 1.5 Hadron 1-shot bundle route, 3-direction blueprint, compact lint & Rules 55-57...');
+  // Verify MCP 1-shot bundle route (standard + lite) and compact kb_lint default
+  const mcpChild = spawn(process.execPath, [path.join(REPO_ROOT, 'tools', 'kb-mcp.mjs')], {
+    cwd: os.tmpdir(),
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  try {
+    let mcpBuf = '';
+    const mcpPending = new Map();
+    mcpChild.stdout.setEncoding('utf8');
+    mcpChild.stdout.on('data', (chunk) => {
+      mcpBuf += chunk;
+      let nl;
+      while ((nl = mcpBuf.indexOf('\n')) !== -1) {
+        const line = mcpBuf.slice(0, nl).trim();
+        mcpBuf = mcpBuf.slice(nl + 1);
+        if (!line) continue;
+        const msg = JSON.parse(line);
+        const res = mcpPending.get(msg.id);
+        if (res) {
+          mcpPending.delete(msg.id);
+          res(msg);
+        }
+      }
+    });
+    const mcpCall = (id, method, params) => new Promise((resolve) => {
+      mcpPending.set(id, resolve);
+      mcpChild.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    });
+    await mcpCall(1, 'initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1.0' } });
+    const stdBundleRes = await mcpCall(2, 'tools/call', {
+      name: 'kb_route',
+      arguments: { task: 'PC game deal storefront', archetype: 'ecommerce', mode: 'standard', bundle: true },
+    });
+    assert.ok(!stdBundleRes.result.isError);
+    const stdBundle = JSON.parse(stdBundleRes.result.content[0].text);
+    assert.ok(Array.isArray(stdBundle.bundledDocs) && stdBundle.bundledDocs.length > 0);
+    assert.ok(Array.isArray(stdBundle.blueprint?.compositionDirections) && stdBundle.blueprint.compositionDirections.length === 3);
+    assert.ok(stdBundle.blueprint?.selectedDirection?.id);
+    assert.notEqual(stdBundle.blueprint?.colorWorld?.preset, 'obsidian-lime', 'obsidian-lime must be retired from blueprint defaults');
+    assert.ok(stdBundle.palette?.css && stdBundle.palette?.palette?.bg);
+    assert.ok(stdBundle.recommended_engines.includes('choreo-motion'), 'standard ecommerce route must recommend choreo-motion');
+    assert.equal(stdBundle.engine?.name, 'choreo-motion');
+    assert.ok(stdBundleRes.result.content[0].text.length <= 14000, `standard bundle too large: ${stdBundleRes.result.content[0].text.length} chars`);
+
+    const saasBundleRes = await mcpCall(5, 'tools/call', {
+      name: 'kb_route',
+      arguments: { task: 'CLI observability tool', archetype: 'saas', domain: 'CLI observability tool', mode: 'standard', bundle: true },
+    });
+    assert.ok(!saasBundleRes.result.isError);
+    const saasBundle = JSON.parse(saasBundleRes.result.content[0].text);
+    assert.equal(saasBundle.engine?.name, 'live-dom-workbench', 'saas CLI bundle should pick live-dom-workbench');
+
+    const liteBundleRes = await mcpCall(3, 'tools/call', {
+      name: 'kb_route',
+      arguments: { task: 'PC game deal storefront', archetype: 'ecommerce', mode: 'lite', bundle: true },
+    });
+    assert.ok(!liteBundleRes.result.isError);
+    const liteBundle = JSON.parse(liteBundleRes.result.content[0].text);
+    assert.equal(liteBundle.engine, undefined, 'lite bundle should omit engine code');
+    assert.ok(liteBundleRes.result.content[0].text.length < stdBundleRes.result.content[0].text.length, 'lite bundle must be smaller than standard');
+
+    const v15DirtyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-lint-v15-dirty-'));
+    try {
+      fs.writeFileSync(path.join(v15DirtyDir, 'index.html'), '<!doctype html><html lang="en"><body><footer><a href="https://example.com">Source</a></footer><script src="./a.js"></script></body></html>', 'utf8');
+      fs.writeFileSync(path.join(v15DirtyDir, 's.css'), '.icon-btn { width: 32px; height: 36px; }\nfooter a { color: var(--muted); text-decoration: none; }\n', 'utf8');
+      fs.writeFileSync(path.join(v15DirtyDir, 'a.js'), 'el.setAttribute(\'aria-label\', `Open ${name}, ${count} games`);\n', 'utf8');
+      const compactLintRes = await mcpCall(4, 'tools/call', { name: 'kb_lint', arguments: { dir: v15DirtyDir } });
+      assert.ok(!compactLintRes.result.isError);
+      const compactLint = JSON.parse(compactLintRes.result.content[0].text);
+      assert.equal(typeof compactLint.ok, 'boolean');
+      assert.ok(compactLint.issues.length >= 3);
+      assert.ok(compactLint.issues.every((i) => !('snippet' in i)), 'compact kb_lint should omit verbose snippet fields');
+      const v15Rules = new Set(compactLint.issues.map((i) => i.rule));
+      assert.ok(v15Rules.has('small-mobile-touch-target'), `Expected small-mobile-touch-target, got: ${Array.from(v15Rules).join(', ')}`);
+      assert.ok(v15Rules.has('dynamic-aria-label-mismatch'), `Expected dynamic-aria-label-mismatch, got: ${Array.from(v15Rules).join(', ')}`);
+      assert.ok(v15Rules.has('muted-footer-link-contrast'), `Expected muted-footer-link-contrast, got: ${Array.from(v15Rules).join(', ')}`);
+    } finally {
+      fs.rmSync(v15DirtyDir, { recursive: true, force: true });
+    }
+  } finally {
+    mcpChild.kill();
+  }
+
+  const benchHelp = execFileSync(process.execPath, [path.join(REPO_ROOT, 'eval', 'bench-blind.mjs'), '--help'], { encoding: 'utf8' });
+  assert.ok(benchHelp.includes('bench-blind.mjs') && benchHelp.includes('tokens'));
+
+  console.log('All Planck 1.5 Hadron checks passed.');
 }
 
 runTests().catch((err) => {

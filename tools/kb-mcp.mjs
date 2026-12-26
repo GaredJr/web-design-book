@@ -31,7 +31,7 @@ import { lintBuildDir } from './lint-slop.mjs';
 
 const SERVER_INFO = {
   name: 'frontend-design-kb',
-  version: '1.2.0',
+  version: '1.5.0',
 };
 
 const TOOLS = [
@@ -68,6 +68,23 @@ const TOOLS = [
         compact: {
           type: 'boolean',
           description: 'When true, route with telegraphic compact slices (~160-240 tok/doc; deep <=2600, build <=1800, brief/review <=900, micro <=500).',
+        },
+        mode: {
+          type: 'string',
+          enum: ['lite', 'standard', 'deep'],
+          description: 'Adaptive retrieval tier: lite (3-5k, prototypes/tweaks), standard (8-12k, full builds), deep (20-35k, flagship).',
+        },
+        bundle: {
+          type: 'boolean',
+          description: 'When true (recommended), returns routed compact docs + 3-direction blueprint + matched palette + primary craft engine in ONE single MCP turn instead of 4-5 round-trips.',
+        },
+        domain: {
+          type: 'string',
+          description: 'Optional product domain keywords for bundled blueprint divergence (e.g. "PC game marketplace").',
+        },
+        seed: {
+          type: 'number',
+          description: 'Optional deterministic seed for bundled blueprint/palette.',
         },
       },
       required: ['task'],
@@ -200,8 +217,8 @@ const TOOLS = [
         },
         preset: {
           type: 'string',
-          enum: ['gallery-bone', 'chalk-klein', 'graphite-tungsten', 'monochrome-void', 'sage-mineral', 'obsidian-lime', 'cobalt-print', 'acid-graphite', 'emerald-paper', 'ultraviolet-noir', 'botanical-indigo'],
-          description: 'Palette preset (for palette/foundation).',
+          enum: ['gallery-bone', 'chalk-klein', 'graphite-tungsten', 'monochrome-void', 'sage-mineral', 'obsidian-lime', 'cobalt-print', 'acid-graphite', 'emerald-paper', 'ultraviolet-noir', 'botanical-indigo', 'electric-red'],
+          description: 'Palette preset (for palette/foundation; default gallery-bone).',
         },
         harmony: {
           type: 'string',
@@ -348,13 +365,17 @@ const TOOLS = [
   {
     name: 'kb_lint',
     description:
-      'Run the zero-token <70ms static anti-slop linter (50 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, feel, UX flow, demo authenticity, or performance review). Includes v7.5 rules (dead-dummy-control, screaming-section-headings, monotonous-card-grid-slop, missing-ux-feedback, formulaic-funnel-cliche, generic-ai-buzzwords) plus all v7.1/v7.0 rules.',
+      'Run the zero-token <70ms static anti-slop linter (57 rules) over built HTML/CSS/JS/MJS files: hygiene-only floor (does not replace visual composition, feel, UX flow, demo authenticity, or performance review). Returns compact JSON by default to avoid multi-turn truncation.',
     inputSchema: {
       type: 'object',
       properties: {
         dir: {
           type: 'string',
           description: 'Directory path containing built frontend files.',
+        },
+        compact: {
+          type: 'boolean',
+          description: 'Default true: compact JSON without verbose snippets to avoid multi-turn truncation. Set false for full snippets.',
         },
       },
       required: ['dir'],
@@ -380,16 +401,100 @@ function handleToolCall(params) {
 
   try {
     if (name === 'kb_route') {
+      const effectiveMode = ['lite', 'standard', 'deep'].includes(String(args.mode || '').toLowerCase())
+        ? String(args.mode).toLowerCase()
+        : '';
+      const modeBudget = effectiveMode === 'lite' ? 'micro' : effectiveMode === 'deep' ? 'deep' : effectiveMode === 'standard' ? 'standard' : '';
+      const isBundle = Boolean(args.bundle);
       const routed = routeTask({
         task: args.task || '',
         archetype: args.archetype || '',
         stack: args.stack || [],
-        budget: args.budget || 'standard',
+        budget: args.budget || modeBudget || 'standard',
         stage: args.stage || '',
-        compact: Boolean(args.compact),
+        compact: isBundle ? true : Boolean(args.compact),
+        mode: effectiveMode,
       });
+      if (!isBundle) {
+        if (effectiveMode) routed.mode = effectiveMode;
+        return {
+          content: [{ type: 'text', text: JSON.stringify(routed, null, 2) }],
+        };
+      }
+      const cache = loadCompactCache();
+      const bpFull = forgeBriefBlueprint({
+        archetype: routed.archetype === 'unspecified' ? (args.archetype || 'marketing') : routed.archetype,
+        domain: args.domain || args.task || '',
+        seed: typeof args.seed === 'number' ? args.seed : 1,
+      });
+      const bundleMode = effectiveMode || 'standard';
+      // In lite/standard bundles, blueprint already embeds the process/brief structure; skip workflow-design-process to cut duplicate chars.
+      const bundleDocIds = (routed.docs || []).filter((d) =>
+        bundleMode === 'deep' || d.id !== 'workflow-design-process'
+      );
+      const bundledDocs = [];
+      for (const d of bundleDocIds) {
+        let text = cache?.docs?.[d.id];
+        if (!text) {
+          const fullDoc = getDocById(d.id);
+          text = fullDoc ? sliceDocument(fullDoc, 'compact') : '';
+        }
+        bundledDocs.push({ id: d.id, text });
+      }
+      const blueprint = {
+        archetype: bpFull.archetype,
+        domain: bpFull.domain,
+        compositionDirections: bpFull.compositionDirections.map(({ id, name, structure, polarity }) => ({ id, name, structure, polarity })),
+        selectedDirection: { id: bpFull.selectedDirection.id, name: bpFull.selectedDirection.name },
+        directionInstruction: 'Pick best of 3 compositionDirections by structure, never color/radius swap.',
+        typeVoice: bpFull.typeVoice,
+        colorWorld: bpFull.colorWorld,
+        navArchitecture: bpFull.navArchitecture,
+        chapters: bpFull.chapters,
+        bans: bpFull.bans.slice(0, 4),
+      };
+      const palRaw = forgePalette({
+        preset: bpFull.colorWorld.preset,
+        scheme: bpFull.colorWorld.scheme,
+        harmony: bpFull.colorWorld.harmony,
+      });
+      const palette = {
+        preset: palRaw.preset,
+        polarity: palRaw.polarity,
+        palette: palRaw.palette,
+        css: palRaw.css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim(),
+      };
+      const payload = {
+        mode: bundleMode,
+        budget: routed.budget,
+        budget_cap: routed.budget_cap,
+        total_tokens_est: routed.total_tokens_est,
+        archetype: routed.archetype,
+        recommended_engines: routed.recommended_engines || [],
+        bundledDocs,
+        blueprint,
+        palette,
+        visualRefsPolicy: 'Skip kb_visual_refs unless mode==="deep".',
+      };
+      if (bundleMode !== 'lite') {
+        const primaryEngineName = routed.recommended_engines?.[0] || 'choreo-motion';
+        try {
+          const eng = getCraftEngine(primaryEngineName);
+          if (eng?.name && eng?.code) {
+            const compactCode = eng.code
+              .replace(/\/\*[\s\S]*?\*\//g, '')
+              .split(/\r?\n/)
+              .map((line) => line.trim())
+              .filter((line) => line.length > 0 && !line.startsWith('//'))
+              .join('\n');
+            payload.engine = { name: eng.name, lines: eng.lines, code: compactCode };
+          }
+        } catch {
+          // Omit engine cleanly if lookup fails
+        }
+      }
       return {
-        content: [{ type: 'text', text: JSON.stringify(routed, null, 2) }],
+        content: [{ type: 'text', text: JSON.stringify(payload) }],
       };
     }
 
@@ -476,9 +581,9 @@ function handleToolCall(params) {
       } else if (gen === 'palette') {
         output = forgePalette({
           id: args.id || undefined,
-          preset: args.preset || 'obsidian-lime',
+          preset: args.preset || 'gallery-bone',
           hue: typeof args.hue === 'number' ? args.hue : undefined,
-          dark: typeof args.dark === 'boolean' ? args.dark : true,
+          dark: typeof args.dark === 'boolean' ? args.dark : undefined,
           scheme: args.scheme || 'minimal',
           harmony: args.harmony || 'neutral-signal',
         });
@@ -495,7 +600,7 @@ function handleToolCall(params) {
         });
       } else if (gen === 'foundation') {
         output = forgeFoundationBundle({
-          preset: args.preset || 'obsidian-lime',
+          preset: args.preset || 'gallery-bone',
           hue: typeof args.hue === 'number' ? args.hue : undefined,
           dark: typeof args.dark === 'boolean' ? args.dark : undefined,
           scheme: args.scheme || 'minimal',
@@ -587,6 +692,21 @@ function handleToolCall(params) {
         };
       }
       const report = lintBuildDir(String(args.dir));
+      const isCompact = args.compact !== false;
+      if (isCompact) {
+        const compactReport = {
+          ok: report.ok,
+          scope: report.scope,
+          filesScanned: report.filesScanned,
+          durationMs: report.durationMs,
+          errorCount: report.errorCount,
+          warningCount: report.warningCount,
+          issues: report.issues.map(({ rule, severity, file, line, message }) => ({ rule, severity, file, line, message })),
+        };
+        return {
+          content: [{ type: 'text', text: JSON.stringify(compactReport) }],
+        };
+      }
       return {
         content: [{ type: 'text', text: JSON.stringify(report, null, 2) }],
       };

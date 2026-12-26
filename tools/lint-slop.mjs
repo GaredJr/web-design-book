@@ -594,6 +594,47 @@ export function lintBuildDir(dirPath) {
         hasDockClearance = true;
       }
 
+      // v1.5 Rule 55: small-mobile-touch-target (explicit <40px width/height on interactive buttons/controls)
+      const isDecorativeSel = /\bsvg\b|::before|::after|\.(?:badge|dot|spinner|count|chip-dot|pill-dot|led)\b|\bkbd\b|\bhr\b|\bmeter\b|\bprogress\b/i.test(selector);
+      const isInteractiveBtnSel = /\b(?:button|btn|icon)\b|\[data-(?:list|action|toggle|open|close|step)\]/i.test(selector) && !isDecorativeSel;
+      if (isInteractiveBtnSel && !/\bmin-(?:width|height)\s*:\s*(?:4[4-9]|[5-9]\d|\d{3,})px\b/i.test(decls)) {
+        const sizeRe = /(?:^|;|\s)(width|height)\s*:\s*(\d+(?:\.\d+)?)(px|rem)\b/gi;
+        let sm;
+        while ((sm = sizeRe.exec(decls)) !== null) {
+          const prop = sm[1].toLowerCase();
+          const pxVal = sm[3].toLowerCase() === 'rem' ? Number.parseFloat(sm[2]) * 16 : Number.parseFloat(sm[2]);
+          if (pxVal > 0 && pxVal < 40) {
+            const absSmIdx = absBlockIdx + bm[1].length + 1 + sm.index;
+            add(
+              'small-mobile-touch-target',
+              'warning',
+              file,
+              lineNumberAt(raw, absSmIdx),
+              `Interactive selector "${selector}" sets ${prop}: ${sm[2]}${sm[3]} (< 40px); ensure >= 44x44px hit area on mobile (e.g. min-width/min-height: 44px or touch padding).`,
+              snippetAt(raw, absSmIdx),
+            );
+            break;
+          }
+        }
+      }
+
+      // v1.5 Rule 57: muted-footer-link-contrast (low opacity / low-alpha / muted undecorated footer links)
+      if (/\bfooter\b[^,{]*\ba\b/i.test(selector)) {
+        const fOp = /(?:^|;|\s)opacity\s*:\s*(0?\.\d+)\b/i.exec(decls);
+        const fAlpha = /color\s*:\s*rgba\(\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*(0?\.[0-5]\d*)\s*\)/i.exec(decls);
+        const fMutedNoDeco = /\bcolor\s*:\s*var\(\s*--(?:ink-)?muted\s*\)/i.test(decls) && /\btext-decoration\s*:\s*none\b/i.test(decls);
+        if ((fOp && Number.parseFloat(fOp[1]) < 0.75) || fAlpha || fMutedNoDeco) {
+          add(
+            'muted-footer-link-contrast',
+            'warning',
+            file,
+            lineNumberAt(raw, absBlockIdx),
+            `Footer link "${selector}" risks failing WCAG contrast / link-in-text-block (low opacity/alpha or muted undecorated var(--muted)). Use >= 4.5:1 ink and underline links inline.`,
+            snippetAt(raw, absBlockIdx),
+          );
+        }
+      }
+
       // v7.0 dimmed-contrast-trap: low opacity (0.08–0.65) on readable content selectors
       const opMatch = /(?:^|;|\s)opacity\s*:\s*(0?\.\d+)\b/i.exec(decls);
       if (opMatch) {
@@ -1513,6 +1554,19 @@ export function lintBuildDir(dirPath) {
           lineNumberAt(raw, idx),
           'Clipboard writeText lacks a selectable textarea/execCommand("copy") fallback for insecure or restricted contexts.',
           snippetAt(raw, idx),
+        );
+      }
+      // v1.5 Rule 56: dynamic-aria-label-mismatch (WCAG 2.5.3 label-content-name-mismatch in JS)
+      const dynAriaRe = /(?:setAttribute\(\s*['"]aria-label['"]\s*,\s*`(?:Open|Remove|Toggle|Click|Go to)\s+\$\{[^`]*`|\baria-label\s*=\s*["'](?:Open|Remove)\s+\$\{[^"']*["'])/gi;
+      let dam2;
+      while ((dam2 = dynAriaRe.exec(raw)) !== null) {
+        add(
+          'dynamic-aria-label-mismatch',
+          'warning',
+          file,
+          lineNumberAt(raw, dam2.index),
+          'Dynamic aria-label prefixed with "Open/Remove ..." can mismatch visible button text (e.g. "Cart", "Wishlist") and trigger WCAG 2.5.3 label-content-name-mismatch. Start aria-label with the visible text verbatim.',
+          snippetAt(raw, dam2.index),
         );
       }
       if (/requestAnimationFrame\s*\(|\.animate\s*\(|mountLightField|mountScrollStage|mountChoreoMotion|mountCanvasStage|mountDomWorkbench|createSpring/i.test(raw)) {

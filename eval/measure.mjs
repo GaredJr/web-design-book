@@ -346,12 +346,26 @@ async function measureViewport(browser, url, outDir, viewport) {
       if (/^copy\b/i.test((btn.innerText || '').trim())) copyBtnSet.add(btn);
     }
 
-    const minTouchH = window.innerWidth < 640 ? 44 : 34;
+    const minTouch = window.innerWidth < 640 ? 44 : 32;
     let smallTouchTargetCount = 0;
+    const smallTouchSamples = [];
     for (const el of document.querySelectorAll('main a, main button, header a, header button')) {
       if (!isVisibleEl(el)) continue;
       const r = el.getBoundingClientRect();
-      if (r.height < minTouchH) smallTouchTargetCount += 1;
+      if (r.width < minTouch || r.height < minTouch) {
+        smallTouchTargetCount += 1;
+        if (smallTouchSamples.length < 8) {
+          const cls = typeof el.className === 'string' && el.className.trim()
+            ? `.${el.className.trim().split(/\s+/).slice(0, 2).join('.')}`
+            : '';
+          smallTouchSamples.push({
+            selector: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : cls}`,
+            width: Math.round(r.width),
+            height: Math.round(r.height),
+            minTouch,
+          });
+        }
+      }
     }
 
     const headerEl = document.querySelector('header');
@@ -612,6 +626,7 @@ async function measureViewport(browser, url, outDir, viewport) {
         maxButtonsInCard,
         copyButtonCount: copyBtnSet.size,
         smallTouchTargetCount,
+        smallTouchSamples,
         stickyHeaderPresent,
         anchorsMissingScrollMargin,
         fixedChromeOverlapCount: fixedChromeOverlaps.length,
@@ -623,29 +638,97 @@ async function measureViewport(browser, url, outDir, viewport) {
   });
 
   let axeSummary = null;
+  let modalAxeSummary = null;
   let scrollPerf = null;
 
-  if (viewport.runDeepChecks) {
-    if (fs.existsSync(AXE_PATH)) {
-      await page.addScriptTag({ path: AXE_PATH });
-      const axeRaw = await page.evaluate(async () => window.axe.run(document));
-      const byImpact = { critical: 0, serious: 0, moderate: 0, minor: 0 };
-      const rules = [];
-      for (const v of axeRaw.violations) {
-        if (v.impact && byImpact[v.impact] !== undefined) byImpact[v.impact] += 1;
-        rules.push({
-          id: v.id,
-          impact: v.impact,
-          nodes: v.nodes.length,
-          sampleTargets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')),
-        });
-      }
+  if (viewport.runAxe) {
+    if (!fs.existsSync(AXE_PATH)) {
       axeSummary = {
-        totalViolations: axeRaw.violations.length,
-        byImpact,
-        rules,
+        status: 'unverified',
+        reason: 'axe-core bundle missing at eval/node_modules/axe-core/axe.min.js',
+        totalViolations: null,
+        byImpact: null,
+        rules: [],
       };
+    } else {
+      try {
+        await page.addScriptTag({ path: AXE_PATH });
+        const axeRaw = await page.evaluate(async () => window.axe.run(document));
+        const byImpact = { critical: 0, serious: 0, moderate: 0, minor: 0 };
+        const rules = [];
+        for (const v of axeRaw.violations) {
+          if (v.impact && byImpact[v.impact] !== undefined) byImpact[v.impact] += 1;
+          rules.push({
+            id: v.id,
+            impact: v.impact,
+            nodes: v.nodes.length,
+            sampleTargets: v.nodes.slice(0, 3).map((n) => n.target.join(' ')),
+          });
+        }
+        axeSummary = {
+          status: 'verified',
+          totalViolations: axeRaw.violations.length,
+          byImpact,
+          rules,
+        };
+      } catch (err) {
+        axeSummary = {
+          status: 'unverified',
+          reason: err instanceof Error ? err.message : String(err),
+          totalViolations: null,
+          byImpact: null,
+          rules: [],
+        };
+      }
     }
+
+    if (viewport.runModalAxe && axeSummary?.status === 'verified') {
+      try {
+        const trigger = page.locator('button[aria-haspopup="dialog"], button[data-open], button[data-game], button[data-action="cart"]').first();
+        const count = await trigger.count();
+        if (count > 0 && await trigger.isVisible().catch(() => false)) {
+          await trigger.click({ timeout: 2500 });
+          await page.waitForTimeout(300);
+          const hasOpen = await page.evaluate(() => Boolean(document.querySelector('dialog[open], [role="dialog"]:not([hidden])')));
+          if (hasOpen) {
+            const mRaw = await page.evaluate(async () => {
+              const el = document.querySelector('dialog[open], [role="dialog"]:not([hidden])');
+              return el ? window.axe.run(el) : null;
+            });
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(180);
+            const closedOnEsc = await page.evaluate(() => !document.querySelector('dialog[open]'));
+            if (mRaw) {
+              const mImpact = { critical: 0, serious: 0, moderate: 0, minor: 0 };
+              for (const v of mRaw.violations) {
+                if (v.impact && mImpact[v.impact] !== undefined) mImpact[v.impact] += 1;
+              }
+              modalAxeSummary = {
+                status: 'verified',
+                totalViolations: mRaw.violations.length,
+                byImpact: mImpact,
+                closedOnEsc,
+                rules: mRaw.violations.map((v) => ({
+                  id: v.id,
+                  impact: v.impact,
+                  nodes: v.nodes.length,
+                  sampleTargets: v.nodes.slice(0, 2).map((n) => n.target.join(' ')),
+                })),
+              };
+            }
+          } else {
+            modalAxeSummary = { status: 'not-applicable', reason: 'trigger did not open dialog' };
+          }
+        } else {
+          modalAxeSummary = { status: 'not-applicable' };
+        }
+      } catch (err) {
+        modalAxeSummary = { status: 'unverified', reason: err instanceof Error ? err.message : String(err) };
+      }
+    }
+  }
+
+  if (viewport.runScrollPerf) {
 
     scrollPerf = await page.evaluate(
       () =>
@@ -697,6 +780,7 @@ async function measureViewport(browser, url, outDir, viewport) {
     failedRequests,
     dom: domMetrics,
     axe: axeSummary,
+    modalAxe: modalAxeSummary,
     scrollPerf,
   };
 }
@@ -792,10 +876,10 @@ async function main() {
   const browser = await launchBrowser();
   try {
     const viewports = [
-      { name: 'desktop-1440', width: 1440, height: 900, captureFull: true, runDeepChecks: false },
-      { name: 'desktop-1280', width: 1280, height: 800, captureFull: false, runDeepChecks: true },
-      { name: 'mobile-390', width: 390, height: 844, captureFull: true, runDeepChecks: false },
-      { name: 'mobile-320', width: 320, height: 640, captureFull: false, runDeepChecks: false },
+      { name: 'desktop-1440', width: 1440, height: 900, captureFull: true, runAxe: false, runScrollPerf: false, runModalAxe: false },
+      { name: 'desktop-1280', width: 1280, height: 800, captureFull: false, runAxe: true, runScrollPerf: true, runModalAxe: true },
+      { name: 'mobile-390', width: 390, height: 844, captureFull: true, runAxe: true, runScrollPerf: false, runModalAxe: false },
+      { name: 'mobile-320', width: 320, height: 640, captureFull: false, runAxe: true, runScrollPerf: false, runModalAxe: false },
     ];
 
     const results = [];
@@ -814,6 +898,17 @@ async function main() {
     const maxOverflowPx = Math.max(...results.map((r) => r.dom.horizontalOverflowPx));
 
     const gateVp = desktop1440 || desktop1280;
+    const axeVps = [desktop1280, mobile390, mobile320].filter(Boolean);
+    const allAxeVerified = axeVps.length > 0 && axeVps.every((vp) => vp?.axe?.status === 'verified');
+    const totalAxeViolations = allAxeVerified
+      ? axeVps.reduce((sum, vp) => sum + vp.axe.totalViolations, 0) +
+        (desktop1280?.modalAxe?.status === 'verified' ? desktop1280.modalAxe.totalViolations : 0)
+      : null;
+    const modalAxeOk =
+      !desktop1280?.modalAxe ||
+      desktop1280.modalAxe.status === 'not-applicable' ||
+      (desktop1280.modalAxe.status === 'verified' && desktop1280.modalAxe.totalViolations === 0);
+
     const v6QualityGates = {
       zeroSub13pxText: (gateVp?.dom.typography?.sub13pxTextCount ?? 0) === 0,
       readableBodySize: (gateVp?.dom.typography?.medianParagraphPx ?? 0) >= 16,
@@ -824,7 +919,7 @@ async function main() {
       noEmptyHalfRow: !(gateVp?.dom.layout?.emptyHalfRowDetected ?? false),
       noControlOverload: (gateVp?.dom.ux?.maxButtonsInCard ?? 0) <= 6,
       noCopySpam: (gateVp?.dom.ux?.copyButtonCount ?? 0) <= 3,
-      zeroAxeViolations: (desktop1280?.axe?.totalViolations ?? 0) === 0,
+      zeroAxeViolations: allAxeVerified && totalAxeViolations === 0 && modalAxeOk,
       zeroMissingFonts: (desktop1280?.dom.missingDeclaredFonts?.length ?? 0) === 0,
       zeroOverflow: maxOverflowPx === 0,
       zeroRuntimeErrors: totalConsoleErrors === 0 && totalFailedRequests === 0,
@@ -862,24 +957,67 @@ async function main() {
         (desktop1280?.dom.ux?.hasFocusVisibleRule ?? true),
     };
 
+    const failures = [];
+    for (const [gate, passed] of Object.entries(v7QualityGates)) {
+      if (passed) continue;
+      if (gate === 'zeroSmallTouchTargets') {
+        const samples = [
+          ...(mobile390?.dom.ux?.smallTouchSamples || []).map((s) => ({ ...s, viewport: 390 })),
+          ...(desktop1280?.dom.ux?.smallTouchSamples || []).map((s) => ({ ...s, viewport: 1280 })),
+        ];
+        for (const s of samples.slice(0, 6)) {
+          failures.push({ gate, viewport: s.viewport, selector: s.selector, issue: `${s.width}x${s.height} touch target (< ${s.minTouch}px)` });
+        }
+        if (samples.length === 0) failures.push({ gate, issue: 'touch target below minimum dimensions' });
+      } else if (gate === 'zeroAxeViolations') {
+        for (const vp of axeVps) {
+          if (vp?.axe?.status !== 'verified') {
+            failures.push({ gate, viewport: vp.width, issue: `axe unverified: ${vp?.axe?.reason || 'missing'}` });
+          } else {
+            for (const rule of vp.axe.rules || []) {
+              failures.push({ gate, viewport: vp.width, selector: rule.sampleTargets?.[0] || '', issue: `${rule.id} (${rule.impact}, ${rule.nodes} nodes)` });
+            }
+          }
+        }
+        if (desktop1280?.modalAxe?.status === 'verified') {
+          for (const rule of desktop1280.modalAxe.rules || []) {
+            failures.push({ gate, viewport: 1280, selector: rule.sampleTargets?.[0] || '', issue: `modal ${rule.id} (${rule.impact}, ${rule.nodes} nodes)` });
+          }
+        }
+      } else {
+        failures.push({ gate, issue: `${gate} failed` });
+      }
+    }
+
+    const totalGates = Object.keys(v7QualityGates).length;
+    const passedGates = Object.values(v7QualityGates).filter(Boolean).length;
+
     const metrics = {
-      schema_version: 3,
+      schema_version: 4,
       id: typeof flags.id === 'string' ? flags.id : path.basename(outDir),
       brief: typeof flags.brief === 'string' ? flags.brief : null,
       arm: typeof flags.arm === 'string' ? flags.arm : null,
       measured_at: new Date().toISOString(),
       source: dir ? path.relative(REPO_ROOT, path.resolve(dir)).split(path.sep).join('/') : targetUrl,
       summary: {
+        gatesPassed: passedGates,
+        gatesTotal: totalGates,
+        failures,
         consoleAndPageErrors: totalConsoleErrors,
         failedRequests: totalFailedRequests,
         maxHorizontalOverflowPx: maxOverflowPx,
         mobileOverflowPx: mobile390?.dom.horizontalOverflowPx ?? 0,
         mobile320OverflowPx: mobile320?.dom.horizontalOverflowPx ?? 0,
         cls: desktop1280?.dom.cls ?? 0,
+        mobileCls: mobile390?.dom.cls ?? 0,
         domNodes: desktop1280?.dom.domNodes ?? 0,
-        axeViolations: desktop1280?.axe?.totalViolations ?? null,
-        axeCriticalOrSerious:
-          (desktop1280?.axe?.byImpact?.critical ?? 0) + (desktop1280?.axe?.byImpact?.serious ?? 0),
+        axeStatus: allAxeVerified ? 'verified' : 'unverified',
+        axeViolations: totalAxeViolations,
+        axeByViewport: Object.fromEntries(axeVps.map((vp) => [vp.viewport, vp.axe?.status === 'verified' ? vp.axe.totalViolations : vp.axe?.status || 'unverified'])),
+        modalAxe: desktop1280?.modalAxe ? { status: desktop1280.modalAxe.status, totalViolations: desktop1280.modalAxe.totalViolations ?? null, closedOnEsc: desktop1280.modalAxe.closedOnEsc ?? null } : null,
+        axeCriticalOrSerious: allAxeVerified
+          ? axeVps.reduce((sum, vp) => sum + (vp.axe?.byImpact?.critical ?? 0) + (vp.axe?.byImpact?.serious ?? 0), 0)
+          : null,
         avgScrollFps: desktop1280?.scrollPerf?.avgFps ?? null,
         p95FrameMs: desktop1280?.scrollPerf?.p95FrameMs ?? null,
         reducedMotionVisible: reducedMotion.h1Visible && reducedMotion.mainVisible,
@@ -902,7 +1040,17 @@ async function main() {
     };
 
     fs.writeFileSync(path.join(outDir, 'metrics.json'), `${JSON.stringify(metrics, null, 2)}\n`, 'utf8');
-    console.log(JSON.stringify(metrics.summary, null, 2));
+    console.log(JSON.stringify({
+      passed: passedGates,
+      failed: totalGates - passedGates,
+      axeStatus: metrics.summary.axeStatus,
+      axeByViewport: metrics.summary.axeByViewport,
+      modalAxe: metrics.summary.modalAxe,
+      cls: metrics.summary.cls,
+      mobileCls: metrics.summary.mobileCls,
+      failures: failures.slice(0, 12),
+      report: path.join(outDir, 'metrics.json'),
+    }, null, 2));
   } finally {
     await browser.close();
     if (serverHandle) serverHandle.server.close();
